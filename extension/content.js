@@ -366,7 +366,7 @@
     const source = diagState.strategy ? `${diagState.strategy} · ${diagState.placement || '?'}`
       : ULT.diag.adapter === 'texttrack' ? 'video.textTracks' : null;
     return {
-      version: chrome.runtime.getManifest().version,
+      version: chrome.runtime.getManifest().version_name || chrome.runtime.getManifest().version,
       contentActive: true,
       enabled: settings.enabled,
       page: lectureKey().slice(0, 160),

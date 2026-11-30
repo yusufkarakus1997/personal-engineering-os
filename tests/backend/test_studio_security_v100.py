@@ -53,6 +53,7 @@ async def test_cookie_session_needs_header_and_own_origin(api):
     assert (await api.post("/api/studio/code", json={}, headers=STUDIO)).status_code == 403  # only the extension mints codes
     sec = (await api.get("/api/security", headers=STUDIO)).json()
     assert sec["auth"] == "studio" and len(sec["token_fingerprint"]) == 10 and TOKEN not in str(sec)
+    assert sec["db_integrity"] == {"library": "ok", "schema_version": 6}
     assert (await api.post("/api/studio/logout", json={}, headers=STUDIO)).json()["logged_out"]
     assert (await api.get("/api/status", headers=STUDIO)).status_code == 401
 
@@ -86,3 +87,15 @@ async def test_dashboard_data_endpoints(api):
     assert "num_ctx" in (await api.get("/api/settings/public")).json()
     assert "token" not in str((await api.get("/api/settings/public")).json()).lower()
     assert (await api.get("/api/library/notes-jobs")).json() == {"jobs": []}
+
+
+def test_binding_and_ollama_must_stay_local(tmp_path):
+    from backend.config import Settings
+    base = dict(db_path=tmp_path / "c", token_path=tmp_path / "t", library_path=tmp_path / "l")
+    for host in ["0.0.0.0", "192.168.1.10", "example.com"]:
+        with pytest.raises(ValueError):
+            Settings(host=host, **base)
+    with pytest.raises(ValueError):
+        Settings(ollama_url="http://10.0.0.5:11434", **base)
+    assert Settings(ollama_url="http://10.0.0.5:11434", allow_remote_ollama=True, **base).ollama_url.startswith("http://10.")
+    assert Settings(host="127.0.0.1", **base).host == "127.0.0.1"

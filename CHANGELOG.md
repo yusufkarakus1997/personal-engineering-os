@@ -2,6 +2,27 @@
 
 Biçim: [Keep a Changelog](https://keepachangelog.com/tr-TR/1.1.0/). Sürüm raporları: `docs/releases/`.
 
+## [1.0.0-rc1] — 2026-12-01 — Local Learning Studio (sürüm adayı)
+Final değil: gerçek platform doğrulamaları **MANUAL_REQUIRED** (bkz. `docs/releases/V1_0_0_RC1_RELEASE_REPORT.md`).
+### Eklendi
+- **Studio** (`/studio`): 18 bölüm, açık/koyu tema, mobil uyum, gerçek API'ler. Her sayfada yükleniyor/boş/hata durumları.
+- **Studio girişi:** eklentiden tek kullanımlık kod → HttpOnly SameSite=Strict oturum çerezi; `X-ULT-Studio` başlığı + köken kontrolü.
+- **Öğrenme:**
+  - saat dilimine duyarlı günlük plan (`/api/study/plan`), tekrar geçmişi, yanlış cevap analizi
+  - derslerden öğrenilmiş terim sözlüğü, ders kartları listesi
+- **Sistem:** `/api/system`, `/api/security`, `/api/library/notes-jobs`, `/api/settings/public`.
+- **Hız sınırlama** (`backend/studio.py::RateLimiter`).
+- **Bilgi motoru:** retrieval ölçümü (`benchmarks/retrieval_eval.py`, P@5/R@5/MRR), tekrar belge kontrolü (migration 5).
+- **Doğrulama:** Whisper ses/video senkron ölçümü (E2E), CUDA OOM → CPU testi, veritabanı `quick_check`.
+- **Belgeler:** `docs/SECURITY_AUDIT.md`, `MORNING_REPORT.md`, `docs/OVERNIGHT_PROGRESS.md`.
+### Düzeltildi
+- **SEC-1 (HIGH):** `backup.sh --restore` arşiv üyelerini denetlemeden açıyordu. Artık önce denetleniyor ve `filter="data"` ile açılıyor.
+- Türkçe karakter içermeyen Türkçe sorular İngilizce sanılıyor, sorgu çevrilmiyordu.
+- Anahtar kelime çağrısında JSON 80 token'da kesiliyordu.
+### Değişti
+- Yedekler yeniden indirilebilir modelleri ve test seslerini içermiyor.
+- Sürüm: `VERSION` 1.0.0-rc1; manifest `version` 1.0.0 + `version_name` 1.0.0-rc1.
+
 ## [0.7.0] — 2026-12-01 — Öğrenme zekâsı
 ### Eklendi
 - FSRS-4.5 aralıklı tekrar (`backend/fsrs.py`): saf Python, yayımlanmış varsayılan ağırlıklar, formül ve özellik testleri.

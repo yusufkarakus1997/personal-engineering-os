@@ -148,8 +148,11 @@ Gerçek modelle ölçüm (`notes_benchmark.py`), canlı altyazı 40 sn boyunca s
 - **Kaçan cue:** 1423 cue'dan 83'ü (%5,8) bir sonraki altyazıya kadar çevrilmiş hâliyle görünmedi. Bunlar çoğunlukla atlama ve 2× hızdaki çok kısa cue'lar. Hiçbirinde yanlış metin gösterilmedi.
 - **Duraklatmalarda:** not işi çalıştı (meşgul slot 1, `notes_jobs` 2); sonda kuyruk tamamen boşaldı.
 
-## 6. Testler
-_Tam paket sonucu eklenecek._
+## 6. Testler (ölçülen)
+| Çalıştırma | Backend | JS | Canlı qwen3 | E2E sahte | E2E gerçek |
+|---|---|---|---|---|---|
+| 0.7.0 kodu (2026-12-01 ~00:50) | 163 ✓ | 79 ✓ | 16 ✓ | 54/54 | 53/53 (+1 atlama) |
+| 1.0.0-rc1 (2026-12-01 ~04:50) | 176 ✓ | 79 ✓ | 16 ✓ | 55/55 | 53/54 (+1 atlama); düzeltme ve yeniden çalıştırma için V1_0_0_RC1 raporuna bakın |
 
 ## 7. MANUAL_REQUIRED
 - Gerçek udemy.com'da video altı altyazı DOM'u: **doğrulanmadı** (değişmedi). Araç: `tools/udemy_caption_probe.js`.

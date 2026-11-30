@@ -42,3 +42,38 @@ G. Phase 10: final doğrulama, V1.0.0-RC1 değerlendirmesi.
 - **Ses/video senkronu** (gerçek Whisper CPU, E2E): medyan |sapma| 0,20 sn, maksimum 1,93 sn. Artık E2E kabul ölçütü: medyan ≤1,5, maksimum ≤3,5.
 - **CPU'ya dönüş (CUDA OOM):** birim testi eklendi, geçti.
 - **Yedek:** `backups/20261201_020819_v0.7.0-overnight-start.tar.gz` (588 MB, Whisper modelleri dahil).
+
+### CP2 — ~03:30 · C, D, E tamam; F başladı. Commit'ler: c2704b4, 651d00d
+- **C, Retrieval** (`benchmarks/retrieval_eval.py`, gerçek qwen3, 22 sorgu):
+  - genel MRR 0,754 → 0,883 (anahtar kelimeyle); doğru ders ilk 5'te 0,82 → 1,00
+  - Türkçe MRR 0,47 → 0,86
+  - Anahtar kelime kuralı düzeltildi: Türkçe karakter içermeyen Türkçe sorular da çevriliyor.
+- **C:** tekrar belge kontrolü (SHA-256, migration 5); 80 token JSON kesilmesi düzeltildi.
+- **D:**
+  - saat dilimine duyarlı günlük plan (`/api/study/plan`), tekrar geçmişi, yanlış cevap analizi (migration 6: seçilen şık)
+  - derslerden öğrenilmiş terimler (yalnızca SOURCE_EXTRACTED)
+- **E, Studio:**
+  - `http://127.0.0.1:17841/studio`, 18 bölüm, açık/koyu tema, mobil
+  - giriş: eklenti → tek kullanımlık kod → HttpOnly + SameSite=Strict çerez
+  - E2E `studio_dashboard_pages`: 18 sayfa, 0 hata, 0 CSP ihlali
+- **F (başladı):** hız sınırları (auth_fail, model_heavy, documents, login); Studio CSRF kontrolleri; testler `test_studio_security_v100.py` (6).
+- **Hata STUDIO-E2E-1 (LOW, test):**
+  - Belirti: E2E `waitForFunction` arka plan sekmesinde rAF çalışmadığı için zaman aşımına uğradı.
+  - Kök neden: popup kapanınca ders sekmesi öne geliyor.
+  - Düzeltme: `bringToFront` + zaman aralıklı yoklama. Ürün hatası değil; Studio, manuel tarayıcı denemesinde 18 rotayı doğru çizdi.
+- **Sıradaki:**
+  - F: yedek/geri yükleme güvenliği, DB bütünlüğü, log sırrı taraması, `docs/SECURITY_AUDIT.md`
+  - G: tam paket + kararlılık özeti + `MORNING_REPORT.md`
+
+### CP3 — ~04:15 · F tamam, G sürüyor
+- **F, güvenlik denetimi:** `docs/SECURITY_AUDIT.md` (18 alan).
+  - SEC-1 (HIGH, geri yükleme) düzeltildi; SEC-2 (hız sınırı yoktu) düzeltildi.
+  - DB `quick_check` eklendi; bağlama/uzak Ollama testi eklendi.
+  - Token tarama: 0 eşleşme.
+- **Sürüm:** 1.0.0-rc1 (manifest `version_name`).
+- **Belgeler:** V1_0_0_RC1 raporu, `MORNING_REPORT.md` taslağı, `docs/V1_1_PLUS_ARCHITECTURE.md` (kod yok).
+- **Çalışan:** son tam test paketi (`./test.sh --real-e2e`, arka planda).
+- **Sıradaki:**
+  1. test sonuçlarını raporlara yazmak;
+  2. son commit + yedek;
+  3. bitti değerlendirmesi.

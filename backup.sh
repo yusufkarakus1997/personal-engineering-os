@@ -20,8 +20,31 @@ mkdir -p backups
 PY=python3
 [ -x .venv/bin/python ] && PY=.venv/bin/python
 
+# Re-creatable / re-downloadable content is not backed up: .venv, node_modules, Whisper models
+# (./install.sh --asr), test audio (tools/fetch_test_audio.py).
 EXCLUDES=(--exclude=./.venv --exclude=./tests/e2e/node_modules --exclude=./backups --exclude=./logs --exclude=./run
-          --exclude='*/__pycache__' --exclude=./.pytest_cache --exclude='./data/*.sqlite3' --exclude='./data/*.sqlite3-*')
+          --exclude='*/__pycache__' --exclude=./.pytest_cache --exclude='./data/*.sqlite3' --exclude='./data/*.sqlite3-*'
+          --exclude=./models --exclude=./tests/audio/fixtures --exclude=./tests/e2e/results)
+
+# v1.0 security: an archive is checked BEFORE anything is extracted (only regular files and
+# directories, relative paths, no "..", no links/devices) and extracted with tarfile's "data"
+# filter, so a tampered backup cannot write outside the target directory.
+safe_extract() {  # safe_extract ARCHIVE TARGET_DIR
+  "$PY" - "$1" "$2" <<'PY'
+import sys, tarfile
+src, dst = sys.argv[1], sys.argv[2]
+bad = []
+with tarfile.open(src) as t:
+    for m in t.getmembers():
+        parts = m.name.split("/")
+        if m.name.startswith("/") or ".." in parts or not (m.isfile() or m.isdir()):
+            bad.append(m.name)
+    if bad:
+        print("Güvensiz arşiv: şu üyeler reddedildi (hiçbir şey açılmadı):", *bad[:10], sep="\n  ", file=sys.stderr)
+        sys.exit(2)
+    t.extractall(dst, filter="data")
+PY
+}
 
 snapshot() {
   local label="${1:-manual}"
@@ -55,11 +78,11 @@ case "${1:-}" in
   --restore)
     FILE="${2:-}"; CONFIRM="${3:-}"
     [ -f "$FILE" ] || { echo "Yedek bulunamadı: $FILE" >&2; exit 1; }
-    tar -tzf "$FILE" >/dev/null || { echo "Arşiv okunamadı" >&2; exit 1; }
+    tar -tzf "$FILE" >/dev/null 2>&1 || { echo "Arşiv okunamadı" >&2; exit 1; }
     if [ "$CONFIRM" != "--yes" ]; then
       echo "KURU ÇALIŞTIRMA — değişmeyecek. Arşivdeki ve mevcut sürümden farklı dosyalar:"
       tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
-      tar -xzf "$FILE" -C "$tmp"
+      safe_extract "$FILE" "$tmp" || exit 1
       (cd "$tmp" && find . -type f ! -path './data/*.sqlite3' | sort) | while read -r f; do
         if [ ! -f "$f" ]; then echo "  + $f (geri gelecek)"; elif ! cmp -s "$tmp/$f" "$f"; then echo "  ~ $f"; fi
       done
@@ -69,8 +92,9 @@ case "${1:-}" in
     if [ -f run/backend.pid ] && kill -0 "$(cat run/backend.pid)" 2>/dev/null; then
       echo "Backend çalışıyor. Önce ./stop.sh çalıştırın." >&2; exit 1
     fi
+    chk="$(mktemp -d)"; safe_extract "$FILE" "$chk" || { rm -rf "$chk"; exit 1; }; rm -rf "$chk"
     snapshot "pre-restore"
-    tar -xzf "$FILE" -C "$ROOT"
+    safe_extract "$FILE" "$ROOT" || exit 1
     echo "Geri yüklendi: $FILE  (önceki durum backups/ altında 'pre-restore' olarak saklandı)"
     ;;
   -h|--help)

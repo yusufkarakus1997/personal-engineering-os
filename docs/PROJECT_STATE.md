@@ -1,16 +1,16 @@
 # PROJECT_STATE — Local Learning Studio
 
 > Yeni bir oturum bu dosyadan devam etmelidir. Önce bunu, sonra `CLAUDE.md` ve `docs/ROADMAP.md` dosyalarını okuyun.
-> Son güncelleme: 2026-12-01 (v0.7.0: Phase 3–7 tamam; sırada Phase 8)
+> Son güncelleme: 2026-12-01 sabah (gece otonom çalışma: **v1.0.0-rc1**, Phase 3–10 uygulandı; final için manuel doğrulamalar bekleniyor). Önce `MORNING_REPORT.md`.
 
 ## Şu anki sürüm
-- Sürüm: **0.7.0** (`VERSION` + `extension/manifest.json`).
+- Sürüm: **1.0.0-rc1** (`VERSION`; manifest `version` 1.0.0 + `version_name` 1.0.0-rc1).
 - Kullanıcının çalışan backend'i eski koddur. Yeni sürüm için:
   1. `./stop.sh && ./start.sh`
   2. Eklentiyi yenileyin (chrome://extensions).
   3. Token rotasyonu yapıldığı için eklentiyi yeniden eşleştirin: `docs/TOKEN_ROTATION.md`.
 - Çalışan backend: kullanıcının kendi `./start.sh` süreci, 127.0.0.1:17841. **Dokunmayın.**
-- Git: ilk commit `f9a1058` (kullanıcı onayıyla). Sonrası **commit edilmedi**: her commit için ayrı onay gerekir. Push yok.
+- Git: kullanıcı gece modunda yerel commit'e izin verdi. Gece commit'leri: `git log --oneline f9a1058..HEAD`. Push yok.
 - Yedekler: `./backup.sh --list` (en yenisi: v0.7.0).
 
 ## Aşama durumları
@@ -24,9 +24,9 @@
 | Phase 5: Çoklu platform | 0.5.0 | IMPLEMENTED (yerel test sayfaları); gerçek YouTube/Coursera **MANUAL_REQUIRED** | `V0_5_0` |
 | Phase 6: Bilgi motoru | 0.6.0 | IMPLEMENTED (FTS5/BM25, kaynaklı cevap) | `V0_6_0` |
 | Phase 7: Öğrenme zekâsı | 0.7.0 | IMPLEMENTED (FSRS, kart, quiz, öğrenme durumu) | `V0_7_0` |
-| Phase 8: Studio (V1.0) | — | **PLANNED, sıradaki** | |
-| Phase 9: Güvenlik denetimi | — | kısmen (token rotasyonu yapıldı, sınırlar var); hız sınırlama yok | |
-| Phase 10: Final | — | PLANNED | |
+| Phase 8: Studio (V1.0) | 1.0.0-rc1 | IMPLEMENTED (E2E: 18 sayfa, CSP, tema, mobil) | `V1_0_0_RC1` |
+| Phase 9: Güvenlik denetimi | 1.0.0-rc1 | IMPLEMENTED (`docs/SECURITY_AUDIT.md`; SEC-1 HIGH düzeltildi, hız sınırlama) | `SECURITY_AUDIT` |
+| Phase 10: Final | 1.0.0-rc1 | **RC1**: otomatik testler tamam; gerçek platform doğrulamaları MANUAL_REQUIRED | `V1_0_0_RC1` |
 
 ## Önemli tasarım kararları (ölçüme dayalı)
 - **Whisper:**
@@ -42,8 +42,9 @@
 - **Çalışma:** kartlar yalnızca doğrulanmış maddelerden. Açık uçlu sorular öz değerlendirmeli. İzleme süresi öğrenme sayılmaz.
 
 ## Test sayıları (son doğrulanan)
-- Backend (sahte model): 163 · JS: 79 · canlı qwen3:8b: 16 · E2E sahte: 54 · E2E gerçek model: 53 (+1 atlandı)
-- Sayılar `docs/releases/V0_4_1_RELEASE_REPORT.md` §6'da güncel tutulur.
+- Ölçülen (2026-12-01 ~04:50):
+  - backend (sahte model) 176, JS 79, canlı qwen3:8b 16
+  - E2E sahte 55/55, E2E gerçek 53/54 + 1 atlama (Studio test kontrolü düzeltildi; yeniden çalıştırma: `MORNING_REPORT.md` §5–6)
 
 ## Kritik kurallar (özet; ayrıntı CLAUDE.md)
 - Push yok. Commit yalnızca onayla.
@@ -56,18 +57,10 @@
 - Test sesi (MIT OCW, CC BY-NC-SA 4.0) depoya girmez: `tests/audio/fixtures/` gitignore'da; manifest ve atıflar depoda.
 
 ## Sıradaki adımlar
-1. **Phase 8 (V1.0 Studio):**
-   - `http://127.0.0.1:17841/studio`
-   - Oturum: eklenti tek kullanımlık giriş kodu alır → HttpOnly + SameSite=Strict çerez. POST'larda özel başlık + Origin kontrolü (CSRF). Host kontrolü zaten var.
-   - Sayfalar: dersler, notlar, arama/soru, belgeler, tekrar, quiz, istatistik, sistem.
-   - Mevcut API'ler yeniden kullanılır.
-2. **Phase 9:** hız sınırlama, içe aktarma güvenliği, veri silme akışları, izin denetimi.
-3. **Phase 10:** final testler, 60 dk kararlılık (gerçek model) tekrarı, V1.0 raporu.
-4. **Kullanıcıdan beklenenler (MANUAL_REQUIRED):**
-   - Udemy video altı DOM'u: `tools/udemy_caption_probe.js`.
-   - Whisper'ı gerçek Udemy'de denemek.
-   - YouTube/Coursera'yı denemek.
-   - 3+ dersi `tools/notes_eval.py` ile etiketlemek.
+1. **Kullanıcı:** `MORNING_REPORT.md` §17–18'deki manuel doğrulamalar (Udemy video altı, Whisper tabCapture, YouTube/Coursera, insan etiketli notlar, Studio).
+2. Manuel bulgulara göre düzeltmeler → **v1.0.0 final**.
+3. Whisper ara (kısmi) sonuç gösterimi (ilk kelimeden gecikme).
+4. V1.1+: yalnızca `docs/V1_1_PLUS_ARCHITECTURE.md` taslağı. Kod geliştirmesine başlanmadı.
 
 ## Test ipuçları
 - Tam paket: `./test.sh --real-e2e` (~25 dk). Alt küme: `node tests/e2e/run_e2e.js --only=a,b`.

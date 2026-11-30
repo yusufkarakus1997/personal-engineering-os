@@ -1,4 +1,4 @@
-# Udemy Local Translator v0.7.0
+# Udemy Local Translator / Local Learning Studio v1.0.0-rc1
 
 Udemy'de İngilizce altyazılı dersleri izlerken altyazıları **bilgisayarınızda çalışan Qwen3 8B (Ollama)** ile gerçek zamanlı olarak Türkçeye çeviren ve video üzerinde senkron gösteren kişisel bir Chrome eklentisi + yerel backend.
 
@@ -186,6 +186,21 @@ Altyazısı olmayan bir videoda sekmenin sesini **bu bilgisayarda** yazıya dök
 - Dersler kütüphaneye platformuyla kaydedilir. Notlardaki zaman düğmeleri YouTube'da `&t=` ile açar; yerel dosyada oynatıcı sekmesi açıksa o ana gider.
 - **Doğrulama durumu:** YouTube, Coursera ve genel siteler yalnızca **yerel test sayfalarında** denendi. YouTube altyazı DOM'u varsayımdır. Gerçek sitelerde **MANUAL_REQUIRED**.
 
+### Local Learning Studio (v1.0)
+
+Tarayıcıda tam ekran öğrenme paneli: **http://127.0.0.1:17841/studio**
+- **Açmak için:** eklenti simgesi → **Studio'yu aç**.
+  - Studio adresini doğrudan yazarsanız "oturum yok" görürsünüz; güvenlik için giriş yalnızca eklentiden yapılır.
+  - Eklenti tek kullanımlık, 60 sn geçerli bir kod kullanır. Erişim anahtarı (token) sayfaya hiç gitmez.
+  - Oturum 12 saat sürer; backend yeniden başlayınca kapanır.
+- **Bölümler:**
+  - Ana panel, kurs kütüphanesi, ders ayrıntısı (transkript, notlar, kişisel notlar)
+  - Soru-cevap, belgeler, günlük tekrar (7 günlük plan), kartlar, quiz merkezi (yanlış cevaplar), öğrenme analizi, terim sözlüğü
+  - CPU/GPU/RAM/VRAM izleme, işler ve kuyruk, ayarlar, güvenlik, teşhis
+- **Görünüm:** açık/koyu tema (◐), telefon genişliğinde menü.
+- **Veri:** Tüm sayfalar gerçek yerel verinizi gösterir. Veri yoksa "boş" durumunu gösterir, örnek veri uydurmaz.
+- **Uyarı:** "Öğrenme durumu" bir yetkinlik ya da sınav notu değildir. Quiz başarısı, tekrar performansı ve öz değerlendirmenin birleşimidir.
+
 ### Kütüphanede arama ve soru sorma (v0.6.0)
 
 - **Konum:** Notlar sayfasının üstündeki çubuk.
@@ -356,6 +371,11 @@ Servis kullanıyorsanız `./start.sh` ile aynı anda çalıştırmayın (aynı p
   - `tabCapture` / `offscreen` (Whisper) ve diğer siteler (`optional_host_permissions`) isteğe bağlıdır; yalnızca sizin tıklamanızla, site site istenir.
 - **Ses:** Mikrofon hiç kullanılmaz. Sekme sesi yalnızca siz başlattığınızda yakalanır, diske yazılmaz ve yalnızca yerel backend'e gider. Ayarlar `chrome.storage.local`'da tutulur ve Google hesabınızla senkronize edilmez.
 - **Erişim korumaları:** Video veya altyazı erişim korumaları aşılmaz. Yalnızca oynatıcının size gösterdiği altyazı ve transkript metni okunur. Udemy'nin dahili API'lerinden altyazı dosyası indirilmez.
+
+Ayrıntılı denetim: [`docs/SECURITY_AUDIT.md`](docs/SECURITY_AUDIT.md) (18 alan, bulunan ve düzeltilen açıklar, kalan riskler).
+- **Hız sınırları:** başarısız erişim denemeleri, model ağırlıklı işler, belge ve giriş istekleri dakikada sınırlıdır. Doğru anahtarlı eklenti isteklerini etkilemez.
+- **Studio:** HttpOnly + SameSite=Strict çerez, özel başlık ve köken kontrolü (CSRF), sıkı CSP (yalnızca kendi betiği, satır içi betik/stil yok), çerçeveye gömülemez.
+- **Yedek:** `./backup.sh` arşivleri token içerir (0600); paylaşmayın. Geri yükleme kurcalanmış arşivleri reddeder (bağlantı, `..`, mutlak yol).
 
 ## Mimari özeti
 

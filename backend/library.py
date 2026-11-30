@@ -592,6 +592,11 @@ class Library:
         with self._lock:
             return self._db.execute("DELETE FROM lessons WHERE id = ?", (lesson_id,)).rowcount > 0
 
+    def integrity(self) -> str:
+        """SQLite quick_check: "ok" or the first problem found."""
+        with self._lock:
+            return self._db.execute("PRAGMA quick_check").fetchone()[0]
+
     def stats(self) -> dict:
         with self._lock:
             q = lambda sql: self._db.execute(sql).fetchone()[0]  # noqa: E731

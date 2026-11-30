@@ -1292,6 +1292,8 @@ S.studio_dashboard_pages = async () => {
     await page.evaluate(() => [...document.querySelectorAll('#view button')].find((b) => b.textContent === 'Sor').click());
     await page.waitForFunction(() => /Derslerinizden/.test(document.getElementById('view').textContent) && !/cevaplıyor/.test(document.getElementById('view').textContent), { timeout: 60000, polling: 250 });
     const ask = await page.$eval('#view', (e) => e.textContent.slice(0, 160));
+    const cited = await page.evaluate(() => { const b = document.querySelector('#view .badge.b-src_pa'); return b ? b.textContent : null; });
+    const nSources = await page.evaluate(() => document.querySelectorAll('#view table tbody tr').length);
     // theme + mobile layout
     const before = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
     await page.click('#theme');
@@ -1301,10 +1303,12 @@ S.studio_dashboard_pages = async () => {
     await page.setViewport({ width: 1280, height: 860 });
     await page.screenshot({ path: path.join(ROOT, 'docs/screenshots/studio_overview.png') });
     const errs = Object.entries(seen).filter(([, v]) => v.err).map(([k, v]) => `${k}: ${v.err === true ? v.text : v.err}`);
-    const details = { pages: Object.keys(seen).length, errorPages: errs, problems: problems.slice(0, 5), cookieVisible, ask, themeChanged: before !== after, mobile };
+    const details = { pages: Object.keys(seen).length, errorPages: errs, problems: problems.slice(0, 5), cookieVisible, ask, cited, nSources, themeChanged: before !== after, mobile };
     expect(!cookieVisible, 'session cookie must be HttpOnly', details);
     expect(errs.length === 0 && problems.length === 0, 'Studio page error / CSP violation', details);
-    expect(/Kaynak \[1\]/.test(ask), 'Studio ask did not show a cited answer', details);
+    // a cited answer: the citation badge exists and every cited number is one of the listed sources
+    const nums = ((cited || '').match(/\[(\d+)\]/g) || []).map((x) => Number(x.slice(1, -1)));
+    expect(nums.length >= 1 && nums.every((k) => k >= 1 && k <= nSources), 'Studio ask did not show a cited answer', details);
     expect(details.themeChanged && mobile.menu !== 'none' && mobile.overflow, 'theme or mobile layout broken', details);
     return details;
   } finally {

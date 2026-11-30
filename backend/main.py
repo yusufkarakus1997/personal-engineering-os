@@ -225,7 +225,8 @@ def create_app(settings: Settings | None = None, *, token: str | None = None,
                 "body_limits": {"default": settings.max_body_bytes, "glossary": settings.max_glossary_body_bytes,
                                 "session": settings.max_session_body_bytes, "asr_chunk": settings.max_asr_body_bytes,
                                 "document": settings.max_document_body_bytes},
-                "remote_ollama_allowed": settings.allow_remote_ollama, "ollama_url": settings.ollama_url}
+                "remote_ollama_allowed": settings.allow_remote_ollama, "ollama_url": settings.ollama_url,
+                "db_integrity": {"library": request.app.state.library.integrity(), "schema_version": request.app.state.library.schema_version()}}
 
     @app.post("/api/security/studio-logout-all")
     async def studio_logout_all():

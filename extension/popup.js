@@ -381,7 +381,7 @@
 
   // --------------------------------------------------------------- boot
   $('backend-url').textContent = ULT.BACKEND_URL;
-  $('footer').textContent = `v${chrome.runtime.getManifest().version}`;
+  $('footer').textContent = `v${chrome.runtime.getManifest().version_name || chrome.runtime.getManifest().version}`;
   bind();
   const qs = new URLSearchParams(location.search);
   const forced = Number(qs.get('tab'));

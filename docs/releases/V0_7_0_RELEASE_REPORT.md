@@ -23,4 +23,5 @@
 | Test | Sonuç |
 |---|---|
 | `tests/backend/test_study_v070.py` (6) | geçti: FSRS elle hesap + özellikler, kart kuralları, quiz doğrulaması (dayanaksız / tekrarlı seçenek / yanlış sayılı doğru seçenek / cevapsız → atılır, zaman alıntıdan), uçtan uca akış (kart → tekrar → quiz → öz değerlendirme → durum), izleme süresinin öğrenme sayılmaması |
-| E2E `study_cards_review_and_quiz` | _sonuç eklenecek_ |
+| E2E `study_cards_review_and_quiz` | PASS (sahte ve gerçek model): kart → tekrar → quiz (gerçek modelde 4 soru, dayanaksız 1 soru atıldı) → öz değerlendirme → öğrenme durumu |
+| 1.0-rc1 ekleri | `/api/study/plan` (saat dilimi: 23:30 / 00:30 İstanbul sınırı testli), geçmiş, yanlış cevaplar (seçilen şık, migration 6), öğrenilmiş terimler: `test_study_v070.py` toplam 8 test |
