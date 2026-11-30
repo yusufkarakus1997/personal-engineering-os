@@ -131,6 +131,11 @@ MIGRATIONS: list[tuple[int, str]] = [
         rating INTEGER NOT NULL, at REAL NOT NULL
     );
     """),
+    # v0.6.1: duplicate documents (same normalised text) are detected by hash
+    (5, """
+    ALTER TABLE documents ADD COLUMN sha256 TEXT;
+    CREATE UNIQUE INDEX idx_documents_sha ON documents(sha256) WHERE sha256 IS NOT NULL;
+    """),
 ]
 ACTIVE_STATUSES = ("queued", "running", "paused")
 
@@ -367,13 +372,18 @@ class Library:
                 "WHERE status IN ('running', 'paused')").rowcount
 
     # ------------------------------------------------- v0.6 knowledge base
-    def add_document(self, title: str, kind: str, chunks: list[str], size: int) -> int:
+    def document_by_hash(self, sha: str) -> dict | None:
+        with self._lock:
+            r = self._db.execute("SELECT * FROM documents WHERE sha256 = ?", (sha,)).fetchone()
+            return dict(r) if r else None
+
+    def add_document(self, title: str, kind: str, chunks: list[str], size: int, sha256: str | None = None) -> int:
         now = time.time()
         with self._lock:
             self._db.execute("BEGIN")
             try:
-                doc = self._db.execute("INSERT INTO documents (title, kind, size, created_at) VALUES (?, ?, ?, ?)",
-                                       (title, kind, size, now)).lastrowid
+                doc = self._db.execute("INSERT INTO documents (title, kind, size, created_at, sha256) VALUES (?, ?, ?, ?, ?)",
+                                       (title, kind, size, now, sha256)).lastrowid
                 self._db.executemany("INSERT INTO document_chunks (document_id, idx, text) VALUES (?, ?, ?)",
                                      [(doc, i, c) for i, c in enumerate(chunks)])
                 self._db.execute("COMMIT")

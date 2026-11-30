@@ -193,3 +193,33 @@ async def test_low_latency_sessions_use_short_segments(api):
     assert (svc.sessions[a].max_segment_s, svc.sessions[a].min_silence_ms) == (8.0, 500)
     assert (svc.sessions[b].max_segment_s, svc.sessions[b].min_silence_ms) == (4.0, 300)
     assert (await api.post("/api/asr/sessions", json={"latency": "instant"})).status_code == 422
+
+
+async def test_cuda_out_of_memory_falls_back_to_cpu(monkeypatch, tmp_path):
+    """A CUDA OOM during transcription reloads the model on the CPU and retries once."""
+    from backend.config import Settings
+    eng = asrmod.AsrEngine(Settings(db_path=tmp_path / "c", token_path=tmp_path / "t", library_path=tmp_path / "l"))
+    eng.available = True
+    loads = []
+
+    def fake_load(name, device):
+        loads.append(device)
+        eng.model, eng.model_name, eng.device, eng.compute_type = object(), name, device, "x"
+
+    def fake_transcribe(audio, prompt):
+        if eng.device == "cuda":
+            raise RuntimeError("CUDA failed with error out of memory")
+        return [{"start": 0.0, "end": 1.0, "text": "ok", "avg_logprob": -0.1}]
+
+    async def gpu_ok(req, model, **kw):
+        return "cuda", "enough VRAM"
+
+    monkeypatch.setattr(eng, "_load_sync", fake_load)
+    monkeypatch.setattr(eng, "_transcribe_sync", fake_transcribe)
+    monkeypatch.setattr(asrmod, "decide_device", gpu_ok)
+    await eng.ensure("base.en", "auto")
+    out = await eng.transcribe(silence(1.0))
+    assert out[0]["text"] == "ok" and loads == ["cuda", "cpu"] and eng.device == "cpu"
+    assert eng.counters["oom"] == 1 and eng.counters["cpu_fallbacks"] == 1 and "out-of-memory" in eng.admission_reason
+    await eng.transcribe(silence(1.0))  # stays on CPU, no reload loop
+    assert loads == ["cuda", "cpu"]

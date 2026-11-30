@@ -437,7 +437,7 @@ function asrStatus() {
     seconds: Math.round((Date.now() - a.startedAt) / 1000), chunks: a.chunks, cues: a.cues,
     lastLatencyMs: a.lastLatencyMs, firstCueMs: a.firstCueMs, lastError: a.lastError,
     silentFor: a.silentFor, waitingForCaptions: a.waitingForCaptions, sourceState: a.sourceState,
-    owner: a.sm.owner, sentChunks: a.sent, ownerSwitches: a.sm.ownerSwitches,
+    owner: a.sm.owner, sentChunks: a.sent, ownerSwitches: a.sm.ownerSwitches, recentCues: a.recent || [],
     transitions: a.sm.transitions.slice(-8).map((x) => [x.from, x.to]) };
 }
 
@@ -489,6 +489,7 @@ async function asrChunk(msg) {
 
 function forwardCues(a, cues) {
   a.cues += cues.length;
+  a.recent = (a.recent || []).concat(cues.map((c) => ({ start: c.start, end: c.end, text: String(c.text).slice(0, 200) }))).slice(-30);
   if (a.firstCueMs == null) a.firstCueMs = Date.now() - a.startedAt;
   tabCommand(a.tabId, 'asrCues', { cues });
 }

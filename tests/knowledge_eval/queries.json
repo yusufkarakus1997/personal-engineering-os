@@ -1,0 +1,28 @@
+{
+  "format": "ult-retrieval-eval/1",
+  "about": "Retrieval evaluation over the MIT OCW fixture transcripts (tools/fetch_test_audio.py). No transcript text here: a query's relevant lines are the reference captions of `fixture` that contain one of `phrases` (case-insensitive). Written by the developer; English and Turkish phrasings of the same need, plus term/code queries.",
+  "queries": [
+    {"q": "what does fully actuated mean for a robot", "lang": "en", "fixture": "robotics_underactuated", "phrases": ["fully actuated"]},
+    {"q": "tam tahrikli robot ne demek", "lang": "tr", "fixture": "robotics_underactuated", "phrases": ["fully actuated"]},
+    {"q": "self parameter of a class instance", "lang": "en", "fixture": "python_oop", "phrases": ["self"]},
+    {"q": "sınıf örneğindeki self parametresi nedir", "lang": "tr", "fixture": "python_oop", "phrases": ["self"]},
+    {"q": "__init__ data attributes", "lang": "code", "fixture": "python_oop", "phrases": ["data attribute", "init"]},
+    {"q": "sensor measures the plant output in feedback", "lang": "en", "fixture": "control_feedback", "phrases": ["sensor", "plant"]},
+    {"q": "geri beslemede sensör sistemin çıkışını ölçer", "lang": "tr", "fixture": "control_feedback", "phrases": ["sensor", "plant"]},
+    {"q": "Ohm's law voltage current", "lang": "en", "fixture": "electronics_lumped", "phrases": ["ohm"]},
+    {"q": "Ohm yasası gerilim akım", "lang": "tr", "fixture": "electronics_lumped", "phrases": ["ohm"]},
+    {"q": "abstraction in circuits", "lang": "en", "fixture": "electronics_lumped", "phrases": ["abstraction"]},
+    {"q": "column picture of a linear system", "lang": "en", "fixture": "math_linear_algebra", "phrases": ["column picture"]},
+    {"q": "sütunların doğrusal kombinasyonu", "lang": "tr", "fixture": "math_linear_algebra", "phrases": ["linear combination"]},
+    {"q": "first order differential equation", "lang": "en", "fixture": "math_differential_equations", "phrases": ["first order"]},
+    {"q": "birinci mertebe diferansiyel denklem", "lang": "tr", "fixture": "math_differential_equations", "phrases": ["first order"]},
+    {"q": "particle filter localization", "lang": "en", "fixture": "localization_particle_filter", "phrases": ["particle filter", "localization"]},
+    {"q": "parçacık filtresi ile konum belirleme", "lang": "tr", "fixture": "localization_particle_filter", "phrases": ["particle filter", "localization"]},
+    {"q": "neuron threshold model", "lang": "en", "fixture": "ai_neural_nets", "phrases": ["threshold"]},
+    {"q": "nöron eşik değeri modeli", "lang": "tr", "fixture": "ai_neural_nets", "phrases": ["threshold"]},
+    {"q": "axon", "lang": "term", "fixture": "ai_neural_nets", "phrases": ["axon"]},
+    {"q": "learn without being explicitly programmed", "lang": "en", "fixture": "ml_intro", "phrases": ["explicitly programmed"]},
+    {"q": "açıkça programlanmadan öğrenme", "lang": "tr", "fixture": "ml_intro", "phrases": ["explicitly programmed"]},
+    {"q": "checkers program", "lang": "term", "fixture": "ml_intro", "phrases": ["checkers"]}
+  ]
+}

@@ -1,0 +1,469 @@
+{
+ "timestamp": "2026-12-01T02:12:00",
+ "lessons": 9,
+ "queries": 22,
+ "summary": {
+  "all": {
+   "raw": {
+    "n": 22,
+    "P@5": 0.455,
+    "R@5": 0.685,
+    "MRR": 0.754,
+    "lesson@5": 0.818
+   },
+   "keywords": {
+    "n": 22,
+    "P@5": 0.527,
+    "R@5": 0.8,
+    "MRR": 0.867,
+    "lesson@5": 0.955
+   }
+  },
+  "en": {
+   "raw": {
+    "n": 10,
+    "P@5": 0.64,
+    "R@5": 0.906,
+    "MRR": 0.933,
+    "lesson@5": 1.0
+   },
+   "keywords": {
+    "n": 10,
+    "P@5": 0.64,
+    "R@5": 0.906,
+    "MRR": 0.933,
+    "lesson@5": 1.0
+   }
+  },
+  "tr": {
+   "raw": {
+    "n": 9,
+    "P@5": 0.244,
+    "R@5": 0.356,
+    "MRR": 0.472,
+    "lesson@5": 0.556
+   },
+   "keywords": {
+    "n": 9,
+    "P@5": 0.422,
+    "R@5": 0.639,
+    "MRR": 0.75,
+    "lesson@5": 0.889
+   }
+  },
+  "term/code": {
+   "raw": {
+    "n": 3,
+    "P@5": 0.467,
+    "R@5": 0.933,
+    "MRR": 1.0,
+    "lesson@5": 1.0
+   },
+   "keywords": {
+    "n": 3,
+    "P@5": 0.467,
+    "R@5": 0.933,
+    "MRR": 1.0,
+    "lesson@5": 1.0
+   }
+  }
+ },
+ "rows": [
+  {
+   "q": "what does fully actuated mean for a robot",
+   "lang": "en",
+   "fixture": "robotics_underactuated",
+   "keywords": "",
+   "raw": {
+    "p5": 0.4,
+    "r5": 1.0,
+    "rr": 1.0,
+    "lesson_hit5": true
+   },
+   "keywords_mode": {
+    "p5": 0.4,
+    "r5": 1.0,
+    "rr": 1.0,
+    "lesson_hit5": true
+   }
+  },
+  {
+   "q": "tam tahrikli robot ne demek",
+   "lang": "tr",
+   "fixture": "robotics_underactuated",
+   "keywords": "",
+   "raw": {
+    "p5": 0.2,
+    "r5": 0.5,
+    "rr": 0.25,
+    "lesson_hit5": true
+   },
+   "keywords_mode": {
+    "p5": 0.2,
+    "r5": 0.5,
+    "rr": 0.25,
+    "lesson_hit5": true
+   }
+  },
+  {
+   "q": "self parameter of a class instance",
+   "lang": "en",
+   "fixture": "python_oop",
+   "keywords": "",
+   "raw": {
+    "p5": 0.8,
+    "r5": 0.75,
+    "rr": 1.0,
+    "lesson_hit5": true
+   },
+   "keywords_mode": {
+    "p5": 0.8,
+    "r5": 0.75,
+    "rr": 1.0,
+    "lesson_hit5": true
+   }
+  },
+  {
+   "q": "sınıf örneğindeki self parametresi nedir",
+   "lang": "tr",
+   "fixture": "python_oop",
+   "keywords": "self parameter in class example self in object oriented programming class instance method object oriented programming concepts self in Python class instance method in class class and self parameter",
+   "raw": {
+    "p5": 1.0,
+    "r5": 0.75,
+    "rr": 1.0,
+    "lesson_hit5": true
+   },
+   "keywords_mode": {
+    "p5": 0.6,
+    "r5": 0.75,
+    "rr": 1.0,
+    "lesson_hit5": true
+   }
+  },
+  {
+   "q": "__init__ data attributes",
+   "lang": "code",
+   "fixture": "python_oop",
+   "keywords": "",
+   "raw": {
+    "p5": 0.6,
+    "r5": 0.8,
+    "rr": 1.0,
+    "lesson_hit5": true
+   },
+   "keywords_mode": {
+    "p5": 0.6,
+    "r5": 0.8,
+    "rr": 1.0,
+    "lesson_hit5": true
+   }
+  },
+  {
+   "q": "sensor measures the plant output in feedback",
+   "lang": "en",
+   "fixture": "control_feedback",
+   "keywords": "",
+   "raw": {
+    "p5": 0.6,
+    "r5": 0.75,
+    "rr": 1.0,
+    "lesson_hit5": true
+   },
+   "keywords_mode": {
+    "p5": 0.6,
+    "r5": 0.75,
+    "rr": 1.0,
+    "lesson_hit5": true
+   }
+  },
+  {
+   "q": "geri beslemede sensör sistemin çıkışını ölçer",
+   "lang": "tr",
+   "fixture": "control_feedback",
+   "keywords": "feedback system sensor output measurement control system signal detection sensor output feedback mechanism",
+   "raw": {
+    "p5": 0.6,
+    "r5": 0.625,
+    "rr": 1.0,
+    "lesson_hit5": true
+   },
+   "keywords_mode": {
+    "p5": 0.8,
+    "r5": 0.5,
+    "rr": 1.0,
+    "lesson_hit5": true
+   }
+  },
+  {
+   "q": "Ohm's law voltage current",
+   "lang": "en",
+   "fixture": "electronics_lumped",
+   "keywords": "",
+   "raw": {
+    "p5": 0.2,
+    "r5": 1.0,
+    "rr": 1.0,
+    "lesson_hit5": true
+   },
+   "keywords_mode": {
+    "p5": 0.2,
+    "r5": 1.0,
+    "rr": 1.0,
+    "lesson_hit5": true
+   }
+  },
+  {
+   "q": "Ohm yasası gerilim akım",
+   "lang": "tr",
+   "fixture": "electronics_lumped",
+   "keywords": "Ohm's Law voltage current",
+   "raw": {
+    "p5": 0.2,
+    "r5": 1.0,
+    "rr": 1.0,
+    "lesson_hit5": true
+   },
+   "keywords_mode": {
+    "p5": 0.2,
+    "r5": 1.0,
+    "rr": 1.0,
+    "lesson_hit5": true
+   }
+  },
+  {
+   "q": "abstraction in circuits",
+   "lang": "en",
+   "fixture": "electronics_lumped",
+   "keywords": "",
+   "raw": {
+    "p5": 1.0,
+    "r5": 0.8888888888888888,
+    "rr": 1.0,
+    "lesson_hit5": true
+   },
+   "keywords_mode": {
+    "p5": 1.0,
+    "r5": 0.8888888888888888,
+    "rr": 1.0,
+    "lesson_hit5": true
+   }
+  },
+  {
+   "q": "column picture of a linear system",
+   "lang": "en",
+   "fixture": "math_linear_algebra",
+   "keywords": "",
+   "raw": {
+    "p5": 0.4,
+    "r5": 1.0,
+    "rr": 1.0,
+    "lesson_hit5": true
+   },
+   "keywords_mode": {
+    "p5": 0.4,
+    "r5": 1.0,
+    "rr": 1.0,
+    "lesson_hit5": true
+   }
+  },
+  {
+   "q": "sütunların doğrusal kombinasyonu",
+   "lang": "tr",
+   "fixture": "math_linear_algebra",
+   "keywords": "linear combination of columns column space matrix rank basis vectors linear independence vector space column vectors",
+   "raw": {
+    "p5": 0.0,
+    "r5": 0.0,
+    "rr": 0.0,
+    "lesson_hit5": false
+   },
+   "keywords_mode": {
+    "p5": 0.6,
+    "r5": 1.0,
+    "rr": 1.0,
+    "lesson_hit5": true
+   }
+  },
+  {
+   "q": "first order differential equation",
+   "lang": "en",
+   "fixture": "math_differential_equations",
+   "keywords": "",
+   "raw": {
+    "p5": 0.8,
+    "r5": 1.0,
+    "rr": 1.0,
+    "lesson_hit5": true
+   },
+   "keywords_mode": {
+    "p5": 0.8,
+    "r5": 1.0,
+    "rr": 1.0,
+    "lesson_hit5": true
+   }
+  },
+  {
+   "q": "birinci mertebe diferansiyel denklem",
+   "lang": "tr",
+   "fixture": "math_differential_equations",
+   "keywords": "",
+   "raw": {
+    "p5": 0.0,
+    "r5": 0.0,
+    "rr": 0.0,
+    "lesson_hit5": false
+   },
+   "keywords_mode": {
+    "p5": 0.0,
+    "r5": 0.0,
+    "rr": 0.0,
+    "lesson_hit5": false
+   }
+  },
+  {
+   "q": "particle filter localization",
+   "lang": "en",
+   "fixture": "localization_particle_filter",
+   "keywords": "",
+   "raw": {
+    "p5": 1.0,
+    "r5": 0.6666666666666666,
+    "rr": 1.0,
+    "lesson_hit5": true
+   },
+   "keywords_mode": {
+    "p5": 1.0,
+    "r5": 0.6666666666666666,
+    "rr": 1.0,
+    "lesson_hit5": true
+   }
+  },
+  {
+   "q": "parçacık filtresi ile konum belirleme",
+   "lang": "tr",
+   "fixture": "localization_particle_filter",
+   "keywords": "particle filter position estimation state estimation filtering algorithm mobile robot localization sensor fusion probabilistic robotics",
+   "raw": {
+    "p5": 0.0,
+    "r5": 0.0,
+    "rr": 0.0,
+    "lesson_hit5": false
+   },
+   "keywords_mode": {
+    "p5": 0.8,
+    "r5": 0.6666666666666666,
+    "rr": 1.0,
+    "lesson_hit5": true
+   }
+  },
+  {
+   "q": "neuron threshold model",
+   "lang": "en",
+   "fixture": "ai_neural_nets",
+   "keywords": "",
+   "raw": {
+    "p5": 0.6,
+    "r5": 1.0,
+    "rr": 0.3333333333333333,
+    "lesson_hit5": true
+   },
+   "keywords_mode": {
+    "p5": 0.6,
+    "r5": 1.0,
+    "rr": 0.3333333333333333,
+    "lesson_hit5": true
+   }
+  },
+  {
+   "q": "nöron eşik değeri modeli",
+   "lang": "tr",
+   "fixture": "ai_neural_nets",
+   "keywords": "neural threshold model neuron threshold value model neural threshold mechanism neural activation threshold neuron firing threshold neural response threshold model neural signal threshold",
+   "raw": {
+    "p5": 0.2,
+    "r5": 0.3333333333333333,
+    "rr": 1.0,
+    "lesson_hit5": true
+   },
+   "keywords_mode": {
+    "p5": 0.2,
+    "r5": 0.3333333333333333,
+    "rr": 0.5,
+    "lesson_hit5": true
+   }
+  },
+  {
+   "q": "axon",
+   "lang": "term",
+   "fixture": "ai_neural_nets",
+   "keywords": "",
+   "raw": {
+    "p5": 0.4,
+    "r5": 1.0,
+    "rr": 1.0,
+    "lesson_hit5": true
+   },
+   "keywords_mode": {
+    "p5": 0.4,
+    "r5": 1.0,
+    "rr": 1.0,
+    "lesson_hit5": true
+   }
+  },
+  {
+   "q": "learn without being explicitly programmed",
+   "lang": "en",
+   "fixture": "ml_intro",
+   "keywords": "",
+   "raw": {
+    "p5": 0.6,
+    "r5": 1.0,
+    "rr": 1.0,
+    "lesson_hit5": true
+   },
+   "keywords_mode": {
+    "p5": 0.6,
+    "r5": 1.0,
+    "rr": 1.0,
+    "lesson_hit5": true
+   }
+  },
+  {
+   "q": "açıkça programlanmadan öğrenme",
+   "lang": "tr",
+   "fixture": "ml_intro",
+   "keywords": "unsupervised learning machine learning pattern recognition data clustering feature extraction self-organization neural networks data mining",
+   "raw": {
+    "p5": 0.0,
+    "r5": 0.0,
+    "rr": 0.0,
+    "lesson_hit5": false
+   },
+   "keywords_mode": {
+    "p5": 0.4,
+    "r5": 1.0,
+    "rr": 1.0,
+    "lesson_hit5": true
+   }
+  },
+  {
+   "q": "checkers program",
+   "lang": "term",
+   "fixture": "ml_intro",
+   "keywords": "",
+   "raw": {
+    "p5": 0.4,
+    "r5": 1.0,
+    "rr": 1.0,
+    "lesson_hit5": true
+   },
+   "keywords_mode": {
+    "p5": 0.4,
+    "r5": 1.0,
+    "rr": 1.0,
+    "lesson_hit5": true
+   }
+  }
+ ]
+}

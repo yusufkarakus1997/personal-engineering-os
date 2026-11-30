@@ -1391,7 +1391,30 @@ function e2eSpeechFixture() {
     if (r.status !== 0) return null;
   }
   const reference = meta.cues.filter((c) => c.start < SECONDS).map((c) => c.text).join(' ');
-  return { id: it.id, reference, url: `http://127.0.0.1:${PORTS.site}/fixture-audio/${it.id}.wav` };
+  return { id: it.id, reference, cues: meta.cues.filter((c) => c.start < SECONDS),
+    url: `http://127.0.0.1:${PORTS.site}/fixture-audio/${it.id}.wav` };
+}
+
+/** Offset between a Whisper cue's video time and the reference time of its first words
+ * (linear position inside the reference caption). v0 = video time when the audio started. */
+function syncOffsets(cues, refCues, v0) {
+  const words = (t) => String(t).toLowerCase().replace(/[^a-z0-9' ]+/g, ' ').split(/\s+/).filter(Boolean);
+  const ref = refCues.map((c) => ({ ...c, w: words(c.text) }));
+  const offs = [];
+  for (const c of cues) {
+    const head = words(c.text).slice(0, 3);
+    if (head.length < 3) continue;
+    for (const r of ref) {
+      const i = r.w.findIndex((_, k) => head.every((h, j) => r.w[k + j] === h));
+      if (i < 0) continue;
+      const expected = v0 + r.start + (i / Math.max(1, r.w.length)) * (r.end - r.start);
+      offs.push(Math.round((c.start - expected) * 100) / 100);
+      break;
+    }
+  }
+  const abs = offs.map(Math.abs).sort((a, b) => a - b);
+  return { matched: offs.length, of: cues.length, offsets: offs, medianAbsS: abs.length ? abs[Math.floor(abs.length / 2)] : null,
+    maxAbsS: abs.length ? abs[abs.length - 1] : null };
 }
 
 async function asrBackendReady() {
@@ -1452,6 +1475,7 @@ S.whisper_transcribes_captionless_lecture = async () => {
   const t0 = Date.now();
   const r = await asrFromPopup(tab, { type: 'asrStart', tabId: tab, model: 'base.en', device: 'cpu', testUrl: fx.url });
   expect(r && r.ok, 'asrStart failed', r);
+  const v0 = await ctx.page.evaluate(() => window.__mockPlayer.video.currentTime); // test audio starts ≈ now
   const started = await asrSnapshot();
   expect(started.worker.status.active && started.worker.badge === 'REC' && started.worker.offscreen, 'REC state missing', started.worker);
   expect(/Whisper base\.en/.test(started.indicator.asr) && /Whisper/.test(started.indicator.badge),
@@ -1471,6 +1495,7 @@ S.whisper_transcribes_captionless_lecture = async () => {
   }
   const popupText = await withPopup(`?tab=${tab}`, async (popup) => { await sleep(1500); return popup.$eval('#asr-status', (e) => e.textContent); });
   const during = await asrSnapshot();
+  const sync = syncOffsets(during.worker.status.recentCues || [], fx.cues, v0);
   const stop = await asrFromPopup(tab, { type: 'asrStop' });
   await sleep(800);
   const after = await asrSnapshot();
@@ -1481,11 +1506,13 @@ S.whisper_transcribes_captionless_lecture = async () => {
   const details = { fixture: fx.id, overlayCues: seen.length, firstOverlayMs, firstCueMs: during.worker.status.firstCueMs,
     chunks: during.worker.status.chunks, asrCues: during.worker.status.cues, lastLatencyMs: during.worker.status.lastLatencyMs,
     backend: { device: during.backend.device, rtf: during.backend.counters && during.backend.counters.rtf },
-    refWordHits: hits, popup: popupText, sample: seen.slice(0, 2) };
+    refWordHits: hits, popup: popupText, sample: seen.slice(0, 2), sync };
   expect(seen.length >= 3, 'too few Whisper captions in the overlay', details);
   expect(seen.every((x) => x.tr && x.tr.startsWith(REAL ? '' : '[TR]')), 'Whisper captions must be translated', details);
   expect(hits >= 8, 'recognised text does not match the reference transcript', details);
   expect(/base\.en/.test(popupText), 'popup does not show Whisper status', details);
+  // audio/video sync: cue time (video clock) vs. where its first words are in the reference
+  expect(sync.matched >= 3 && sync.medianAbsS <= 1.5 && sync.maxAbsS <= 3.5, 'Whisper cues are not in sync with the video', details);
   expect(stop && stop.ok && !after.worker.status.active && after.worker.badge === '' && !after.worker.offscreen,
     'stop did not end capture', after.worker);
   expect(after.indicator.asr === '' && Object.keys(after.backend.sessions || {}).length === 0, 'indicator/session left after stop', after);
@@ -1656,7 +1683,17 @@ S.platform_generic_html5_texttrack = async () => {
     const c = v.textTracks[0].activeCues;
     return c && c.length ? Array.from(c, (x) => x.text).join(' ') : '';
   });
+  // seek + playback rate on a generic page (no SPA, plain <video>)
+  await page.evaluate(() => { const v = document.getElementById('v'); v.currentTime = 9.8; v.playbackRate = 1.5; });
+  await sleep(500);
+  const after = await sampleGeneric(page, 4000, () => {
+    const v = document.getElementById('v');
+    const c = v.textTracks[0].activeCues;
+    return c && c.length ? Array.from(c, (x) => x.text).join(' ') : '';
+  });
+  const j2 = await judge(after);
   const j = await judge(samples);
+  j.afterSeekRate = j2;
   const d = await tabDiag();
   await page.evaluate(() => document.getElementById('v').pause());
   await page.goto('about:blank'); // pagehide: the lesson is uploaded
@@ -1666,6 +1703,7 @@ S.platform_generic_html5_texttrack = async () => {
     lastUpload: d && d.lastUpload, lessonKey: d && d.lessonKey,
     allLessons: lesson ? undefined : (await libraryLessons()).map((l) => [l.platform, l.course_slug, l.external_id, l.segments]) });
   expect(j.translatedCaptions >= 3 && j.wrongFrames === 0, 'generic page captions not translated correctly', details);
+  expect(j2.wrongFrames === 0 && j2.translatedCaptions >= 1, 'stale/wrong captions after seek + 1.5x rate', details);
   expect(d && d.platform === 'web' && d.activeAdapter === 'texttrack', 'generic page must use the text track', details);
   expect(lesson && lesson.platform === 'web' && lesson.segments >= 3 && /^[0-9a-f]{8}$/.test(lesson.external_id), 'generic lesson not recorded', details);
   return details;

@@ -309,7 +309,8 @@
     const box = $('kres');
     box.hidden = false;
     const r = await lib('addDocument', args).catch((e) => ({ error: e.message }));
-    box.replaceChildren(el('p', r.error ? `Belge eklenemedi: ${r.error}` : `Eklendi: ${file.name} (${r.chunks} parça). Artık aramada ve sorularda kullanılır; içeriği talimat olarak değil veri olarak işlenir.`, 'hint'));
+    const why = { duplicate_document: 'aynı içerik zaten ekli', invalid_pdf: 'PDF okunamadı', empty_document: 'belge boş', payload_too_large: 'dosya çok büyük' };
+    box.replaceChildren(el('p', r.error ? `Belge eklenemedi: ${why[r.error] || r.error}` : `Eklendi: ${file.name} (${r.chunks} parça). Artık aramada ve sorularda kullanılır; içeriği talimat olarak değil veri olarak işlenir.`, 'hint'));
   }
 
   $('btn-search').addEventListener('click', kSearch);

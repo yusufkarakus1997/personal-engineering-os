@@ -90,13 +90,15 @@ async def test_ask_without_valid_citation_is_not_course_content(api, fake):
     assert r["general_knowledge"] == "Genel bilgi."  # labelled separately in the UI
 
 
-async def test_nothing_found_means_no_course_answer_and_no_model_call(api, fake):
+async def test_nothing_found_means_no_course_answer(api, fake):
     await api.post("/api/library/session", json=LESSON)
-    fake.responder = responder_factory({"course_answer": "x", "citations": [1], "insufficient": False, "general_knowledge": ""})
+    fake.responder = lambda p: (json.dumps({"keywords": ["quaternion", "slerp"]}) if p["messages"][0]["content"] == QUERY_SYSTEM
+                                else json.dumps({"course_answer": "x", "citations": [1], "insufficient": False, "general_knowledge": ""}))
     before = len(fake.calls)
     r = (await api.post("/api/knowledge/ask", json={"question": "quaternion slerp interpolation"})).json()
     assert not r["found"] and r["insufficient"] and r["sources"] == [] and r["course_answer"] == ""
-    assert len(fake.calls) == before  # English question, nothing retrieved: the model is not asked
+    asked = [c for c in fake.calls[before:] if c["messages"][0]["content"] == ASK_SYSTEM]
+    assert asked == []  # nothing retrieved: no answer is generated (only the keyword lookup ran)
 
 
 async def test_document_text_is_data_in_the_prompt(api, fake):
@@ -137,3 +139,13 @@ async def test_pdf_documents_and_limits(api, settings):
     big = {"title": "big.md", "kind": "markdown", "text": "word " * 70_000}  # ~350 kB: allowed only on this path
     assert (await api.post("/api/knowledge/documents", json=big)).status_code == 200
     assert (await api.post("/api/knowledge/ask", json={"question": "x" * 20, "pad": "y" * 100_000})).status_code in (413, 422)
+
+
+async def test_duplicate_documents_are_rejected(api):
+    body = {"title": "a.md", "kind": "markdown", "text": "PID tuning notes.\n\nIncrease Kp first."}
+    first = await api.post("/api/knowledge/documents", json=body)
+    assert first.status_code == 200
+    same = await api.post("/api/knowledge/documents", json=dict(body, title="copy.md", text="PID tuning notes.  \n\n Increase Kp first. "))
+    assert same.status_code == 409 and same.json()["error"]["code"] == "duplicate_document" and "a.md" in same.json()["error"]["message"]
+    await api.delete(f"/api/knowledge/documents/{first.json()['id']}")
+    assert (await api.post("/api/knowledge/documents", json=body)).status_code == 200  # deleting frees it again

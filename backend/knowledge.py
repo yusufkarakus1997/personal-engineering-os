@@ -17,6 +17,7 @@ Answers (POST /api/knowledge/ask):
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import logging
 import re
@@ -26,6 +27,7 @@ import tempfile
 import time
 from pathlib import Path
 
+from .notes import repair_truncated_json
 from .scheduler import PRIORITY_PREFETCH, Ticket
 from .textutil import detect_language
 
@@ -121,7 +123,11 @@ class Knowledge:
         chunks = chunk_text(text)
         if not chunks:
             raise ValueError("empty document")
-        doc_id = self.lib.add_document(title, kind, chunks, size=len(text))
+        sha = hashlib.sha256(re.sub(r"\s+", " ", text).strip().encode()).hexdigest()
+        dup = self.lib.document_by_hash(sha)
+        if dup:
+            raise FileExistsError(f"same content already added as \"{dup['title']}\" (id {dup['id']})")
+        doc_id = self.lib.add_document(title, kind, chunks, size=len(text), sha256=sha)
         return {"id": doc_id, "chunks": len(chunks), "chars": len(text)}
 
     # --------------------------------------------------------------- ask
@@ -129,22 +135,31 @@ class Knowledge:
         ticket = Ticket(PRIORITY_PREFETCH)  # interactive, but live captions still come first
         r = await self.translator.gate.run(ticket, lambda: self.client.chat(
             messages, fmt=schema, num_predict=num_predict, num_predict_cap=ASK_PREDICT, deadline_s=120.0, timeout_s=90.0))
-        try:
-            out = json.loads(r.content)
-        except ValueError:
-            out = {}
+        out = repair_truncated_json(r.content)  # a cut-off JSON object is salvaged, not lost
+        if not out:
+            log.info("knowledge: unusable JSON from the model (%d chars)", len(r.content or ""))
         return out if isinstance(out, dict) else {}
+
+    def needs_keywords(self, question: str) -> bool:
+        """Not clearly English, or the words as typed find little (Turkish without
+        special letters, e.g. "birinci mertebe diferansiyel denklem", looks English)."""
+        return detect_language(question) != "en" or len(self.search(question, 3)) < 3
+
+    async def keywords(self, question: str) -> str:
+        """English search keywords for a non-English question ("" if the model gives none)."""
+        q = await self._chat([{"role": "system", "content": QUERY_SYSTEM},
+                              {"role": "user", "content": f"<question>{question.replace('<', '‹')}</question>"}],
+                             QUERY_SCHEMA, 160)
+        kws = [str(k).strip() for k in (q.get("keywords") or []) if str(k).strip()]
+        return " ".join(kws[:8])
 
     async def ask(self, question: str, *, include_general: bool = False, limit: int = 6) -> dict:
         t0 = time.perf_counter()
         question = question.strip()[:500]
         keywords = ""
-        if detect_language(question) != "en" and self.client is not None:
+        if self.client is not None and self.needs_keywords(question):
             # Transcripts are English: get English keywords (the Turkish words still search the TR column).
-            q = await self._chat([{"role": "system", "content": QUERY_SYSTEM},
-                                  {"role": "user", "content": f"<question>{question.replace('<', '‹')}</question>"}],
-                                 QUERY_SCHEMA, 80)
-            keywords = " ".join(str(k) for k in (q.get("keywords") or [])[:8])
+            keywords = await self.keywords(question)
         hits = self.search(question, limit, extra_terms=keywords)
         sources = [dict(h, n=i + 1) for i, h in enumerate(hits)]
         out = {"question": question, "keywords": keywords, "sources": sources, "found": bool(sources),

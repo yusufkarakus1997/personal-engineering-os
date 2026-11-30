@@ -33,3 +33,12 @@ G. Phase 10: final doğrulama, V1.0.0-RC1 değerlendirmesi.
 
 ## Checkpoint'ler
 (aşağıya eklenir)
+
+### CP1 — 02:10 · A tamam, commit 2906c53
+- **Tam test paketi** (ölçüldü):
+  - backend 163, JS 79, canlı qwen3 16
+  - E2E sahte 54/54, E2E gerçek 53/53 (+1 bilinçli atlama: `ollama_down_and_recovery` gerçek modelde çalıştırılmaz)
+- **60 dk kararlılık:** PASS. 152.197 karede 0 eski/yanlış altyazı, 0 karışma; backend +1,3 MiB/saat.
+- **Ses/video senkronu** (gerçek Whisper CPU, E2E): medyan |sapma| 0,20 sn, maksimum 1,93 sn. Artık E2E kabul ölçütü: medyan ≤1,5, maksimum ≤3,5.
+- **CPU'ya dönüş (CUDA OOM):** birim testi eklendi, geçti.
+- **Yedek:** `backups/20261201_020819_v0.7.0-overnight-start.tar.gz` (588 MB, Whisper modelleri dahil).

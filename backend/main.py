@@ -400,6 +400,8 @@ def create_app(settings: Settings | None = None, *, token: str | None = None,
             text = body.text or ""
         try:
             return request.app.state.knowledge.add_document(body.title, body.kind, text)
+        except FileExistsError as e:
+            return _error(409, "duplicate_document", str(e))
         except ValueError as e:
             return _error(422, "empty_document", str(e))
 
