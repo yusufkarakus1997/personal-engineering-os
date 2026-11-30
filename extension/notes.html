@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ders Notları — Yerel Çevirmen</title>
+  <link rel="stylesheet" href="notes.css">
+</head>
+<body>
+  <header class="bar">
+    <h1>Ders Notları</h1>
+    <span class="sub">Tamamen yerel · transkriptten üretilir</span>
+  </header>
+  <main class="layout">
+    <aside class="list">
+      <h2>Dersler</h2>
+      <p class="hint" id="list-empty" hidden>Henüz kayıtlı ders yok. Bir ders izleyin; transkript otomatik kaydedilir (popup → "Ders kaydı").</p>
+      <ul id="lessons"></ul>
+    </aside>
+    <section class="detail" id="detail" hidden>
+      <div class="head">
+        <div>
+          <h2 id="title"></h2>
+          <p class="meta" id="meta"></p>
+        </div>
+        <div class="actions">
+          <button id="btn-generate" class="btn primary">Notları üret</button>
+          <button id="btn-md" class="btn">Markdown</button>
+          <button id="btn-pdf" class="btn">PDF</button>
+          <button id="btn-delete" class="btn danger">Sil</button>
+        </div>
+      </div>
+      <p class="status" id="status"></p>
+      <div id="notes"></div>
+      <h3>Kişisel notlarım</h3>
+      <ul id="user-notes" class="plain"></ul>
+      <h3>Zaman damgalı transkript</h3>
+      <ul id="transcript" class="plain transcript"></ul>
+    </section>
+  </main>
+  <script src="lib/defaults.js"></script>
+  <script src="notes.js"></script>
+</body>
+</html>

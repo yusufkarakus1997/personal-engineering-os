@@ -1,0 +1,29 @@
+# Udemy Local Translator backend — OPTIONAL systemd *user* service.
+# Not installed or enabled automatically. To use it (as your normal user, no sudo):
+#   mkdir -p ~/.config/systemd/user
+#   cp deploy/udemy-local-translator.service ~/.config/systemd/user/
+#   systemctl --user daemon-reload
+#   systemctl --user enable --now udemy-local-translator.service
+# Remove:
+#   systemctl --user disable --now udemy-local-translator.service
+#   rm ~/.config/systemd/user/udemy-local-translator.service
+# Assumes the project lives in ~/udemy_local_translator (edit the paths otherwise).
+# Do not run it together with ./start.sh (both use port 17841).
+
+[Unit]
+Description=Udemy Local Translator backend (FastAPI on 127.0.0.1:17841)
+After=default.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/udemy_local_translator
+ExecStart=%h/udemy_local_translator/start.sh --foreground
+Environment=PYTHONPATH=
+Restart=on-failure
+RestartSec=5
+# Hardening that works for user services
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,9 @@
+{
+  "name": "ult-e2e",
+  "private": true,
+  "version": "0.1.0",
+  "description": "End-to-end tests: real Chrome + unpacked extension + mock Udemy-like player",
+  "license": "UNLICENSED",
+  "scripts": { "test": "node run_e2e.js" },
+  "devDependencies": { "puppeteer-core": "25.17.0" }
+}

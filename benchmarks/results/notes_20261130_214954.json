@@ -1,0 +1,228 @@
+{
+  "timestamp": "2026-11-30T21:47:50",
+  "segments": 40,
+  "load_avg": 8.25,
+  "idle": {
+    "status": "done",
+    "seconds": 30.1,
+    "stats": {
+      "model": "qwen3:8b",
+      "chunks": 1,
+      "model_calls": 2,
+      "segments": 40,
+      "preempted": 0,
+      "truncated_calls": 0,
+      "dropped_unsupported": {
+        "key_points": 0,
+        "concepts": 0,
+        "terms": 0,
+        "formulas": 0,
+        "algorithms": 0,
+        "code": 0
+      },
+      "seconds": 30.1
+    },
+    "resources": {
+      "cpu_pct": {
+        "mean": 46.7,
+        "p95": 55.2,
+        "max": 63.6,
+        "min": 33.2
+      },
+      "gpu_temp": {
+        "mean": 71.0,
+        "p95": 72,
+        "max": 72,
+        "min": 64
+      },
+      "gpu_util": {
+        "mean": 90.0,
+        "p95": 99,
+        "max": 99,
+        "min": 2
+      },
+      "gpu_vram_used": {
+        "mean": 5989.6,
+        "p95": 5995,
+        "max": 5995,
+        "min": 5985
+      }
+    },
+    "counts": {
+      "key_points": 6,
+      "concepts": 3,
+      "terms": 8,
+      "formulas": 0,
+      "algorithms": 1,
+      "code": 3,
+      "objectives": 3,
+      "prerequisites": 3
+    },
+    "content": {
+      "title": "ROS 2 first node",
+      "summary": "ROS 2'nin ilk düğümü Python ve rclpy kütüphanesi ile yazıldı. Düğümde bir timer kullanılarak her saniye bir mesaj yazdırıldı. Düğüm çalıştırıldı ve mesajların yazdırıldığı gözlemlendi.",
+      "key_points": [
+        {
+          "text": "ROS 2 ile ilk düğümü Python ve rclpy kütüphanesi kullanarak yazmak için terminal açılıp çalışma alanı oluşturuldu.",
+          "t": 9.0
+        },
+        {
+          "text": "Düğüm oluşturulurken Node sınıfından türetilen bir sınıf tanımlandı ve düğüm adı belirtildi.",
+          "t": 36.0
+        },
+        {
+          "text": "Düğümde bir timer oluşturuldu ve her saniye bir callback fonksiyonu çağrıldı.",
+          "t": 39.0
+        },
+        {
+          "text": "Düğüm çalıştırıldığında her saniye bir mesaj yazdırıldı ve düğüm listesinde görüldü.",
+          "t": 60.0
+        },
+        {
+          "text": "Konular (topics), düğümler arası mesaj alışverişi için kullanılan isimlendirilmiş kanallardır.",
+          "t": 72.0
+        },
+        {
+          "text": "Turtlesim düğümü /turtle1/cmd_vel konusuna abone olur ve geometry_msgs/msg/Twist mesaj türü kullanır.",
+          "t": 78.0
+        }
+      ],
+      "concepts": [
+        {
+          "name": "ROS 2 Düğümü",
+          "explanation": "ROS 2'de düğümler, görevleri yerine getiren bağımsız birimlerdir. Bu dersin ilk kısmında Python ile bir düğüm yazıldı.",
+          "t": 3.0
+        },
+        {
+          "name": "rclpy Kütüphanesi",
+          "explanation": "ROS 2'nin Python API'si olan rclpy kütüphanesi, düğüm oluşturma ve mesaj işleme işlemlerini kolaylaştırır.",
+          "t": 6.0
+        },
+        {
+          "name": "Konular (Topics)",
+          "explanation": "ROS 2'de düğümler arasında mesaj alışverişi için kullanılan isimlendirilmiş kanallardır. Bir düğüm mesaj yayınlayabilir ve diğer düğümler bu mesajlara abone olabilir.",
+          "t": 72.0
+        }
+      ],
+      "terms": [
+        {
+          "en": "ROS 2",
+          "tr": "ROS 2",
+          "t": 3.0
+        },
+        {
+          "en": "node",
+          "tr": "node",
+          "t": 3.0
+        },
+        {
+          "en": "rclpy",
+          "tr": "rclpy",
+          "t": 6.0
+        },
+        {
+          "en": "workspace",
+          "tr": "workspace",
+          "t": 9.0
+        },
+        {
+          "en": "ament_python",
+          "tr": "ament_python",
+          "t": 15.0
+        },
+        {
+          "en": "setup.py",
+          "tr": "setup.py",
+          "t": 21.0
+        },
+        {
+          "en": "package.xml",
+          "tr": "package.xml",
+          "t": 24.0
+        },
+        {
+          "en": "colcon build",
+          "tr": "colcon build",
+          "t": 51.0
+        }
+      ],
+      "formulas": [],
+      "algorithms": [
+        {
+          "name": "ROS 2 First Node Creation",
+          "steps": [
+            "Terminal açılır ve workspace'e gidilir. [s=9.0]",
+            "cd ~/ros2_ws/src komutu ile geçilir. [s=12.0]",
+            "ros2 pkg create komutu ile yeni bir paket oluşturulur. [s=15.0]",
+            "my_robot_controller adında bir dosya oluşturulur. [s=27.0]",
+            "rclpy kütüphanesi ve Node sınıfı import edilir. [s=30.0]",
+            "Node sınıfından türetilen bir sınıf oluşturulur. [s=33.0]"
+          ],
+          "t": 3.0
+        }
+      ],
+      "code": [
+        {
+          "language": "bash",
+          "code": "cd ~/ros2_ws/src",
+          "t": 12.0
+        },
+        {
+          "language": "bash",
+          "code": "ros2 pkg create my_robot_controller --build-type ament_python",
+          "t": 15.0
+        },
+        {
+          "language": "bash",
+          "code": "colcon build --symlink-install",
+          "t": 51.0
+        }
+      ],
+      "objectives": [
+        "ROS 2'nin temel yapılarını öğrenmek",
+        "İlk düğümü Python ile yazmak",
+        "Düğümün çalıştırılması ve mesajların yazdırılması"
+      ],
+      "prerequisites": [
+        "ROS 2'nin kurulumu",
+        "Python bilgisi",
+        "Terminal kullanımı"
+      ]
+    }
+  },
+  "preemptions": 14,
+  "live_latency_ms": {
+    "baseline": {
+      "n": 8,
+      "p50": 730.8,
+      "p95": 1027.0,
+      "max": 1027.0
+    },
+    "during_forced_notes": {
+      "n": 14,
+      "p50": 1074.7,
+      "p95": 1264.5,
+      "max": 1320.5
+    },
+    "forced_notes_seconds": 72.9,
+    "forced_status": "done",
+    "forced_stats": {
+      "model": "qwen3:8b",
+      "chunks": 1,
+      "model_calls": 2,
+      "segments": 40,
+      "preempted": 14,
+      "truncated_calls": 0,
+      "dropped_unsupported": {
+        "key_points": 0,
+        "concepts": 0,
+        "terms": 0,
+        "formulas": 0,
+        "algorithms": 0,
+        "code": 0
+      },
+      "seconds": 72.5
+    }
+  },
+  "markdown_head": "# ROS 2 first node\n\n- **Platform:** udemy · **Kurs:** bench-course\n- **Süre:** 02:00 · **İzleme:** 0.0 dk\n- **Ders bağlantısı:** https://www.udemy.com/course/bench-course/learn/lecture/1\n- **Üretim:** yerel model qwen3:8b · 2026-11-30 21:49 · yalnızca transkriptten\n\n## Özet\n\nROS 2'nin ilk düğümü Python ve rclpy kütüphanesi ile yazıldı. Düğümde bir timer kullanılarak her saniye bir mesaj yazdırıldı. Düğüm çalıştırıldı ve mesajların yazdırıldığı gözlemlendi.\n\n## Öğrenme hedefleri\n\n- ROS 2'nin temel yapılarını öğrenmek\n- İlk düğümü Python ile yazmak\n- Düğümün çalıştırılması ve mesajların yazdırılması\n\n## Önemli noktalar\n\n- [`00:09`](https://www.udemy.com/course/bench-course/learn/lecture/1?start=9) ROS 2 ile ilk düğümü Python ve rclpy kütüphanesi kullanarak yazmak için terminal açılıp çalışma alanı oluşturuldu.\n- [`00:36`](https://www.udemy.com/course/bench-course/learn/lecture/1?start=36) Düğüm oluşturulurken Node sınıfından türetilen bir sınıf tanımlandı ve düğüm adı belirtildi.\n- [`00:39`](https://www.udemy.com/course/bench-course/learn/lecture/1?start=39) Düğümde bir timer oluşturuldu ve her saniye bir callback fonksiyonu çağrıldı.\n- [`01:00`](https://www.udemy.com/course/bench-course/learn/lecture/1?start=60) Düğüm çalıştırıldığında her saniye bir mesaj yazdırıldı ve düğüm listesinde görüldü.\n- [`01:12`](https://www.udemy.com/course/bench-course/learn/lecture/1?start=72) Konular (topics), düğümler arası mesaj alışverişi için kullanılan isimlendirilmiş kanallardır.\n- [`01:18`](https://www.udemy.com/course/bench-course/learn/lecture/1?start=78) Turtlesim düğümü /turtle1/cmd_vel konusuna abone olur ve geometry_msgs/msg/Twist mesaj türü kullanır.\n\n## Ana kavramlar\n\n- **ROS 2 Düğümü** [`00:03`](https://www.udemy.com/course/bench-course/learn/lecture/1?start=3): ROS 2'de düğümler, görevleri yerine getiren bağımsız birimlerdir. Bu dersin ilk kısmında Python ile bir düğüm yazıldı.\n- **rclpy Kütüphanesi** [`00:06`](https://www.udemy.com/course/bench-course/learn/lecture/1?start=6): ROS 2'nin Python API'si olan rclpy kütüphanesi, düğüm oluşturma ve mesaj işleme işlemlerini kolaylaştırır.\n- **Konular (Topics)** [`01:12`](https://www.udemy.com/course/bench-course/learn/lecture/1?start=72): ROS 2'de düğümler arasında mesaj alışverişi için kullanılan isimlendirilmiş kanallardır. Bir düğüm mesaj yayınlayabilir ve diğer düğümler bu mesajlara abone olabilir.\n\n## Teknik terimler\n\n| İngilizce | Türkçe | Zaman |\n|---|---|---|\n| ROS 2 | ROS 2 | 00:03 |\n| node | node | 00:03 "
+}

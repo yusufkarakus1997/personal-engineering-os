@@ -1,0 +1,89 @@
+{
+  "timestamp": "2026-11-30T21:31:16",
+  "segments": 40,
+  "load_avg": 16.91,
+  "idle": {
+    "status": "done",
+    "seconds": 14.1,
+    "stats": {
+      "model": "qwen3:8b",
+      "chunks": 1,
+      "model_calls": 1,
+      "segments": 40,
+      "dropped_unsupported": {
+        "key_points": 0,
+        "concepts": 0,
+        "terms": 0,
+        "formulas": 0,
+        "algorithms": 0,
+        "code": 0
+      },
+      "seconds": 13.8
+    },
+    "resources": {
+      "cpu_pct": {
+        "mean": 99.9,
+        "p95": 100.0,
+        "max": 100.0,
+        "min": 99.2
+      },
+      "gpu_temp": {
+        "mean": 68.0,
+        "p95": 69,
+        "max": 69,
+        "min": 65
+      },
+      "gpu_util": {
+        "mean": 93.3,
+        "p95": 98,
+        "max": 100,
+        "min": 5
+      },
+      "gpu_vram_used": {
+        "mean": 5992.6,
+        "p95": 5996,
+        "max": 5996,
+        "min": 5992
+      }
+    },
+    "counts": {
+      "key_points": 0,
+      "concepts": 0,
+      "terms": 0,
+      "formulas": 0,
+      "algorithms": 0,
+      "code": 0,
+      "objectives": 0,
+      "prerequisites": 0
+    },
+    "content": {
+      "title": "ROS 2 first node",
+      "summary": "",
+      "key_points": [],
+      "concepts": [],
+      "terms": [],
+      "formulas": [],
+      "algorithms": [],
+      "code": [],
+      "objectives": [],
+      "prerequisites": []
+    }
+  },
+  "live_latency_ms": {
+    "baseline": {
+      "n": 7,
+      "p50": 873.1,
+      "p95": 1225.7,
+      "max": 1225.7
+    },
+    "during_forced_notes": {
+      "n": 2,
+      "p50": 12618.2,
+      "p95": 12618.2,
+      "max": 12618.2
+    },
+    "forced_notes_seconds": 13.6,
+    "forced_status": "done"
+  },
+  "markdown_head": "# ROS 2 first node\n\n- **Platform:** udemy · **Kurs:** bench-course\n- **Süre:** 02:00 · **İzleme:** 0.0 dk\n- **Ders bağlantısı:** https://www.udemy.com/course/bench-course/learn/lecture/1\n- **Üretim:** yerel model qwen3:8b · 2026-11-30 21:32 · yalnızca transkriptten\n\n> Doğrulama: 40 transkript satırı, 1 parça, 1 model çağrısı. Transkriptte dayanağı bulunamayan 0 öğe notlardan çıkarıldı.\n\n## Zaman damgalı transkript\n\n- [`00:00`](https://www.udemy.com/course/bench-course/learn/lecture/1?start=0) Hi everyone, and welcome back to the course.\n- [`00:03`](https://www.udemy.com/course/bench-course/learn/lecture/1?start=3) In this lecture, we're going to write our first ROS 2 node\n- [`00:06`](https://www.udemy.com/course/bench-course/learn/lecture/1?start=6) using Python and the rclpy library.\n- [`00:09`](https://www.udemy.com/course/bench-course/learn/lecture/1?start=9) So first, let's open a terminal and go to our workspace.\n- [`00:12`](https://www.udemy.com/course/bench-course/learn/lecture/1?start=12) cd ~/ros2_ws/src\n- [`00:15`](https://www.udemy.com/course/bench-course/learn/lecture/1?start=15) And now we create a new package with ros2 pkg create my_robot_controller --build-type ament_python.\n- [`00:18`](https://www.udemy.com/course/bench-course/learn/lecture/1?start=18) Okay.\n- [`00:21`](https://www.udemy.com/course/bench-course/learn/lecture/1?start=21) As you can see, the package has been created with a setup.py file\n- [`00:24`](https://www.udemy.com/course/bench-course/learn/lecture/1?start=24) and a package.xml file that contains the dependencies.\n- [`00:27`](https://www.udemy.com/course/bench-course/learn/lecture/1?start=27) Now inside the my_robot_controller folder, let's create a file called my_first_node.py.\n- [`00:30`](https://www.udemy.com/course/bench-course/learn/lecture/1?start=30) We import rclpy and then from rclpy.node we import the Node class.\n- [`00:33`](https://www.udemy.com/course/bench-course/learn/lecture/1?start=33) Then we create a class that inherits from Node.\n- [`00:36`](https://www.udemy.com/course/bench-course/learn/lecture/1?start=36) In the constructor, we call super().__init__ with the name of the node.\n- [`00:39`](https://www.udemy.com/course/bench-course/learn/lecture/1?start=39) Let's add a timer that calls a callback every second.\n- [`00:42`](https://www.udemy.com/course/bench-course/learn/lecture/1?start=42) So self.create_timer(1.0, self.timer_callback).\n- [`00:45`](https://www.udemy.com/course/bench-course/learn/lecture"
+}

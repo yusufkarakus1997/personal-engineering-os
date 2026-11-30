@@ -1,0 +1,42 @@
+# CLAUDE.md — Udemy Local Translator
+
+Personal, fully local EN→TR subtitle translator for Udemy: Chrome MV3 extension + FastAPI backend + Ollama `qwen3:8b`. The user writes in Turkish; user-facing docs/UI are Turkish, code/comments English.
+
+## Hard constraints (from the user)
+- Everything local. Never add paid APIs, cloud services, telemetry or remote Ollama.
+- Use the existing `qwen3:8b`. Never `ollama pull`, never delete models.
+- No `sudo`, no system package changes, no system config changes (Ollama service config included).
+- Never enable the systemd unit in `deploy/` without explicit approval.
+- No git push / publishing.
+- Do not bypass video/caption access protections. Only read captions the player shows (DOM, text tracks, transcript panel). Calling Udemy's private `/api-2.0` caption endpoints was deliberately rejected.
+- Do not drive the user's real Udemy session with browser automation (it would send course content off-machine).
+- Mock tests must never be reported as real Udemy tests.
+
+## Layout
+- `backend/` FastAPI app (`main.py` = `create_app()` factory). `config.py` (env `ULT_*`), `security.py`, `translator.py`, `scheduler.py`, `prompts.py`, `textutil.py`, `cache.py`, `glossary.py`, `ollama_client.py`, `gpu.py`.
+- `extension/` MV3, no build step. Content scripts are classic scripts sharing `globalThis.ULT`; load order is in `manifest.json`. `lib/controller.js` holds sync/stale logic (pure, Node-testable).
+- `data/glossary.json` editable glossary; `data/api_token` (0600) + `data/cache.sqlite3` are generated, never commit.
+- `tests/backend` pytest (fake Ollama via `httpx.MockTransport`; `-m live` = real model), `tests/js` (`node --test`), `tests/e2e` (puppeteer-core + system Chrome + mock player + fake Ollama).
+- `benchmarks/` real GPU measurements → `benchmarks/results/`.
+
+## Commands
+```bash
+./install.sh [--e2e]     # .venv + token (+ puppeteer-core)
+./start.sh / ./stop.sh   # backend on 127.0.0.1:17841 (8765 is taken by another app)
+./test.sh [--quick|--no-live|--no-e2e|--real-e2e]
+./benchmark.sh [--cold] [--ctx-sweep] [--probe]
+```
+- Always `unset PYTHONPATH` (the shell sources ROS 2 Jazzy, whose pytest plugins break pytest). Scripts already do this; for ad-hoc runs use `env -u PYTHONPATH .venv/bin/python ...` and `-p anyio` with `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1`.
+- E2E ports: site 17842, backend 17843, fake Ollama 17844.
+
+## Conventions / gotchas
+- Bump `PROMPT_VERSION` in `backend/prompts.py` whenever prompt wording changes (part of the cache key).
+- Keep `num_ctx` identical for every Ollama call (incl. warm-up), otherwise Ollama reloads the model.
+- Warm-up must use the real system prompt (first-line latency 4.4 s → 0.77 s, measured).
+- Never render caption text with `innerHTML`; overlay uses `textContent` only.
+- Never write literal invisible/bidi characters into source files; use `\uXXXX` escapes.
+- Extension ID is fixed by `key` in `manifest.json`: `ihpcmmiloihbbhbkokieeilgidibnmfh` (backend origin allow-list depends on it).
+- Changing the backend port requires editing `manifest.json` host_permissions and `extension/lib/defaults.js`.
+- Caption source choice lives in `extension/lib/caption-select.js` (pure, unit-tested); `adapters/dom-captions.js` only produces observations. Never return early on an empty container; never read elements far from the video unless they are in a container previously seen near it.
+- Udemy "display under video" markup is NOT verified (only: over-video container stays present but empty). Mock variants in `tests/e2e/mock_site/player.js` are assumptions; real-DOM check = `tools/udemy_caption_probe.js` run by the user.
+- New npm deps: pin exact versions at least two weeks old.

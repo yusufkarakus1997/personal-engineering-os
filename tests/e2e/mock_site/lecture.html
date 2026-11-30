@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>MOCK Udemy-like player (local test page, not Udemy)</title>
+  <style>
+    body { margin: 0; background: #1c1d1f; color: #fff; font-family: sans-serif; }
+    .banner { background: #a435f0; padding: 6px 12px; font-size: 13px; }
+    .layout { display: flex; gap: 12px; padding: 12px; }
+    .video-area { flex: 1; min-width: 0; }
+    [data-purpose="shaka-video-player"] { position: relative; background: #000; }
+    [id^="shaka-video-container"] { position: relative; }
+    video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; }
+    /* Captions container: sibling of <video>, as in Udemy's 2026 player */
+    [id$="-captions-display-container"] {
+      position: absolute; left: 0; right: 0; bottom: 64px; text-align: center; pointer-events: none;
+    }
+    [data-purpose="captions-cue-text"] {
+      display: inline-block; background: rgba(0,0,0,.75); color: #fff; font-size: 22px; padding: 2px 8px;
+    }
+    [data-purpose="video-control-bar"] {
+      position: absolute; left: 0; right: 0; bottom: 0; height: 48px; display: flex; gap: 8px; align-items: center;
+      padding: 0 10px; background: linear-gradient(transparent, rgba(0,0,0,.85)); z-index: 5;
+    }
+    [data-purpose="video-control-bar"] button { height: 34px; min-width: 44px; cursor: pointer; }
+    aside[data-purpose="transcript-panel"] { width: 320px; max-height: 70vh; overflow: auto; background: #2d2f31; padding: 8px; }
+    [data-purpose="transcript-cue-active"] span { background: #5624d0; }
+    /* under-video modes: the player gives up 56px to the caption band (layout shift) */
+    body:not([data-placement="over"]) video { aspect-ratio: auto; height: calc((100vw - 380px) * 9 / 16 - 56px); }
+    #under-video-slot { min-height: 0; background: #111; text-align: center; }
+    #under-video-slot > div { padding: 8px 12px; min-height: 40px; color: #fff; font-size: 20px; }
+    .announcement { margin-top: 220px; padding: 12px; background: #2d2f31; }
+    nav a { color: #c0a6ff; margin-right: 12px; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div class="banner">Local mock of a lecture player for automated tests — not udemy.com</div>
+  <div class="layout">
+    <div class="video-area">
+      <div id="player-slot"></div>
+      <div id="under-video-slot"></div>
+      <nav>
+        <a data-lecture="1001" id="nav-1001">Lecture 1</a>
+        <a data-lecture="2002" id="nav-2002">Lecture 2</a>
+        <button type="button" data-purpose="transcript-toggle" id="transcript-toggle">Transcript</button>
+        <button type="button" id="placement-toggle">Toggle caption placement (mock setting)</button>
+      </nav>
+      <!-- Static page text using the same "well" component: must never be read as a caption. -->
+      <div class="announcement well--container--Xa12b"><div class="well--text--Kp3Qz">Course announcement: this static notice must never be translated.</div></div>
+    </div>
+    <div id="transcript-slot"></div>
+  </div>
+  <script src="/cues.js"></script>
+  <script src="/player.js"></script>
+</body>
+</html>

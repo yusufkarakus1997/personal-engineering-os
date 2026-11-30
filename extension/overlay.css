@@ -1,0 +1,88 @@
+/* Injected into udemy.com. Every rule is scoped to #ult-overlay-root or to
+ * html.ult-hide-native, so nothing else on the page is affected. */
+
+#ult-overlay-root {
+  all: initial;
+  position: absolute !important;
+  z-index: 2147483000 !important;
+  pointer-events: none !important;
+  display: block !important;
+  overflow: hidden !important;
+  box-sizing: border-box !important;
+  contain: layout style !important;
+  --ult-font-size: 24px;
+  --ult-tr-color: #ffe45c;
+  --ult-en-color: #ffffff;
+  --ult-bg: rgba(0, 0, 0, 0.55);
+  --ult-offset: 12%;
+}
+
+#ult-overlay-root * {
+  pointer-events: none !important;
+  box-sizing: border-box !important;
+}
+
+#ult-overlay-root .ult-box {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: 92%;
+  width: max-content;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.15em;
+  font-family: "Segoe UI", "Noto Sans", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: var(--ult-font-size);
+  line-height: 1.3;
+  text-align: center;
+}
+
+#ult-overlay-root[data-position="bottom"] .ult-box { bottom: var(--ult-offset); }
+#ult-overlay-root[data-position="top"] .ult-box { top: var(--ult-offset); }
+
+#ult-overlay-root .ult-box[hidden],
+#ult-overlay-root .ult-line[hidden] { display: none !important; }
+
+#ult-overlay-root .ult-line {
+  display: block;
+  padding: 0.08em 0.45em;
+  border-radius: 0.22em;
+  background: var(--ult-bg);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  text-shadow: 0 0 2px #000, 0 1px 3px rgba(0, 0, 0, 0.9);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+#ult-overlay-root .ult-en { color: var(--ult-en-color); }
+#ult-overlay-root .ult-tr { color: var(--ult-tr-color); font-weight: 600; }
+
+/* In dual mode the English line is a little smaller than the Turkish one. */
+#ult-overlay-root[data-mode="dual"] .ult-en { font-size: 0.82em; opacity: 0.92; }
+#ult-overlay-root[data-mode="tr"][data-state="pending"] .ult-en,
+#ult-overlay-root[data-mode="tr"][data-state="error"] .ult-en { font-size: 0.82em; opacity: 0.75; }
+#ult-overlay-root[data-state="pending"] .ult-tr { opacity: 0.6; }
+
+/* Hide the player's own captions once we have proven we can read them. They
+ * stay in the DOM (only invisible) so they can still be observed. */
+html.ult-hide-native [data-purpose="captions-cue-text"],
+html.ult-hide-native [id$="-captions-display-container"],
+html.ult-hide-native [class*="captions-display"][class*="captions-container"],
+html.ult-hide-native .vjs-text-track-display,
+html.ult-hide-native .shaka-text-container {
+  opacity: 0 !important;
+}
+
+/* Any other caption source the DOM adapter is reading (e.g. the "display
+ * under video" container) is marked by it with data-ult-hidden. */
+html.ult-hide-native [data-ult-hidden] {
+  opacity: 0 !important;
+}
+
+html.ult-hide-native video::cue {
+  color: transparent !important;
+  background: transparent !important;
+  text-shadow: none !important;
+}

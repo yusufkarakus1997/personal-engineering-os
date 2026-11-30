@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Udemy Yerel Çevirmen</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <img src="icons/icon32.png" alt="" width="22" height="22">
+      <div>
+        <h1>Yerel Çevirmen</h1>
+        <p class="sub">Udemy · Qwen3 8B · tamamen yerel</p>
+      </div>
+    </div>
+    <label class="switch" title="Çeviriyi aç/kapat">
+      <input type="checkbox" id="enabled">
+      <span class="slider"></span>
+    </label>
+  </header>
+
+  <section class="status" aria-label="Durum">
+    <div class="stat" id="st-backend"><span class="dot"></span><div><b>Backend</b><small>—</small></div></div>
+    <div class="stat" id="st-model"><span class="dot"></span><div><b>Model</b><small>—</small></div></div>
+    <div class="stat" id="st-latency"><span class="ico">⏱</span><div><b>Gecikme</b><small>—</small></div></div>
+    <div class="stat" id="st-cache"><span class="ico">⚡</span><div><b>Cache isabet</b><small>—</small></div></div>
+  </section>
+  <div class="vram" id="vram" style="visibility:hidden">
+    <div class="vram-bar"><span id="vram-fill"></span></div>
+    <small id="vram-text"></small>
+  </div>
+  <p class="alert" id="alert" hidden></p>
+
+  <section class="group">
+    <h2>Çeviri modu</h2>
+    <div class="seg" role="radiogroup" id="mode">
+      <button type="button" data-value="fast" role="radio" title="Düşük gecikme: kısa bağlam, cümle birleştirme yok, dar ön çeviri">Hızlı</button>
+      <button type="button" data-value="balanced" role="radio" title="Bağlam + cümle birleştirme + adaptif ön çeviri">Dengeli</button>
+      <button type="button" data-value="quality" role="radio" title="Geniş bağlam; transkript/track varsa sonraki satırları da kullanır">Kalite</button>
+    </div>
+  </section>
+
+  <section class="group">
+    <h2>Altyazı modu</h2>
+    <div class="seg" role="radiogroup" id="displayMode">
+      <button type="button" data-value="tr" role="radio">Yalnızca TR</button>
+      <button type="button" data-value="dual" role="radio">EN + TR</button>
+      <button type="button" data-value="en" role="radio">Yalnızca EN</button>
+    </div>
+  </section>
+
+  <section class="group">
+    <h2>Görünüm</h2>
+    <div class="row">
+      <label for="fontSize">Yazı boyutu</label>
+      <input type="range" id="fontSize" min="14" max="48" step="1">
+      <output id="fontSize-out"></output>
+    </div>
+    <div class="row">
+      <label for="bgOpacity">Arka plan opaklığı</label>
+      <input type="range" id="bgOpacity" min="0" max="1" step="0.05">
+      <output id="bgOpacity-out"></output>
+    </div>
+    <div class="row">
+      <label>Renkler</label>
+      <div class="colors">
+        <label class="color" title="Türkçe altyazı rengi">TR <input type="color" id="trColor"></label>
+        <label class="color" title="İngilizce altyazı rengi">EN <input type="color" id="enColor"></label>
+      </div>
+    </div>
+    <div class="row">
+      <label>Konum</label>
+      <div class="seg small" id="position">
+        <button type="button" data-value="bottom">Alt</button>
+        <button type="button" data-value="top">Üst</button>
+      </div>
+    </div>
+    <div class="row">
+      <label for="offsetPct">Kenardan uzaklık</label>
+      <input type="range" id="offsetPct" min="0" max="40" step="1">
+      <output id="offsetPct-out"></output>
+    </div>
+  </section>
+
+  <section class="group">
+    <h2>Çeviri</h2>
+    <label class="toggle"><input type="checkbox" id="useGlossary"><span>Teknik sözlük</span></label>
+    <label class="toggle"><input type="checkbox" id="prefetch"><span>Ön çeviri (transkript paneli açıkken)</span></label>
+    <label class="toggle"><input type="checkbox" id="sentenceMerge"><span>Cümle birleştirme</span></label>
+    <label class="toggle"><input type="checkbox" id="hideNative"><span>Udemy'nin kendi altyazısını gizle</span></label>
+    <label class="toggle"><input type="checkbox" id="recordLessons"><span>Ders kaydı (notlar için, yalnızca yerel)</span></label>
+    <div class="buttons">
+      <button type="button" id="btn-warmup" class="btn">Modeli ısıt</button>
+      <button type="button" id="btn-clear" class="btn danger">Cache temizle</button>
+    </div>
+  </section>
+
+  <section class="group">
+    <h2>Ders notları</h2>
+    <div class="token-row">
+      <input type="text" id="note-text" maxlength="2000" placeholder="Videodaki şu ana kişisel not…">
+      <button type="button" id="btn-note" class="btn">Ekle</button>
+    </div>
+    <div class="buttons"><button type="button" id="btn-notes" class="btn">Ders notlarını aç</button></div>
+  </section>
+
+  <details class="group" id="test-box">
+    <summary>Test çevirisi</summary>
+    <div class="token-row">
+      <input type="text" id="test-text" maxlength="300" spellcheck="false"
+             value="The forward kinematics maps the joint angles to the end effector pose.">
+      <button type="button" id="btn-test" class="btn">Çevir</button>
+    </div>
+    <p class="test-out" id="test-out" hidden></p>
+  </details>
+
+  <details class="group" id="debug-box">
+    <summary>Teşhis (bu sekme)</summary>
+    <dl class="diag" id="diag"></dl>
+    <div class="buttons"><button type="button" id="btn-copy-diag" class="btn">Teşhisi kopyala (JSON)</button></div>
+  </details>
+
+  <details class="group" id="token-box">
+    <summary>Bağlantı anahtarı (API token)</summary>
+    <p class="hint">Anahtar <code>data/api_token</code> dosyasındadır; <code>./start.sh</code> çıktısında da görünür.</p>
+    <div class="token-row">
+      <input type="password" id="token" autocomplete="off" spellcheck="false" placeholder="token yapıştırın">
+      <button type="button" id="btn-token" class="btn">Kaydet</button>
+    </div>
+    <small class="hint">Backend: <code id="backend-url"></code></small>
+  </details>
+
+  <footer><small id="footer">v0.1.0</small></footer>
+  <script src="lib/defaults.js"></script>
+  <script src="lib/util.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

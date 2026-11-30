@@ -1,0 +1,1282 @@
+{
+  "timestamp": "2026-11-30T20:05:16",
+  "lines": 40,
+  "load_avg_start": 13.8,
+  "profiles": {
+    "fast": {
+      "n": 38,
+      "p50": 901.0,
+      "p90": 1084.4,
+      "p95": 1157.3,
+      "p99": 1204.1,
+      "mean": 881.2,
+      "max": 1204.1,
+      "under_1s_pct": 76.3,
+      "retries": 1,
+      "warnings": 0,
+      "rows": [
+        {
+          "i": 0,
+          "en": "Hi everyone, and welcome back to the course.",
+          "tr": "Merhaba herkese, kursa tekrar hoş geldiniz.",
+          "ms": 820.0,
+          "cached": false,
+          "attempts": 1,
+          "warnings": [],
+          "load": 13.8
+        },
+        {
+          "i": 1,
+          "en": "In this lecture, we're going to write our first ROS 2 node",
+          "tr": "Bu dersimizde ilk ROS 2 node'umuzu yazacağız",
+          "ms": 777.4,
+          "cached": false,
+          "attempts": 1,
+          "warnings": [],
+          "load": 14.14
+        },
+        {
+          "i": 2,
+          "en": "using Python and the rclpy library.",
+          "tr": "Python ve rclpy kütüphanesi kullanarak",
+          "ms": 709.8,
+          "cached": false,
+          "attempts": 1,
+          "warnings": [],
+          "load": 14.14
+        },
+        {
+          "i": 3,
+          "en": "So first, let's open a terminal and go to our workspace.",
+          "tr": "Önce bir terminal açalım ve çalışma alanımıza geçelim.",
+          "ms": 759.7,
+          "cached": false,
+          "attempts": 1,
+          "warnings": [],
+          "load": 14.14
+        },
+        {
+          "i": 4,
+          "en": "cd ~/ros2_ws/src",
+          "tr": "cd ~/ros2_ws/src",
+          "ms": 1157.3,
+          "cached": false,
+          "attempts": 2,
+          "warnings": [],
+          "load": 14.29
+        },
+        {
+          "i": 5,
+          "en": "And now we create a new package with ros2 pkg create my_robot_controller --build-type ament_python.",
+          "tr": "Şimdi de ros2 pkg create my_robot_controller --build-type ament_python komutu ile yeni bir paket oluşturuyoruz.",
+          "ms": 1084.4,
+          "cached": false,
+          "attempts": 1,
+          "warnings": [],
+          "load": 14.83
+        },
+        {
+          "i": 6,
+          "en": "Okay.",
+          "tr": "Tamam.",
+          "ms": 487.2,
+          "cached": false,
+          "attempts": 1,
+          "warnings": [],
+          "load": 14.83
+        },
+        {
+          "i": 7,
+          "en": "As you can see, the package has been created with a setup.py file",
+          "tr": "Gördüğünüz gibi paket setup.py dosyasıyla oluşturuldu",
+          "ms": 816.4,
+          "cached": false,
+          "attempts": 1,
+          "warnings": [],
+          "load": 14.92
+        },
+        {
+          "i": 8,
+          "en": "and a package.xml file that contains the dependencies.",
+          "tr": "ve bir package.xml dosyası içeriyor ki bu da bağımlılıkları içeriyor.",
+          "ms": 932.0,
+          "cached": false,
+          "attempts": 1,
+          "warnings": [],
+          "load": 14.92
+        },
+        {
+          "i": 9,
+          "en": "Now inside the my_robot_controller folder, let's create a file called my_first_node.py.",
+          "tr": "Şimdi my_robot_controller klasöründe, my_first_node.py adlı bir dosya oluşturalım.",
+          "ms": 930.6,
+          "cached": false,
+          "attempts": 1,
+          "warnings": [],
+          "load": 15.25
+        },
+        {
+          "i": 10,
+          "en": "We import rclpy and then from rclpy.node we import the Node class.",
+          "tr": "İlk olarak rclpy'yi import ediyoruz ve ardından rclpy.node'dan Node sınıfını import ediyoruz.",
+          "ms": 1082.0,
+          "cached": false,
+          "attempts": 1,
+          "warnings": [],
+          "load": 15.47
+        },
+        {
+          "i": 11,
+          "en": "Then we create a class that inherits from Node.",
+          "tr": "Sonra Node sınıfından miras alarak bir sınıf oluşturuyoruz.",
+          "ms": 789.5,
+          "cached": false,
+          "attempts": 1,
+          "warnings": [],
+          "load": 15.47
+        },
+        {
+          "i": 12,
+          "en": "In the constructor, we call super().__init__ with the name of the node.",
+          "tr": "Constructor'da node'ın adını belirterek super().__init__ çağırıyoruz.",
+          "ms": 879.3,
+          "cached": false,
+          "attempts": 1,
+          "warnings": [],
+          "load": 15.47
+        },
+        {
+          "i": 13,
+          "en": "Let's add a timer that calls a callback every second.",
+          "tr": "Bir saniyede bir callback çağrısı yapan bir timer ekleyelim.",
+          "ms": 863.7,
+          "cached": false,
+          "attempts": 1,
+          "warnings": [],
+          "load": 15.43
+        },
+        {
+          "i": 14,
+          "en": "So self.create_timer(1.0, self.timer_callback).",
+          "tr": "Yani self.create_timer(1.0, self.timer_callback).",
+          "ms": 755.2,
+          "cached": false,
+          "attempts": 1,
+          "warnings": [],
+          "load": 15.56
+        },
+        {
+          "i": 15,
+          "en": "And in the callback we just log a message with self.get_logger().info().",
+          "tr": "Ve callback'te sadece self.get_logger().info() ile bir mesaj loglayacağız.",
+          "ms": 939.4,
+          "cached": false,
+          "attempts": 1,
+          "warnings": [],
+          "load": 15.56
+        },
+        {
+          "i": 16,
+          "en": "Okay, so let's go ahead and run it.",
+          "tr": "Tamam, şimdi devam edip çalıştıralım.",
+          "ms": 678.8,
+          "cached": false,
+          "attempts": 1,
+          "warnings": [],
+          "load": 15.83
+        },
+        {
+          "i": 17,
+          "en": "First, we need to build the workspace with colcon build --symlink-install.",
+          "tr": "Öncelikle colcon build --symlink-install ile çalışma alanımızı derlememiz gerekiyor.",
+          "ms": 951.1,
+          "cached": false,
+          "attempts": 1,
+          "warnings": [],
+          "load": 15.83
+        },
+        {
+          "i": 18,
+          "en": "Then don't forget to source install/setup.bash, otherwise ROS 2 won't find your package.",
+          "tr": "Sonra install/setup.bash dosyasını source etmemeyi unutmayın, aksi halde ROS 2 sizin paketinizi bulamaz.",
+          "ms": 1204.1,
+          "cached": false,
+          "attempts": 1,
+          "warnings": [],
+          "load": 15.93
+        },
+        {
+          "i": 19,
+          "en": "And now ros2 run my_robot_controller test_node.",
+          "tr": "Şimdi ros2 run my_robot_controller test_node.",
+          "ms": 660.1,
+          "cached": false,
+          "attempts": 1,
+          "warnings": [],
+          "load": 15.93
+        },
+        {
+          "i": 20,
+          "en": "As you can see, the node is printing a message every second.",
+          "tr": "Gördüğünüz gibi, node her saniye bir mesaj yazıyor.",
+          "ms": 839.1,
+          "cached": false,
+          "attempts": 1,
+          "warnings": [],
+          "load": 15.93
+        },
+        {
+          "i": 21,
+          "en": "Let's open another terminal and run ros2 node list.",
+          "tr": "Başka bir terminal açalım ve ros2 node list komutunu çalıştıralım.",
+          "ms": 876.6,
+          "cached": false,
+          "attempts": 1,
+          "warnings": [],
+          "load": 15.93
+        },
+        {
+          "i": 22,
+          "en": "You can see our node here in the list.",
+          "tr": "Listede node'umuzu burada görebilirsiniz.",
+          "ms": 776.3,
+          "cached": false,
+          "attempts": 1,
+          "warnings": [],
+          "load": 16.1
+        },
+        {
+          "i": 23,
+          "en": "Now let's talk about topics.",
+          "tr": "Şimdi topics hakkında konuşalım.",
+          "ms": 572.4,
+          "cached": false,
+          "attempts": 1,
+          "warnings": [],
+          "load": 16.1
+        },
+        {
+          "i": 24,
+          "en": "A topic is a named bus over which nodes exchange messages.",
+          "tr": "Bir topic, düğümler arasında mesaj alışverişini sağlayan isimlendirilmiş bir demetdir.",
+          "ms": 1017.3,
+          "cached": false,
+          "attempts": 1,
+          "warnings": [],
+          "load": 16.57
+        },
+        {
+          "i": 25,
+          "en": "One node publishes on the topic, and other nodes can subscribe to it.",
+          "tr": "Bir node topic'e mesaj yayınlar ve diğer node'lar bu topic'e abone olabilir.",
+          "ms": 955.1,
+          "cached": false,
+          "attempts": 1,
+          "warnings": [],
+          "load": 16.69
+        },
+        {
+          "i": 26,
+          "en": "For example, the turtlesim node subscribes to /turtle1/cmd_vel",
+          "tr": "Örneğin, turtlesim node'ı /turtle1/cmd_vel topic'ine abone olur",
+          "ms": 901.0,
+          "cached": false,
+          "attempts": 1,
+          "warnings": [],
+          "load": 16.69
+        },
+        {
+          "i": 27,
+          "en": "which uses the geometry_msgs/msg/Twist message type.",
+          "tr": "ki geometry_msgs/msg/Twist mesaj türünü kullanır.",
+          "ms": 768.5,
+          "cached": false,
+          "attempts": 1,
+          "warnings": [],
+          "load": 16.69
+        },
+        {
+          "i": 28,
+          "en": "The linear velocity and the angular velocity are both vectors with x, y and z.",
+          "tr": "Doğrusal hız ve açısal hız hem x, hem y ve hem de z bileşenlerine sahip vektörlerdir.",
+          "ms": 1168.0,
+          "cached": false,
+          "attempts": 1,
+          "warnings": [],
+          "load": 16.87
+        },
+        {
+          "i": 29,
+          "en": "Okay.",
+          "tr": "Tamam.",
+          "ms": 1.4,
+          "cached": true,
+          "attempts": 0,
+          "warnings": [],
+          "load": 16.87
+        },
+        {
+          "i": 30,
+          "en": "In the next video, we will write a publisher that makes the turtle draw a circle.",
+          "tr": "Bir sonraki videoda, turtleyi daire çizecek bir publisher yazacağız.",
+          "ms": 960.8,
+          "cached": false,
+          "attempts": 1,
+          "warnings": [],
+          "load": 17.12
+        },
+        {
+          "i": 31,
+          "en": "But before that, let's quickly review the forward kinematics of a two-link arm.",
+          "tr": "Ama bunun önce, iki uzuvlu kolun ileri kinematiklerini hızlıca gözden geçirelim.",
+          "ms": 1127.1,
+          "cached": false,
+          "attempts": 1,
+          "warnings": [],
+          "load": 17.03
+        },
+        {
+          "i": 32,
+          "en": "The end effector position depends on the joint angles theta1 and theta2.",
+          "tr": "Uç efektör pozisyonu eklemlerinin açıları theta1 ve theta2'ye bağlıdır.",
+          "ms": 1030.6,
+          "cached": false,
+          "attempts": 1,
+          "warnings": [],
+          "load": 17.83
+        },
+        {
+          "i": 33,
+          "en": "And for the inverse kinematics, we solve for the joint angles given the position.",
+          "tr": "Ve ters kinematik için, pozisyon verildiğinde eklem açılarını çözeriz.",
+          "ms": 1052.9,
+          "cached": false,
+          "attempts": 1,
+          "warnings": [],
+          "load": 17.83
+        },
+        {
+          "i": 34,
+          "en": "Near a singularity, the Jacobian loses rank and the solution becomes unstable.",
+          "tr": "Terkilik yakınında Jacobian sıfır olur ve çözüm kararlı olmaz.",
+          "ms": 963.4,
+          "cached": false,
+          "attempts": 1,
+          "warnings": [],
+          "load": 18.4
+        },
+        {
+          "i": 35,
+          "en": "We'll also tune a PID controller to reduce the overshoot and the steady-state error.",
+          "tr": "PID kontrolcüyü ayarlayarak aşımı ve kalıcı durum hatasını azaltacağız.",
+          "ms": 943.5,
+          "cached": false,
+          "attempts": 1,
+          "warnings": [],
+          "load": 18.45
+        },
+        {
+          "i": 36,
+          "en": "If the derivative gain is too high, the system becomes sensitive to noise.",
+          "tr": "Eğer türev kazancı çok yüksekse, sistem gürültüye duyarlı olur.",
+          "ms": 974.0,
+          "cached": false,
+          "attempts": 1,
+          "warnings": [],
+          "load": 18.45
+        },
+        {
+          "i": 37,
+          "en": "Alright, that's it for this section.",
+          "tr": "Tamam, bu bölüm için bu kadar.",
+          "ms": 634.8,
+          "cached": false,
+          "attempts": 1,
+          "warnings": [],
+          "load": 19.3
+        },
+        {
+          "i": 38,
+          "en": "I'll see you in the next one.",
+          "tr": "Bir sonrakiyle görüşmek üzere!",
+          "ms": 646.9,
+          "cached": false,
+          "attempts": 1,
+          "warnings": [],
+          "load": 19.3
+        },
+        {
+          "i": 39,
+          "en": "Okay.",
+          "tr": "Tamam.",
+          "ms": 1.1,
+          "cached": true,
+          "attempts": 0,
+          "warnings": [],
+          "load": 19.3
+        }
+      ]
+    },
+    "balanced": {
+      "n": 38,
+      "p50": 924.5,
+      "p90": 1128.0,
+      "p95": 1154.4,
+      "p99": 1208.2,
+      "mean": 901.0,
+      "max": 1208.2,
+      "under_1s_pct": 65.8,
+      "retries": 1,
+      "warnings": 0,
+      "rows": [
+        {
+          "i": 0,
+          "en": "Hi everyone, and welcome back to the course.",
+          "tr": "Merhaba herkese, kursa tekrar hoş geldiniz.",
+          "ms": 747.1,
+          "cached": false,
+          "attempts": 1,
+          "warnings": [],
+          "load": 13.8
+        },
+        {
+          "i": 1,
+          "en": "In this lecture, we're going to write our first ROS 2 node",
+          "tr": "Bu dersimizde ilk ROS 2 node'umuzu yazacağız",
+          "ms": 790.6,
+          "cached": false,
+          "attempts": 1,
+          "warnings": [],
+          "load": 14.14
+        },
+        {
+          "i": 2,
+          "en": "using Python and the rclpy library.",
+          "tr": "Python ve rclpy kütüphanesi kullanarak",
+          "ms": 712.4,
+          "cached": false,
+          "attempts": 1,
+          "warnings": [],
+          "load": 14.14
+        },
+        {
+          "i": 3,
+          "en": "So first, let's open a terminal and go to our workspace.",
+          "tr": "Yani ilk olarak bir terminal açalım ve çalışma alanımıza geçelim.",
+          "ms": 799.4,
+          "cached": false,
+          "attempts": 1,
+          "warnings": [],
+          "load": 14.29
+        },
+        {
+          "i": 4,
+          "en": "cd ~/ros2_ws/src",
+          "tr": "cd ~/ros2_ws/src",
+          "ms": 1145.7,
+          "cached": false,
+          "attempts": 2,
+          "warnings": [],
+          "load": 14.29
+        },
+        {
+          "i": 5,
+          "en": "And now we create a new package with ros2 pkg create my_robot_controller --build-type ament_python.",
+          "tr": "Şimdi de ros2 pkg create my_robot_controller --build-type ament_python komutuyla yeni bir paket oluşturuyoruz.",
+          "ms": 1125.5,
+          "cached": false,
+          "attempts": 1,
+          "warnings": [],
+          "load": 14.83
+        },
+        {
+          "i": 6,
+          "en": "Okay.",
+          "tr": "Tamam.",
+          "ms": 490.3,
+          "cached": false,
+          "attempts": 1,
+          "warnings": [],
+          "load": 14.83
+        },
+        {
+          "i": 7,
+          "en": "As you can see, the package has been created with a setup.py file",
+          "tr": "Gördüğünüz gibi, paket setup.py dosyasıyla oluşturuldu",
+          "ms": 791.9,
+          "cached": false,
+          "attempts": 1,
+          "warnings": [],
+          "load": 14.92
+        },
+        {
+          "i": 8,
+          "en": "and a package.xml file that contains the dependencies.",
+          "tr": "ve bir package.xml dosyası içeriyor ki bu da bağımlılıkları içeriyor.",
+          "ms": 955.1,
+          "cached": false,
+          "attempts": 1,
+          "warnings": [],
+          "load": 14.92
+        },
+        {
+          "i": 9,
+          "en": "Now inside the my_robot_controller folder, let's create a file called my_first_node.py.",
+          "tr": "Şimdi my_robot_controller klasöründe bir my_first_node.py dosyası oluşturalım.",
+          "ms": 898.4,
+          "cached": false,
+          "attempts": 1,
+          "warnings": [],
+          "load": 15.25
+        },
+        {
+          "i": 10,
+          "en": "We import rclpy and then from rclpy.node we import the Node class.",
+          "tr": "İlk olarak rclpy'yi import ediyoruz ve ardından rclpy.node'dan Node sınıfını import ediyoruz.",
+          "ms": 1154.4,
+          "cached": false,
+          "attempts": 1,
+          "warnings": [],
+          "load": 15.25
+        },
+        {
+          "i": 11,
+          "en": "Then we create a class that inherits from Node.",
+          "tr": "Daha sonra Node sınıfından miras alan bir sınıf oluşturuyoruz.",
+          "ms": 811.0,
+          "cached": false,
+          "attempts": 1,
+          "warnings": [],
+          "load": 15.47
+        },
+        {
+          "i": 12,
+          "en": "In the constructor, we call super().__init__ with the name of the node.",
+          "tr": "Yapıcı metodda, node'ün adını belirterek super().__init__ metodunu çağırırız.",
+          "ms": 1001.6,
+          "cached": false,
+          "attempts": 1,
+          "warnings": [],
+          "load": 15.43
+        },
+        {
+          "i": 13,
+          "en": "Let's add a timer that calls a callback every second.",
+          "tr": "Şimdi saniyede bir callback çağrısı yapan bir timer ekleyelim.",
+          "ms": 882.0,
+          "cached": false,
+          "attempts": 1,
+          "warnings": [],
+          "load": 15.43
+        },
+        {
+          "i": 14,
+          "en": "So self.create_timer(1.0, self.timer_callback).",
+          "tr": "Yani self.create_timer(1.0, self.timer_callback).",
+          "ms": 770.9,
+          "cached": false,
+          "attempts": 1,
+          "warnings": [],
+          "load": 15.56
+        },
+        {
+          "i": 15,
+          "en": "And in the callback we just log a message with self.get_logger().info().",
+          "tr": "Ve callback'te sadece self.get_logger().info() ile bir mesaj loglayabiliriz.",
+          "ms": 932.1,
+          "cached": false,
+          "attempts": 1,
+          "warnings": [],
+          "load": 15.56
+        },
+        {
+          "i": 16,
+          "en": "Okay, so let's go ahead and run it.",
+          "tr": "Tamam, şimdi devam edip çalıştıralım.",
+          "ms": 667.3,
+          "cached": false,
+          "attempts": 1,
+          "warnings": [],
+          "load": 15.56
+        },
+        {
+          "i": 17,
+          "en": "First, we need to build the workspace with colcon build --symlink-install.",
+          "tr": "İlk olarak çalışma alanını colcon build --symlink-install ile inşa etmeliyiz.",
+          "ms": 924.5,
+          "cached": false,
+          "attempts": 1,
+          "warnings": [],
+          "load": 15.83
+        },
+        {
+          "i": 18,
+          "en": "Then don't forget to source install/setup.bash, otherwise ROS 2 won't find your package.",
+          "tr": "Sonra install/setup.bash dosyasını source etmemeyi unutmayın, aksi halde ROS 2 paketinizi bulamaz.",
+          "ms": 1169.4,
+          "cached": false,
+          "attempts": 1,
+          "warnings": [],
+          "load": 15.93
+        },
+        {
+          "i": 19,
+          "en": "And now ros2 run my_robot_controller test_node.",
+          "tr": "Şimdi ros2 run my_robot_controller test_node.",
+          "ms": 683.5,
+          "cached": false,
+          "attempts": 1,
+          "warnings": [],
+          "load": 15.93
+        },
+        {
+          "i": 20,
+          "en": "As you can see, the node is printing a message every second.",
+          "tr": "Gördüğünüz gibi, node her saniye bir mesaj yazıyor.",
+          "ms": 860.5,
+          "cached": false,
+          "attempts": 1,
+          "warnings": [],
+          "load": 15.93
+        },
+        {
+          "i": 21,
+          "en": "Let's open another terminal and run ros2 node list.",
+          "tr": "Yeni bir terminal açalım ve ros2 node list komutunu çalıştıralım.",
+          "ms": 819.4,
+          "cached": false,
+          "attempts": 1,
+          "warnings": [],
+          "load": 15.93
+        },
+        {
+          "i": 22,
+          "en": "You can see our node here in the list.",
+          "tr": "Burada liste içinde node'umuzu görebilirsiniz.",
+          "ms": 772.1,
+          "cached": false,
+          "attempts": 1,
+          "warnings": [],
+          "load": 16.1
+        },
+        {
+          "i": 23,
+          "en": "Now let's talk about topics.",
+          "tr": "Şimdi topics hakkında konuşalım.",
+          "ms": 594.2,
+          "cached": false,
+          "attempts": 1,
+          "warnings": [],
+          "load": 16.1
+        },
+        {
+          "i": 24,
+          "en": "A topic is a named bus over which nodes exchange messages.",
+          "tr": "Bir konu, düğümler arasında mesaj alışverişi yapmak için isimlendirilmiş bir demetdir.",
+          "ms": 1123.8,
+          "cached": false,
+          "attempts": 1,
+          "warnings": [],
+          "load": 16.57
+        },
+        {
+          "i": 25,
+          "en": "One node publishes on the topic, and other nodes can subscribe to it.",
+          "tr": "Bir node topic'e mesaj yayınlar ve diğer node'lar bu topic'e abone olabilir.",
+          "ms": 1012.3,
+          "cached": false,
+          "attempts": 1,
+          "warnings": [],
+          "load": 16.57
+        },
+        {
+          "i": 26,
+          "en": "For example, the turtlesim node subscribes to /turtle1/cmd_vel",
+          "tr": "Örneğin, turtlesim node'ı /turtle1/cmd_vel topic'ine abone olur",
+          "ms": 946.9,
+          "cached": false,
+          "attempts": 1,
+          "warnings": [],
+          "load": 16.69
+        },
+        {
+          "i": 27,
+          "en": "which uses the geometry_msgs/msg/Twist message type.",
+          "tr": "ki geometry_msgs/msg/Twist mesaj türünü kullanır.",
+          "ms": 755.6,
+          "cached": false,
+          "attempts": 1,
+          "warnings": [],
+          "load": 16.69
+        },
+        {
+          "i": 28,
+          "en": "The linear velocity and the angular velocity are both vectors with x, y and z.",
+          "tr": "Doğrusal hız ve açısal hız hem x, hem y ve hem de z bileşenlerine sahip vektörlerdir.",
+          "ms": 1208.2,
+          "cached": false,
+          "attempts": 1,
+          "warnings": [],
+          "load": 16.87
+        },
+        {
+          "i": 29,
+          "en": "Okay.",
+          "tr": "Tamam.",
+          "ms": 1.0,
+          "cached": true,
+          "attempts": 0,
+          "warnings": [],
+          "load": 16.87
+        },
+        {
+          "i": 30,
+          "en": "In the next video, we will write a publisher that makes the turtle draw a circle.",
+          "tr": "Bir sonraki videoda, turtleyi daire çizecek bir publisher yazacağız.",
+          "ms": 954.7,
+          "cached": false,
+          "attempts": 1,
+          "warnings": [],
+          "load": 17.12
+        },
+        {
+          "i": 31,
+          "en": "But before that, let's quickly review the forward kinematics of a two-link arm.",
+          "tr": "Ama bunun önce, iki uzuvlu kolun ileri kinematiklerini hızlıca gözden geçirelim.",
+          "ms": 1049.1,
+          "cached": false,
+          "attempts": 1,
+          "warnings": [],
+          "load": 17.03
+        },
+        {
+          "i": 32,
+          "en": "The end effector position depends on the joint angles theta1 and theta2.",
+          "tr": "Uç efektör pozisyonu, eklemlerinin açıları theta1 ve theta2'ye bağlıdır.",
+          "ms": 1113.5,
+          "cached": false,
+          "attempts": 1,
+          "warnings": [],
+          "load": 17.83
+        },
+        {
+          "i": 33,
+          "en": "And for the inverse kinematics, we solve for the joint angles given the position.",
+          "tr": "Ve ters kinematik için, pozisyon verildiğinde eklem açılarını çözeriz.",
+          "ms": 1034.9,
+          "cached": false,
+          "attempts": 1,
+          "warnings": [],
+          "load": 17.83
+        },
+        {
+          "i": 34,
+          "en": "Near a singularity, the Jacobian loses rank and the solution becomes unstable.",
+          "tr": "Terkilik yakınında Jacobian (Jacobian) derecesi kaybeder ve çözüm kararlı olmaz.",
+          "ms": 1128.0,
+          "cached": false,
+          "attempts": 1,
+          "warnings": [],
+          "load": 18.4
+        },
+        {
+          "i": 35,
+          "en": "We'll also tune a PID controller to reduce the overshoot and the steady-state error.",
+          "tr": "PID kontrolcüyü ayarlayarak aşımı ve kalıcı durum hatasını azaltacağız.",
+          "ms": 984.4,
+          "cached": false,
+          "attempts": 1,
+          "warnings": [],
+          "load": 18.45
+        },
+        {
+          "i": 36,
+          "en": "If the derivative gain is too high, the system becomes sensitive to noise.",
+          "tr": "Eğer türev kazanç değeri çok yüksekse, sistem gürültüye duyarlı hale gelir.",
+          "ms": 1077.4,
+          "cached": false,
+          "attempts": 1,
+          "warnings": [],
+          "load": 18.45
+        },
+        {
+          "i": 37,
+          "en": "Alright, that's it for this section.",
+          "tr": "Tamam, bu bölüm için bu kadar.",
+          "ms": 644.2,
+          "cached": false,
+          "attempts": 1,
+          "warnings": [],
+          "load": 19.3
+        },
+        {
+          "i": 38,
+          "en": "I'll see you in the next one.",
+          "tr": "Bir sonraki bölümde görüşmek üzere.",
+          "ms": 704.6,
+          "cached": false,
+          "attempts": 1,
+          "warnings": [],
+          "load": 19.3
+        },
+        {
+          "i": 39,
+          "en": "Okay.",
+          "tr": "Tamam.",
+          "ms": 6.4,
+          "cached": true,
+          "attempts": 0,
+          "warnings": [],
+          "load": 19.3
+        }
+      ]
+    },
+    "quality": {
+      "n": 38,
+      "p50": 951.6,
+      "p90": 1194.3,
+      "p95": 1205.9,
+      "p99": 4535.8,
+      "mean": 1022.4,
+      "max": 4535.8,
+      "under_1s_pct": 63.2,
+      "retries": 1,
+      "warnings": 0,
+      "rows": [
+        {
+          "i": 0,
+          "en": "Hi everyone, and welcome back to the course.",
+          "tr": "Merhaba herkes, kursa tekrar hoş geldiniz.",
+          "ms": 789.1,
+          "cached": false,
+          "attempts": 1,
+          "warnings": [],
+          "load": 13.8
+        },
+        {
+          "i": 1,
+          "en": "In this lecture, we're going to write our first ROS 2 node",
+          "tr": "Bu dersimizde ilk ROS 2 node'umuzu yazacağız",
+          "ms": 792.9,
+          "cached": false,
+          "attempts": 1,
+          "warnings": [],
+          "load": 14.14
+        },
+        {
+          "i": 2,
+          "en": "using Python and the rclpy library.",
+          "tr": "Python ve rclpy kütüphanesi kullanarak.",
+          "ms": 753.2,
+          "cached": false,
+          "attempts": 1,
+          "warnings": [],
+          "load": 14.14
+        },
+        {
+          "i": 3,
+          "en": "So first, let's open a terminal and go to our workspace.",
+          "tr": "Öncelikle bir terminal açıp çalışma alanımıza geçelim.",
+          "ms": 812.5,
+          "cached": false,
+          "attempts": 1,
+          "warnings": [],
+          "load": 14.29
+        },
+        {
+          "i": 4,
+          "en": "cd ~/ros2_ws/src",
+          "tr": "cd ~/ros2_ws/src",
+          "ms": 575.2,
+          "cached": false,
+          "attempts": 1,
+          "warnings": [],
+          "load": 14.29
+        },
+        {
+          "i": 5,
+          "en": "And now we create a new package with ros2 pkg create my_robot_controller --build-type ament_python.",
+          "tr": "Şimdi de ros2 pkg create my_robot_controller --build-type ament_python komutu ile yeni bir paket oluşturuyoruz.",
+          "ms": 1194.3,
+          "cached": false,
+          "attempts": 1,
+          "warnings": [],
+          "load": 14.83
+        },
+        {
+          "i": 6,
+          "en": "Okay.",
+          "tr": "Tamam.",
+          "ms": 533.1,
+          "cached": false,
+          "attempts": 1,
+          "warnings": [],
+          "load": 14.83
+        },
+        {
+          "i": 7,
+          "en": "As you can see, the package has been created with a setup.py file",
+          "tr": "Gördüğünüz gibi paket, setup.py dosyasıyla oluşturuldu",
+          "ms": 900.3,
+          "cached": false,
+          "attempts": 1,
+          "warnings": [],
+          "load": 14.92
+        },
+        {
+          "i": 8,
+          "en": "and a package.xml file that contains the dependencies.",
+          "tr": "ve bir package.xml dosyası da içeriyor ki bu dosya bağımlılıkları içeriyor.",
+          "ms": 1052.2,
+          "cached": false,
+          "attempts": 1,
+          "warnings": [],
+          "load": 14.92
+        },
+        {
+          "i": 9,
+          "en": "Now inside the my_robot_controller folder, let's create a file called my_first_node.py.",
+          "tr": "Şimdi my_robot_controller klasörün içinde bir my_first_node.py dosyası oluşturalım.",
+          "ms": 990.1,
+          "cached": false,
+          "attempts": 1,
+          "warnings": [],
+          "load": 15.25
+        },
+        {
+          "i": 10,
+          "en": "We import rclpy and then from rclpy.node we import the Node class.",
+          "tr": "İlk olarak rclpy'yi import ediyoruz ve ardından rclpy.node'dan Node sınıfını import ediyoruz.",
+          "ms": 1151.4,
+          "cached": false,
+          "attempts": 1,
+          "warnings": [],
+          "load": 15.25
+        },
+        {
+          "i": 11,
+          "en": "Then we create a class that inherits from Node.",
+          "tr": "Sonra Node sınıfından miras alan bir sınıf oluşturuyoruz.",
+          "ms": 851.4,
+          "cached": false,
+          "attempts": 1,
+          "warnings": [],
+          "load": 15.47
+        },
+        {
+          "i": 12,
+          "en": "In the constructor, we call super().__init__ with the name of the node.",
+          "tr": "Constructor'da, node'ün adını belirterek super().__init__ metodunu çağırıyoruz.",
+          "ms": 1040.2,
+          "cached": false,
+          "attempts": 1,
+          "warnings": [],
+          "load": 15.43
+        },
+        {
+          "i": 13,
+          "en": "Let's add a timer that calls a callback every second.",
+          "tr": "Bir saniyede bir çağrısı yapılan bir timer ekleyelim.",
+          "ms": 895.8,
+          "cached": false,
+          "attempts": 1,
+          "warnings": [],
+          "load": 15.43
+        },
+        {
+          "i": 14,
+          "en": "So self.create_timer(1.0, self.timer_callback).",
+          "tr": "Yani self.create_timer(1.0, self.timer_callback).",
+          "ms": 832.6,
+          "cached": false,
+          "attempts": 1,
+          "warnings": [],
+          "load": 15.43
+        },
+        {
+          "i": 15,
+          "en": "And in the callback we just log a message with self.get_logger().info().",
+          "tr": "Ve callback'ta sadece self.get_logger().info() ile bir mesaj loglayacağız.",
+          "ms": 951.6,
+          "cached": false,
+          "attempts": 1,
+          "warnings": [],
+          "load": 15.56
+        },
+        {
+          "i": 16,
+          "en": "Okay, so let's go ahead and run it.",
+          "tr": "Tamam, şimdi devam edip çalıştıralım.",
+          "ms": 752.2,
+          "cached": false,
+          "attempts": 1,
+          "warnings": [],
+          "load": 15.83
+        },
+        {
+          "i": 17,
+          "en": "First, we need to build the workspace with colcon build --symlink-install.",
+          "tr": "İlk olarak çalışma alanımızı colcon build --symlink-install ile derlememiz gerekir.",
+          "ms": 986.1,
+          "cached": false,
+          "attempts": 1,
+          "warnings": [],
+          "load": 15.83
+        },
+        {
+          "i": 18,
+          "en": "Then don't forget to source install/setup.bash, otherwise ROS 2 won't find your package.",
+          "tr": "Sonra install/setup.bash dosyasını source etmemeyi unutmayın, aksi halde ROS 2 paketinizi bulamaz.",
+          "ms": 1205.9,
+          "cached": false,
+          "attempts": 1,
+          "warnings": [],
+          "load": 15.93
+        },
+        {
+          "i": 19,
+          "en": "And now ros2 run my_robot_controller test_node.",
+          "tr": "Şimdi ros2 run my_robot_controller test_node.",
+          "ms": 713.9,
+          "cached": false,
+          "attempts": 1,
+          "warnings": [],
+          "load": 15.93
+        },
+        {
+          "i": 20,
+          "en": "As you can see, the node is printing a message every second.",
+          "tr": "Gördüğünüz gibi, node her saniye bir mesaj bastırıyor.",
+          "ms": 963.1,
+          "cached": false,
+          "attempts": 1,
+          "warnings": [],
+          "load": 15.93
+        },
+        {
+          "i": 21,
+          "en": "Let's open another terminal and run ros2 node list.",
+          "tr": "Yeni bir terminal açalım ve ros2 node list komutunu çalıştıralım.",
+          "ms": 891.8,
+          "cached": false,
+          "attempts": 1,
+          "warnings": [],
+          "load": 16.1
+        },
+        {
+          "i": 22,
+          "en": "You can see our node here in the list.",
+          "tr": "Listede node'umuzu burada görebilirsiniz.",
+          "ms": 794.9,
+          "cached": false,
+          "attempts": 1,
+          "warnings": [],
+          "load": 16.1
+        },
+        {
+          "i": 23,
+          "en": "Now let's talk about topics.",
+          "tr": "Şimdi topics hakkında konuşalım.",
+          "ms": 641.1,
+          "cached": false,
+          "attempts": 1,
+          "warnings": [],
+          "load": 16.1
+        },
+        {
+          "i": 24,
+          "en": "A topic is a named bus over which nodes exchange messages.",
+          "tr": "Bir topic, düğümler arasında mesaj alışverişi yapmak için isimlendirilmiş bir demetdir.",
+          "ms": 1156.1,
+          "cached": false,
+          "attempts": 1,
+          "warnings": [],
+          "load": 16.57
+        },
+        {
+          "i": 25,
+          "en": "One node publishes on the topic, and other nodes can subscribe to it.",
+          "tr": "Bir node topic'e yayınlar ve diğer node'lar bunu abone olabilir.",
+          "ms": 965.7,
+          "cached": false,
+          "attempts": 1,
+          "warnings": [],
+          "load": 16.57
+        },
+        {
+          "i": 26,
+          "en": "For example, the turtlesim node subscribes to /turtle1/cmd_vel",
+          "tr": "Örneğin, turtlesim node /turtle1/cmd_vel topic'ine abone olur",
+          "ms": 950.9,
+          "cached": false,
+          "attempts": 1,
+          "warnings": [],
+          "load": 16.69
+        },
+        {
+          "i": 27,
+          "en": "which uses the geometry_msgs/msg/Twist message type.",
+          "tr": "ki geometry_msgs/msg/Twist mesaj türünü kullanır.",
+          "ms": 797.7,
+          "cached": false,
+          "attempts": 1,
+          "warnings": [],
+          "load": 16.87
+        },
+        {
+          "i": 28,
+          "en": "The linear velocity and the angular velocity are both vectors with x, y and z.",
+          "tr": "Doğrusal hız ve açısal hız hem x, hem y ve hem de z bileşenlerine sahip vektörlerdir.",
+          "ms": 1242.4,
+          "cached": false,
+          "attempts": 1,
+          "warnings": [],
+          "load": 16.87
+        },
+        {
+          "i": 29,
+          "en": "Okay.",
+          "tr": "Tamam.",
+          "ms": 1.2,
+          "cached": true,
+          "attempts": 0,
+          "warnings": [],
+          "load": 16.87
+        },
+        {
+          "i": 30,
+          "en": "In the next video, we will write a publisher that makes the turtle draw a circle.",
+          "tr": "İlk videoda, bir publisher yazarak kaplumbağanın bir daire çizeceğini göstereceğiz.",
+          "ms": 4535.8,
+          "cached": false,
+          "attempts": 2,
+          "warnings": [],
+          "load": 17.03
+        },
+        {
+          "i": 31,
+          "en": "But before that, let's quickly review the forward kinematics of a two-link arm.",
+          "tr": "Ama bunu yapmadan önce, iki uzuvlu kolun ileri kinematiklerini hızlıca gözden geçirelim.",
+          "ms": 1198.1,
+          "cached": false,
+          "attempts": 1,
+          "warnings": [],
+          "load": 17.03
+        },
+        {
+          "i": 32,
+          "en": "The end effector position depends on the joint angles theta1 and theta2.",
+          "tr": "Uç efektör pozisyonu, eklem açıları theta1 ve theta2'ye bağlıdır.",
+          "ms": 1076.7,
+          "cached": false,
+          "attempts": 1,
+          "warnings": [],
+          "load": 17.83
+        },
+        {
+          "i": 33,
+          "en": "And for the inverse kinematics, we solve for the joint angles given the position.",
+          "tr": "Ve ters kinematik için, pozisyon verildiğinde eklem açılarını çözeriz.",
+          "ms": 1107.4,
+          "cached": false,
+          "attempts": 1,
+          "warnings": [],
+          "load": 18.4
+        },
+        {
+          "i": 34,
+          "en": "Near a singularity, the Jacobian loses rank and the solution becomes unstable.",
+          "tr": "Terkilik yakınında Jacobian (Jacobian) derecesi kaybeder ve çözüm kararlı olmaz.",
+          "ms": 1184.3,
+          "cached": false,
+          "attempts": 1,
+          "warnings": [],
+          "load": 18.4
+        },
+        {
+          "i": 35,
+          "en": "We'll also tune a PID controller to reduce the overshoot and the steady-state error.",
+          "tr": "PID kontrolcüyü ayarlayarak aşımı ve kalıcı durum hatasını azaltacağız.",
+          "ms": 1033.0,
+          "cached": false,
+          "attempts": 1,
+          "warnings": [],
+          "load": 18.4
+        },
+        {
+          "i": 36,
+          "en": "If the derivative gain is too high, the system becomes sensitive to noise.",
+          "tr": "Eğer türev kazancı çok yüksekse, sistem gürültüye duyarlı olur.",
+          "ms": 1090.8,
+          "cached": false,
+          "attempts": 1,
+          "warnings": [],
+          "load": 18.45
+        },
+        {
+          "i": 37,
+          "en": "Alright, that's it for this section.",
+          "tr": "Peki, bu bölüm için bu kadar.",
+          "ms": 718.6,
+          "cached": false,
+          "attempts": 1,
+          "warnings": [],
+          "load": 19.3
+        },
+        {
+          "i": 38,
+          "en": "I'll see you in the next one.",
+          "tr": "Bir sonraki bölümde görüşmek üzere.",
+          "ms": 726.9,
+          "cached": false,
+          "attempts": 1,
+          "warnings": [],
+          "load": 19.3
+        },
+        {
+          "i": 39,
+          "en": "Okay.",
+          "tr": "Tamam.",
+          "ms": 1.2,
+          "cached": true,
+          "attempts": 0,
+          "warnings": [],
+          "load": 19.3
+        }
+      ]
+    }
+  },
+  "resources": {
+    "cpu_pct": {
+      "mean": 99.0,
+      "p95": 100.0,
+      "max": 100.0,
+      "min": 95.2
+    },
+    "gpu_temp": {
+      "mean": 67.6,
+      "p95": 71,
+      "max": 71,
+      "min": 61
+    },
+    "gpu_util": {
+      "mean": 55.5,
+      "p95": 98,
+      "max": 98,
+      "min": 0
+    },
+    "gpu_vram_used": {
+      "mean": 6079.7,
+      "p95": 6172,
+      "max": 6175,
+      "min": 5989
+    },
+    "ollama_runner_cpu_pct": {
+      "mean": 61.3,
+      "p95": 98.0,
+      "max": 108.2,
+      "min": 18.1
+    }
+  },
+  "load_avg_end": 19.3
+}

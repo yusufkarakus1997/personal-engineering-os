@@ -1,0 +1,40 @@
+# --- Python / tooling -------------------------------------------------------
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+tests/e2e/node_modules/
+
+# --- Secrets ----------------------------------------------------------------
+data/api_token*
+.env
+*.pem
+*.key
+
+# --- Personal data (never commit) ------------------------------------------
+# translation cache, lecture library (transcripts, user notes, lecture notes)
+data/*.sqlite3
+data/*.sqlite3-*
+data/*.bak
+data/.glossary-*
+data/user/
+# audio recordings / captured audio
+*.wav
+*.mp3
+*.flac
+*.ogg
+*.opus
+*.m4a
+*.pcm
+recordings/
+
+# --- Models & downloaded test media ------------------------------------------
+models/
+tests/audio/fixtures/
+
+# --- Runtime / outputs ---------------------------------------------------------
+logs/
+run/
+backups/
+tests/e2e/results/
+benchmarks/results/*.log

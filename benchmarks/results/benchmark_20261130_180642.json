@@ -1,0 +1,579 @@
+{
+  "timestamp": "2026-11-30T18:05:25",
+  "corpus_lines": 40,
+  "ollama_version": "0.32.9",
+  "gpu_idle": {
+    "name": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "total_mib": 8188,
+    "used_mib": 6243
+  },
+  "config": {
+    "model": "qwen3:8b",
+    "num_ctx": 4096,
+    "temperature": 0.1,
+    "keep_alive": "30m",
+    "max_concurrency": 1
+  },
+  "gpu_after_unload": {
+    "name": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "total_mib": 8188,
+    "used_mib": 781
+  },
+  "first_request": {
+    "model_was_loaded": false,
+    "wall_ms": 5345.0,
+    "ollama_load_ms": 4705.9,
+    "state": "ready"
+  },
+  "model_loaded": {
+    "size_mib": 5320,
+    "size_vram_mib": 5320,
+    "context_length": 4096
+  },
+  "gpu_after_load": {
+    "name": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "total_mib": 8188,
+    "used_mib": 6241
+  },
+  "live_uncached": {
+    "n": 38,
+    "min": 293.5,
+    "p50": 801.5,
+    "p90": 1093.6,
+    "p95": 1123.5,
+    "max": 1181.9,
+    "mean": 812.2,
+    "under_1000ms_pct": 76.3,
+    "under_1500ms_pct": 100.0,
+    "under_2000ms_pct": 100.0
+  },
+  "retries": 1,
+  "lines_with_warnings": [],
+  "repeated_lines_served_from_cache": 2,
+  "gpu_during_live": {
+    "samples": 105,
+    "vram_used_min_mib": 6241,
+    "vram_used_max_mib": 6244,
+    "util_mean_pct": 54.6,
+    "util_max_pct": 99
+  },
+  "model_gen_tok_per_s_mean": 44.1,
+  "translations": [
+    {
+      "text": "Hi everyone, and welcome back to the course.",
+      "translation": "Merhaba herkese, kursa tekrar hoş geldiniz.",
+      "wall_ms": 776.8,
+      "cached": false,
+      "skipped": false,
+      "attempts": 1,
+      "warnings": [],
+      "model_calls": 1
+    },
+    {
+      "text": "In this lecture, we're going to write our first ROS 2 node",
+      "translation": "Bu dersimizde ilk ROS 2 node'umuzu yazacağız",
+      "wall_ms": 706.9,
+      "cached": false,
+      "skipped": false,
+      "attempts": 1,
+      "warnings": [],
+      "model_calls": 1
+    },
+    {
+      "text": "using Python and the rclpy library.",
+      "translation": "Python ve rclpy kütüphanesi kullanarak",
+      "wall_ms": 673.6,
+      "cached": false,
+      "skipped": false,
+      "attempts": 1,
+      "warnings": [],
+      "model_calls": 1
+    },
+    {
+      "text": "So first, let's open a terminal and go to our workspace.",
+      "translation": "Yani ilk olarak bir terminal açalım ve çalışma alanımıza geçelim.",
+      "wall_ms": 644.6,
+      "cached": false,
+      "skipped": false,
+      "attempts": 1,
+      "warnings": [],
+      "model_calls": 1
+    },
+    {
+      "text": "cd ~/ros2_ws/src",
+      "translation": "cd ~/ros2_ws/src",
+      "wall_ms": 826.6,
+      "cached": false,
+      "skipped": false,
+      "attempts": 2,
+      "warnings": [],
+      "model_calls": 2
+    },
+    {
+      "text": "And now we create a new package with ros2 pkg create my_robot_controller --build-type ament_python.",
+      "translation": "Şimdi de ros2 pkg create my_robot_controller --build-type ament_python komutu ile yeni bir paket oluşturuyoruz.",
+      "wall_ms": 927.5,
+      "cached": false,
+      "skipped": false,
+      "attempts": 1,
+      "warnings": [],
+      "model_calls": 1
+    },
+    {
+      "text": "Okay.",
+      "translation": "Tamam.",
+      "wall_ms": 293.5,
+      "cached": false,
+      "skipped": false,
+      "attempts": 1,
+      "warnings": [],
+      "model_calls": 1
+    },
+    {
+      "text": "As you can see, the package has been created with a setup.py file",
+      "translation": "Gördüğünüz gibi, paket setup.py dosyasıyla oluşturuldu",
+      "wall_ms": 635.0,
+      "cached": false,
+      "skipped": false,
+      "attempts": 1,
+      "warnings": [],
+      "model_calls": 1
+    },
+    {
+      "text": "and a package.xml file that contains the dependencies.",
+      "translation": "ve bir package.xml dosyası içeriyor ki bu da bağımlılıkları içeriyor.",
+      "wall_ms": 723.0,
+      "cached": false,
+      "skipped": false,
+      "attempts": 1,
+      "warnings": [],
+      "model_calls": 1
+    },
+    {
+      "text": "Now inside the my_robot_controller folder, let's create a file called my_first_node.py.",
+      "translation": "Şimdi my_robot_controller klasörünüzde, my_first_node.py adlı bir dosya oluşturun.",
+      "wall_ms": 801.5,
+      "cached": false,
+      "skipped": false,
+      "attempts": 1,
+      "warnings": [],
+      "model_calls": 1
+    },
+    {
+      "text": "We import rclpy and then from rclpy.node we import the Node class.",
+      "translation": "İlk olarak rclpy'yi import ediyoruz ve ardından rclpy.node'dan Node sınıfını import ediyoruz.",
+      "wall_ms": 943.7,
+      "cached": false,
+      "skipped": false,
+      "attempts": 1,
+      "warnings": [],
+      "model_calls": 1
+    },
+    {
+      "text": "Then we create a class that inherits from Node.",
+      "translation": "Daha sonra Node sınıfından miras alan bir sınıf oluşturuyoruz.",
+      "wall_ms": 616.6,
+      "cached": false,
+      "skipped": false,
+      "attempts": 1,
+      "warnings": [],
+      "model_calls": 1
+    },
+    {
+      "text": "In the constructor, we call super().__init__ with the name of the node.",
+      "translation": "Constructor'da, node'ün adını belirterek super().__init__'i çağırırız.",
+      "wall_ms": 825.6,
+      "cached": false,
+      "skipped": false,
+      "attempts": 1,
+      "warnings": [],
+      "model_calls": 1
+    },
+    {
+      "text": "Let's add a timer that calls a callback every second.",
+      "translation": "Şimdi saniyede bir callback çağrısı yapan bir timer ekleyelim.",
+      "wall_ms": 688.0,
+      "cached": false,
+      "skipped": false,
+      "attempts": 1,
+      "warnings": [],
+      "model_calls": 1
+    },
+    {
+      "text": "So self.create_timer(1.0, self.timer_callback).",
+      "translation": "Yani self.create_timer(1.0, self.timer_callback).",
+      "wall_ms": 576.5,
+      "cached": false,
+      "skipped": false,
+      "attempts": 1,
+      "warnings": [],
+      "model_calls": 1
+    },
+    {
+      "text": "And in the callback we just log a message with self.get_logger().info().",
+      "translation": "Ve callback'te sadece self.get_logger().info() ile bir mesaj loglayabiliriz.",
+      "wall_ms": 762.8,
+      "cached": false,
+      "skipped": false,
+      "attempts": 1,
+      "warnings": [],
+      "model_calls": 1
+    },
+    {
+      "text": "Okay, so let's go ahead and run it.",
+      "translation": "Tamam, şimdi devam edip çalıştıralım.",
+      "wall_ms": 532.3,
+      "cached": false,
+      "skipped": false,
+      "attempts": 1,
+      "warnings": [],
+      "model_calls": 1
+    },
+    {
+      "text": "First, we need to build the workspace with colcon build --symlink-install.",
+      "translation": "İlk olarak çalışma alanını colcon build --symlink-install ile inşa etmeliyiz.",
+      "wall_ms": 758.3,
+      "cached": false,
+      "skipped": false,
+      "attempts": 1,
+      "warnings": [],
+      "model_calls": 1
+    },
+    {
+      "text": "Then don't forget to source install/setup.bash, otherwise ROS 2 won't find your package.",
+      "translation": "Sonra install/setup.bash dosyasını source etmemeyi unutmayın, aksi halde ROS 2 paketinizi bulamaz.",
+      "wall_ms": 1063.6,
+      "cached": false,
+      "skipped": false,
+      "attempts": 1,
+      "warnings": [],
+      "model_calls": 1
+    },
+    {
+      "text": "And now ros2 run my_robot_controller test_node.",
+      "translation": "Şimdi ros2 run my_robot_controller test_node.",
+      "wall_ms": 486.7,
+      "cached": false,
+      "skipped": false,
+      "attempts": 1,
+      "warnings": [],
+      "model_calls": 1
+    },
+    {
+      "text": "As you can see, the node is printing a message every second.",
+      "translation": "Gördüğünüz gibi, node her saniye bir mesaj yazıyor.",
+      "wall_ms": 812.3,
+      "cached": false,
+      "skipped": false,
+      "attempts": 1,
+      "warnings": [],
+      "model_calls": 1
+    },
+    {
+      "text": "Let's open another terminal and run ros2 node list.",
+      "translation": "Yeni bir terminal açalım ve ros2 node list komutunu çalıştıralım.",
+      "wall_ms": 877.6,
+      "cached": false,
+      "skipped": false,
+      "attempts": 1,
+      "warnings": [],
+      "model_calls": 1
+    },
+    {
+      "text": "You can see our node here in the list.",
+      "translation": "Burada node'umuz listede görünüyor.",
+      "wall_ms": 680.4,
+      "cached": false,
+      "skipped": false,
+      "attempts": 1,
+      "warnings": [],
+      "model_calls": 1
+    },
+    {
+      "text": "Now let's talk about topics.",
+      "translation": "Şimdi topics hakkında konuşalım.",
+      "wall_ms": 572.9,
+      "cached": false,
+      "skipped": false,
+      "attempts": 1,
+      "warnings": [],
+      "model_calls": 1
+    },
+    {
+      "text": "A topic is a named bus over which nodes exchange messages.",
+      "translation": "Bir konu, düğümler arasında mesaj alışverişi yapmak için isimlendirilmiş bir demetdir.",
+      "wall_ms": 1123.5,
+      "cached": false,
+      "skipped": false,
+      "attempts": 1,
+      "warnings": [],
+      "model_calls": 1
+    },
+    {
+      "text": "One node publishes on the topic, and other nodes can subscribe to it.",
+      "translation": "Bir node topic'e mesaj yayınlar ve diğer node'lar bu topic'e abone olabilir.",
+      "wall_ms": 1029.4,
+      "cached": false,
+      "skipped": false,
+      "attempts": 1,
+      "warnings": [],
+      "model_calls": 1
+    },
+    {
+      "text": "For example, the turtlesim node subscribes to /turtle1/cmd_vel",
+      "translation": "Örneğin, turtlesim node'ı /turtle1/cmd_vel topic'ine abone olur",
+      "wall_ms": 955.2,
+      "cached": false,
+      "skipped": false,
+      "attempts": 1,
+      "warnings": [],
+      "model_calls": 1
+    },
+    {
+      "text": "which uses the geometry_msgs/msg/Twist message type.",
+      "translation": "ki geometry_msgs/msg/Twist mesaj türünü kullanır.",
+      "wall_ms": 787.0,
+      "cached": false,
+      "skipped": false,
+      "attempts": 1,
+      "warnings": [],
+      "model_calls": 1
+    },
+    {
+      "text": "The linear velocity and the angular velocity are both vectors with x, y and z.",
+      "translation": "Doğrusal hız ve açısal hız hem x, hem y ve hem de z bileşenlerine sahip vektörlerdir.",
+      "wall_ms": 1181.9,
+      "cached": false,
+      "skipped": false,
+      "attempts": 1,
+      "warnings": [],
+      "model_calls": 1
+    },
+    {
+      "text": "Okay.",
+      "translation": "Tamam.",
+      "wall_ms": 1.1,
+      "cached": true,
+      "skipped": false,
+      "attempts": 0,
+      "warnings": [],
+      "model_calls": 0
+    },
+    {
+      "text": "In the next video, we will write a publisher that makes the turtle draw a circle.",
+      "translation": "Bir sonraki videoda, turtleyi daire çizecek bir publisher yazacağız.",
+      "wall_ms": 930.9,
+      "cached": false,
+      "skipped": false,
+      "attempts": 1,
+      "warnings": [],
+      "model_calls": 1
+    },
+    {
+      "text": "But before that, let's quickly review the forward kinematics of a two-link arm.",
+      "translation": "Ama bunun önce, iki uzuvlu kolun ileri kinematiklerini hızlıca gözden geçirelim.",
+      "wall_ms": 1098.0,
+      "cached": false,
+      "skipped": false,
+      "attempts": 1,
+      "warnings": [],
+      "model_calls": 1
+    },
+    {
+      "text": "The end effector position depends on the joint angles theta1 and theta2.",
+      "translation": "Uç efektör pozisyonu, eklemlerinin açıları theta1 ve theta2'ye bağlıdır.",
+      "wall_ms": 1093.6,
+      "cached": false,
+      "skipped": false,
+      "attempts": 1,
+      "warnings": [],
+      "model_calls": 1
+    },
+    {
+      "text": "And for the inverse kinematics, we solve for the joint angles given the position.",
+      "translation": "Ve ters kinematik için, pozisyon verildiğinde eklem açılarını çözeriz.",
+      "wall_ms": 1023.0,
+      "cached": false,
+      "skipped": false,
+      "attempts": 1,
+      "warnings": [],
+      "model_calls": 1
+    },
+    {
+      "text": "Near a singularity, the Jacobian loses rank and the solution becomes unstable.",
+      "translation": "Terkilik yakınında Jacobian (Jacobian) derecesi kaybeder ve çözüm kararlı olmaz.",
+      "wall_ms": 1124.6,
+      "cached": false,
+      "skipped": false,
+      "attempts": 1,
+      "warnings": [],
+      "model_calls": 1
+    },
+    {
+      "text": "We'll also tune a PID controller to reduce the overshoot and the steady-state error.",
+      "translation": "PID kontrolcüyü ayarlayarak aşımı ve kalıcı durum hatasını azaltacağız.",
+      "wall_ms": 974.7,
+      "cached": false,
+      "skipped": false,
+      "attempts": 1,
+      "warnings": [],
+      "model_calls": 1
+    },
+    {
+      "text": "If the derivative gain is too high, the system becomes sensitive to noise.",
+      "translation": "Eğer türev kazanç değeri çok yüksekse, sistem gürültüye duyarlı hale gelir.",
+      "wall_ms": 1053.1,
+      "cached": false,
+      "skipped": false,
+      "attempts": 1,
+      "warnings": [],
+      "model_calls": 1
+    },
+    {
+      "text": "Alright, that's it for this section.",
+      "translation": "Tamam, bu bölüm için bu kadar.",
+      "wall_ms": 618.1,
+      "cached": false,
+      "skipped": false,
+      "attempts": 1,
+      "warnings": [],
+      "model_calls": 1
+    },
+    {
+      "text": "I'll see you in the next one.",
+      "translation": "Bir sonraki bölümde görüşmek üzere.",
+      "wall_ms": 662.5,
+      "cached": false,
+      "skipped": false,
+      "attempts": 1,
+      "warnings": [],
+      "model_calls": 1
+    },
+    {
+      "text": "Okay.",
+      "translation": "Tamam.",
+      "wall_ms": 1.2,
+      "cached": true,
+      "skipped": false,
+      "attempts": 0,
+      "warnings": [],
+      "model_calls": 0
+    }
+  ],
+  "prompt_eval": {
+    "prompt_tokens": 525,
+    "prompt_eval_ms_first": 33.0,
+    "prompt_eval_ms_second": 32.5,
+    "gen_tokens": 13,
+    "gen_ms": 293.3
+  },
+  "cache_hit_memory_ms": {
+    "n": 20,
+    "min": 0.9,
+    "p50": 1.6,
+    "p90": 1.8,
+    "p95": 1.8,
+    "max": 2.0,
+    "mean": 1.5
+  },
+  "cache_hit_sqlite_ms": {
+    "n": 20,
+    "min": 1.1,
+    "p50": 1.6,
+    "p90": 1.9,
+    "p95": 2.2,
+    "max": 2.7,
+    "mean": 1.6
+  },
+  "cache_stats": {
+    "entries": 38,
+    "memory_entries": 20,
+    "memory_capacity": 5000,
+    "hits_memory": 22,
+    "hits_sqlite": 20,
+    "misses": 38,
+    "stores": 38,
+    "lookups": 80,
+    "hit_rate": 0.525,
+    "db_bytes": 4096,
+    "translator": {
+      "requests": 80,
+      "cache_hits": 42,
+      "skipped": 0,
+      "model_calls": 39,
+      "retries": 1,
+      "failures": 0,
+      "cancelled": 0,
+      "uncached_p50_ms": 800.8,
+      "uncached_p95_ms": 1122.6,
+      "model_p50_ms": 773.7,
+      "last_uncached_ms": 661.5,
+      "gen_tok_per_s": 44.1,
+      "samples": 38
+    }
+  },
+  "batch": {
+    "items": 12,
+    "sequential": {
+      "total_ms": 10542.7,
+      "per_item_ms": 878.6,
+      "model_calls": 13,
+      "errors": 0
+    },
+    "json": {
+      "total_ms": 10317.5,
+      "per_item_ms": 859.8,
+      "model_calls": 2,
+      "errors": 0,
+      "note": "model_calls > ceil(items/chunk) means some chunks fell back to sequential"
+    },
+    "json_vs_sequential_identical": 5,
+    "json_sample": [
+      {
+        "en": "Hi everyone, and welcome back to the course.",
+        "tr": "Merhaba herkese ve kursa tekrar hoş geldiniz."
+      },
+      {
+        "en": "In this lecture, we're going to write our first ROS 2 node",
+        "tr": "Bu dersimizde ilk ROS 2 node'umuzu yazacağız"
+      },
+      {
+        "en": "using Python and the rclpy library.",
+        "tr": "Python ve rclpy kütüphanesi kullanarak."
+      },
+      {
+        "en": "So first, let's open a terminal and go to our workspace.",
+        "tr": "Öncelikle bir terminal açıp çalışma alanımıza geçelim."
+      },
+      {
+        "en": "cd ~/ros2_ws/src",
+        "tr": "cd ~/ros2_ws/src"
+      },
+      {
+        "en": "And now we create a new package with ros2 pkg create my_robot_controller --build-type ament_python.",
+        "tr": "Şimdi de ros2 pkg create my_robot_controller --build-type ament_python komutuyla yeni bir paket oluşturuyoruz."
+      }
+    ]
+  },
+  "concurrent_8": {
+    "total_ms": 6898.2,
+    "latencies": {
+      "n": 8,
+      "min": 859.7,
+      "p50": 4040.6,
+      "p90": 6261.9,
+      "p95": 6893.4,
+      "max": 6893.4,
+      "mean": 3820.4
+    },
+    "note": "max_concurrency=1: requests are queued on the single GPU slot"
+  },
+  "live_during_prefetch_ms": 1138.9,
+  "request_after_cancel_ms": 588.6,
+  "stale_cancelled_count": 1,
+  "gpu_end": {
+    "name": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "total_mib": 8188,
+    "used_mib": 6243
+  }
+}
