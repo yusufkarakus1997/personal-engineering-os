@@ -153,9 +153,30 @@ class Study:
             if self_correct is None:
                 raise ValueError("self_correct required (open answers are self-graded)")
             correct = bool(self_correct)
-        self.lib.add_quiz_answer(quiz_id, item, correct, graded_by="auto" if it["type"] == "mcq" else "self")
+        self.lib.add_quiz_answer(quiz_id, item, correct, graded_by="auto" if it["type"] == "mcq" else "self",
+                                 choice=choice if it["type"] == "mcq" else None)
         return {"correct": correct, "answer_index": it.get("answer_index"), "model_answer": it.get("model_answer"),
                 "explanation": it.get("explanation"), "t": it["t"], "source": it["source"]}
+
+    # -------------------------------------------------------------- plan
+    def plan(self, tz_offset_min: int, days: int = 7, now: float | None = None) -> dict:
+        """Due cards per LOCAL calendar day. tz_offset_min = minutes east of UTC
+        (e.g. +180 for Istanbul); due times are stored in UTC seconds."""
+        now = now or time.time()
+        off = tz_offset_min * 60
+        local_today = int((now + off) // 86400)  # day number in local time
+        buckets = [0] * days
+        overdue = 0
+        for c in self.lib.all_cards():
+            due = c["due"] or now
+            day = int((due + off) // 86400) - local_today
+            if due <= now:
+                overdue += 1
+            elif 0 <= day < days:
+                buckets[day] += 1
+        start_utc = local_today * 86400 - off
+        return {"tz_offset_min": tz_offset_min, "today_local_start_utc": start_utc, "due_now": overdue,
+                "later_today": buckets[0], "next_days": [{"day": i, "count": n} for i, n in enumerate(buckets)]}
 
     # ------------------------------------------------------------ status
     def status(self, lesson_id: int, now: float | None = None) -> dict:

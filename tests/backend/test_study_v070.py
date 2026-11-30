@@ -125,3 +125,50 @@ async def test_watch_time_alone_is_not_learning(api):
     lid = (await api.post("/api/library/session", json=dict(SESSION, watch_seconds=3000))).json()["lesson"]
     st = (await api.get(f"/api/study/lessons/{lid}/status")).json()
     assert st["mastery"] is None and st["mastery_inputs"] == []
+
+
+def test_daily_plan_uses_the_local_calendar_day(tmp_path):
+    """A card due at 23:30 Istanbul time is 'later today'; 00:30 is tomorrow,
+    although both are the same UTC day (20:30 / 21:30 UTC)."""
+    from backend.library import Library
+    from backend.study import Study
+    lib = Library(tmp_path / "l.sqlite3")
+    lid = lib.upsert_lesson(platform="udemy", course_slug="c", course_title=None, lesson_external_id="1",
+                            lesson_title=None, url_path=None, duration_s=None)
+    lib.add_cards(lid, [{"kind": "term", "front": f"t{i}", "back": "b"} for i in range(4)])
+    ids = [c["id"] for c in lib.cards(lid)]
+    import datetime as dt
+    utc = dt.timezone.utc
+    now = dt.datetime(2026, 12, 1, 18, 0, tzinfo=utc).timestamp()            # 21:00 in Istanbul
+    dues = [dt.datetime(2026, 12, 1, 20, 30, tzinfo=utc).timestamp(),        # 23:30 local → today
+            dt.datetime(2026, 12, 1, 21, 30, tzinfo=utc).timestamp(),        # 00:30 local → tomorrow
+            dt.datetime(2026, 12, 1, 17, 0, tzinfo=utc).timestamp(),         # already due
+            dt.datetime(2026, 12, 9, 12, 0, tzinfo=utc).timestamp()]         # beyond 7 days
+    with lib._lock:
+        for i, d in zip(ids, dues):
+            lib._db.execute("UPDATE cards SET due = ? WHERE id = ?", (d, i))
+    p = Study(lib).plan(180, 7, now=now)
+    assert p["due_now"] == 1 and p["later_today"] == 1 and p["next_days"][1]["count"] == 1
+    assert sum(x["count"] for x in p["next_days"]) == 2
+    utc_plan = Study(lib).plan(0, 7, now=now)  # in UTC both evening cards are "today"
+    assert utc_plan["later_today"] == 2
+
+
+async def test_wrong_answers_history_and_learned_terms(api, fake, settings):
+    settings.notes_idle_s = 0
+    fake.responder = quiz_responder
+    lid = (await api.post("/api/library/session", json=SESSION)).json()["lesson"]
+    await wait_notes(api, (await api.post(f"/api/library/lessons/{lid}/notes", json={})).json()["notes_id"])
+    await api.post(f"/api/study/lessons/{lid}/cards", json={})
+    card = (await api.get("/api/study/due")).json()["cards"][0]
+    await api.post(f"/api/study/cards/{card['id']}/review", json={"rating": 1})
+    q = (await api.post(f"/api/study/lessons/{lid}/quiz", json={})).json()
+    await api.post(f"/api/study/quizzes/{q['quiz_id']}/answers", json={"item": 0, "choice": 2})  # wrong: "spin"
+    wrong = (await api.get("/api/study/wrong")).json()["answers"]
+    assert wrong[0]["chosen"] == "spin" and wrong[0]["correct_answer"] == "create_publisher" and wrong[0]["t"] == 3.0
+    hist = (await api.get("/api/study/history")).json()["reviews"]
+    assert hist[0]["rating"] == 1 and hist[0]["log"]["interval_days"] <= 1 and hist[0]["front"] == card["front"]
+    terms = (await api.get("/api/study/terms")).json()["terms"]
+    assert [t["en"] for t in terms] == ["publisher"] and terms[0]["lessons"][0]["lesson_id"] == lid  # Kalman (UNVERIFIED) excluded
+    assert (await api.get("/api/study/plan", params={"tz_offset_min": 9999})).status_code == 422
+    assert (await api.get("/api/study/plan", params={"tz_offset_min": 180})).json()["due_now"] >= 1

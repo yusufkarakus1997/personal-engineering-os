@@ -136,6 +136,10 @@ MIGRATIONS: list[tuple[int, str]] = [
     ALTER TABLE documents ADD COLUMN sha256 TEXT;
     CREATE UNIQUE INDEX idx_documents_sha ON documents(sha256) WHERE sha256 IS NOT NULL;
     """),
+    # v0.7.1: the chosen option of a quiz answer (wrong-answer analysis)
+    (6, """
+    ALTER TABLE quiz_answers ADD COLUMN choice INTEGER;
+    """),
 ]
 ACTIVE_STATUSES = ("queued", "running", "paused")
 
@@ -363,6 +367,20 @@ class Library:
                 "SELECT * FROM lecture_notes WHERE lesson_id = ? AND status = 'done' ORDER BY id DESC LIMIT 1",
                 (lesson_id,)).fetchone())
 
+    def notes_jobs(self, limit: int = 50) -> list[dict]:
+        with self._lock:
+            rows = self._db.execute(
+                """SELECT n.id, n.lesson_id, n.status, n.origin, n.error, n.created_at, n.updated_at, n.progress_json,
+                          l.title, l.external_id FROM lecture_notes n JOIN lessons l ON l.id = n.lesson_id
+                   ORDER BY n.updated_at DESC LIMIT ?""", (limit,)).fetchall()
+        out = []
+        for r in rows:
+            d = dict(r)
+            prog = json.loads(d.pop("progress_json") or "null") or {}
+            d["progress"] = {k: v for k, v in prog.items() if k not in ("chunks", "verdicts", "summary_text")} or None
+            out.append(d)
+        return out
+
     def recover_interrupted_jobs(self) -> int:
         """Jobs left 'running'/'paused' by a crash or restart go back to 'queued';
         they resume from their checkpoint (NotesGenerator.resume_pending)."""
@@ -498,10 +516,59 @@ class Library:
         d["stats"] = json.loads(d.pop("stats_json") or "{}")
         return d
 
-    def add_quiz_answer(self, quiz_id: int, item: int, correct: bool, graded_by: str) -> None:
+    def add_quiz_answer(self, quiz_id: int, item: int, correct: bool, graded_by: str, choice: int | None = None) -> None:
         with self._lock:
-            self._db.execute("INSERT INTO quiz_answers (quiz_id, item, correct, graded_by, at) VALUES (?, ?, ?, ?, ?)",
-                             (quiz_id, item, int(correct), graded_by, time.time()))
+            self._db.execute("INSERT INTO quiz_answers (quiz_id, item, correct, graded_by, at, choice) VALUES (?, ?, ?, ?, ?, ?)",
+                             (quiz_id, item, int(correct), graded_by, time.time(), choice))
+
+    def wrong_answers(self, limit: int = 50) -> list[dict]:
+        with self._lock:
+            rows = self._db.execute(
+                """SELECT a.quiz_id, a.item, a.choice, a.graded_by, a.at, q.items_json, q.lesson_id, l.title, l.external_id,
+                          l.url_path, c.platform, c.slug AS course_slug
+                   FROM quiz_answers a JOIN quizzes q ON q.id = a.quiz_id JOIN lessons l ON l.id = q.lesson_id
+                   JOIN courses c ON c.id = l.course_id WHERE a.correct = 0 ORDER BY a.at DESC LIMIT ?""", (limit,)).fetchall()
+        out = []
+        for r in rows:
+            items = json.loads(r["items_json"])
+            if not 0 <= r["item"] < len(items):
+                continue
+            it = items[r["item"]]
+            d = {k: r[k] for k in ("quiz_id", "item", "graded_by", "at", "lesson_id", "title", "external_id", "url_path", "platform", "course_slug")}
+            d.update(question=it["question"], type=it["type"], t=it["t"], source=it["source"],
+                     chosen=it["options"][r["choice"]] if it["type"] == "mcq" and r["choice"] is not None and 0 <= r["choice"] < 4 else None,
+                     correct_answer=it["options"][it["answer_index"]] if it["type"] == "mcq" else it.get("model_answer"))
+            out.append(d)
+        return out
+
+    def review_history(self, limit: int = 100) -> list[dict]:
+        with self._lock:
+            return [dict(r) for r in self._db.execute(
+                """SELECT r.rating, r.at, r.log_json, c.id AS card_id, c.front, c.kind, l.id AS lesson_id, l.title
+                   FROM reviews r JOIN cards c ON c.id = r.card_id JOIN lessons l ON l.id = c.lesson_id
+                   ORDER BY r.at DESC LIMIT ?""", (limit,))]
+
+    def all_cards(self) -> list[dict]:
+        with self._lock:
+            return [dict(r) for r in self._db.execute("SELECT id, lesson_id, due, reps, lapses, stability, last_review FROM cards")]
+
+    def learned_terms(self) -> list[dict]:
+        """Verified terms from the latest finished notes of every lesson."""
+        with self._lock:
+            rows = self._db.execute(
+                """SELECT n.content_json, l.id AS lesson_id, l.title, l.external_id FROM lecture_notes n
+                   JOIN lessons l ON l.id = n.lesson_id
+                   WHERE n.status = 'done' AND n.id = (SELECT MAX(id) FROM lecture_notes x WHERE x.lesson_id = n.lesson_id AND x.status = 'done')""").fetchall()
+        terms: dict = {}
+        for r in rows:
+            content = json.loads(r["content_json"] or "{}")
+            for t in content.get("terms", []) or []:
+                if t.get("label") != "SOURCE_EXTRACTED" or not t.get("en"):
+                    continue
+                key = t["en"].strip().lower()
+                e = terms.setdefault(key, {"en": t["en"].strip(), "tr": t.get("tr") or "", "lessons": []})
+                e["lessons"].append({"lesson_id": r["lesson_id"], "title": r["title"] or r["external_id"], "t": t.get("t")})
+        return sorted(terms.values(), key=lambda x: x["en"].lower())
 
     def quiz_answers(self, lesson_id: int) -> list[dict]:
         with self._lock:

@@ -5,8 +5,11 @@ Run with ``./start.sh`` (or ``python -m backend.main``).
 from __future__ import annotations
 
 import asyncio
+import json
 import logging
 import os
+import shutil
+from pathlib import Path
 import time
 from contextlib import asynccontextmanager
 
@@ -26,6 +29,7 @@ from .ollama_client import OllamaClient, OllamaError, OllamaResponseError
 from .asr import AsrService, AsrUnavailable
 from .library import Library
 from .knowledge import Knowledge, pdf_to_text
+from .studio import COOKIE, SESSION_TTL_S, RateLimiter, StudioAuth, token_fingerprint
 from .study import Study
 from .notes import NotesGenerator, html_to_pdf, markdown_to_html, render_markdown
 from .schemas import (
@@ -142,7 +146,101 @@ def create_app(settings: Settings | None = None, *, token: str | None = None,
 
     app = FastAPI(title="Udemy Local Translator", version=__version__, lifespan=lifespan,
                   docs_url=None, redoc_url=None, openapi_url=None)
-    app.add_middleware(SecurityMiddleware, settings=settings, token=token)
+    studio_auth = StudioAuth()
+    limiter = RateLimiter()
+    app.state.studio_auth, app.state.limiter = studio_auth, limiter
+    app.add_middleware(SecurityMiddleware, settings=settings, token=token, studio_auth=studio_auth, limiter=limiter)
+    studio_dir = Path(__file__).resolve().parents[1] / "studio"
+    STUDIO_FILES = {"app.js": "text/javascript; charset=utf-8", "app.css": "text/css; charset=utf-8"}  # explicit allow-list
+
+    # ---------------------------------------------- v1.0 Local Learning Studio
+    @app.get("/studio")
+    async def studio_index():
+        return Response((studio_dir / "index.html").read_bytes(), media_type="text/html; charset=utf-8")
+
+    @app.get("/studio/login")
+    async def studio_login(code: str = ""):
+        sid = studio_auth.redeem(code[:100])
+        if not sid:
+            return Response("<!doctype html><meta charset=utf-8><p>Giriş bağlantısının süresi doldu ya da kullanıldı. "
+                            "Eklenti simgesi → <b>Studio'yu aç</b> ile yeniden açın.</p>",
+                            status_code=403, media_type="text/html; charset=utf-8")
+        r = Response(status_code=303, headers={"location": "/studio"})
+        r.set_cookie(COOKIE, sid, max_age=SESSION_TTL_S, httponly=True, samesite="strict", path="/")
+        return r
+
+    @app.get("/studio/{name}")
+    async def studio_file(name: str):
+        if name not in STUDIO_FILES:  # no path traversal: only these two names exist
+            raise StarletteHTTPException(404, "not found")
+        return Response((studio_dir / name).read_bytes(), media_type=STUDIO_FILES[name])
+
+    @app.post("/api/studio/code")
+    async def studio_code(request: Request):
+        if request.scope.get("state", {}).get("ult_auth") != "token":
+            return _error(403, "token_required", "Only the extension (API token) can open a Studio session")
+        return {"code": studio_auth.new_code(), "path": "/studio/login"}
+
+    @app.post("/api/studio/logout")
+    async def studio_logout(request: Request):
+        from .studio import cookie_value
+        sid = cookie_value(request.headers.get("cookie", "").encode())
+        r = Response(json.dumps({"logged_out": studio_auth.revoke(sid)}), media_type="application/json")
+        r.delete_cookie(COOKIE, path="/")
+        return r
+
+    @app.get("/api/system")
+    async def system_info(request: Request):
+        def meminfo():
+            out = {}
+            for ln in Path("/proc/meminfo").read_text().splitlines():
+                k, _, v = ln.partition(":")
+                if k in ("MemTotal", "MemAvailable", "SwapTotal", "SwapFree"):
+                    out[k] = int(v.split()[0]) // 1024
+            return out
+
+        def rss(pid):
+            try:
+                for ln in Path(f"/proc/{pid}/status").read_text().splitlines():
+                    if ln.startswith("VmRSS:"):
+                        return int(ln.split()[1]) // 1024
+            except OSError:
+                return None
+        disk = shutil.disk_usage(str(settings.library_path.parent))
+        st = request.app.state
+        return {"cpu_count": os.cpu_count(), "loadavg": [float(x) for x in Path("/proc/loadavg").read_text().split()[:3]],
+                "memory_mib": meminfo(), "backend_rss_mib": rss(os.getpid()),
+                "disk_free_gib": round(disk.free / 2**30, 1), "disk_total_gib": round(disk.total / 2**30, 1),
+                "gpu": await gpu_info(), "asr": st.asr.engine.status(),
+                "queue": {"busy_slots": st.translator.gate.busy, "waiting": st.translator.gate.waiting_by_priority(),
+                          "preemptions": st.translator.gate.preemptions},
+                "notes_jobs_running": len(st.notes.tasks)}
+
+    @app.get("/api/security")
+    async def security_info(request: Request):
+        return {"bind": f"{settings.host}:{settings.port}", "allowed_hosts": settings.allowed_hosts,
+                "allowed_origins": settings.allowed_origins, "token_fingerprint": token_fingerprint(token),
+                "auth": request.scope.get("state", {}).get("ult_auth"),
+                "studio_sessions": studio_auth.sessions, "rate_limits": limiter.snapshot(),
+                "body_limits": {"default": settings.max_body_bytes, "glossary": settings.max_glossary_body_bytes,
+                                "session": settings.max_session_body_bytes, "asr_chunk": settings.max_asr_body_bytes,
+                                "document": settings.max_document_body_bytes},
+                "remote_ollama_allowed": settings.allow_remote_ollama, "ollama_url": settings.ollama_url}
+
+    @app.post("/api/security/studio-logout-all")
+    async def studio_logout_all():
+        return {"revoked": studio_auth.revoke_all()}
+
+    @app.get("/api/library/notes-jobs")
+    async def notes_jobs(request: Request, limit: int = 50):
+        return {"jobs": request.app.state.library.notes_jobs(max(1, min(200, limit)))}
+
+    @app.get("/api/settings/public")
+    async def settings_public():
+        keys = ["model", "num_ctx", "temperature", "keep_alive", "max_concurrency", "request_timeout_s", "max_retries",
+                "cache_max_entries", "notes_idle_s", "notes_max_gpu_temp", "notes_retries", "auto_notes_min_segments",
+                "asr_model", "asr_device", "asr_cpu_threads", "asr_vram_margin_mib", "asr_max_segment_s", "asr_min_silence_ms"]
+        return {k: getattr(settings, k) for k in keys}
     app.state.settings = settings
 
     # ------------------------------------------------------------ errors
@@ -458,6 +556,32 @@ def create_app(settings: Settings | None = None, *, token: str | None = None,
         _lesson_or_404(request, lesson_id)
         request.app.state.library.set_self_assessment(lesson_id, body.rating)
         return request.app.state.study.status(lesson_id)
+
+    @app.get("/api/study/lessons/{lesson_id}/cards")
+    async def study_cards(lesson_id: int, request: Request):
+        _lesson_or_404(request, lesson_id)
+        return {"cards": request.app.state.library.cards(lesson_id)}
+
+    @app.get("/api/study/plan")
+    async def study_plan(request: Request, tz_offset_min: int = 0, days: int = 7):
+        if not -840 <= tz_offset_min <= 840:
+            return _error(422, "bad_tz", "tz_offset_min must be within ±14 h")
+        return request.app.state.study.plan(tz_offset_min, max(1, min(31, days)))
+
+    @app.get("/api/study/history")
+    async def study_history(request: Request, limit: int = 100):
+        rows = request.app.state.library.review_history(max(1, min(500, limit)))
+        for r in rows:
+            r["log"] = json.loads(r.pop("log_json") or "{}")
+        return {"reviews": rows}
+
+    @app.get("/api/study/wrong")
+    async def study_wrong(request: Request, limit: int = 50):
+        return {"answers": request.app.state.library.wrong_answers(max(1, min(200, limit)))}
+
+    @app.get("/api/study/terms")
+    async def study_terms(request: Request):
+        return {"terms": request.app.state.library.learned_terms()}
 
     @app.get("/api/study/lessons/{lesson_id}/status")
     async def study_status(lesson_id: int, request: Request):

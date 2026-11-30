@@ -1256,6 +1256,63 @@ S.study_cards_review_and_quiz = async () => {
   }
 };
 
+S.studio_dashboard_pages = async () => {
+  // v1.0: open the Studio through the extension (one-time code), then visit every page
+  const lesson = (await libraryLessons()).find((x) => x.external_id === '1001');
+  expect(lesson, 'lecture 1 must exist');
+  await openLecture(1001);
+  const tab = await lectureTabId();
+  const r = await withPopup(`?tab=${tab}`, (popup) => popup.evaluate(() => chrome.runtime.sendMessage({ type: 'openStudio' })));
+  expect(r && r.ok, 'openStudio failed', r);
+  const target = await ctx.browser.waitForTarget((t) => t.url().includes(`127.0.0.1:${PORTS.backend}/studio`), { timeout: 10000 });
+  const page = await target.page();
+  await page.bringToFront(); // background tabs do not run requestAnimationFrame (waitForFunction polling)
+  const problems = [];
+  page.on('console', (m) => { if (m.type() === 'error' || /Refused to/.test(m.text())) problems.push(m.text().slice(0, 200)); });
+  page.on('pageerror', (e) => problems.push(`pageerror: ${e.message}`));
+  try {
+    await page.waitForFunction(() => location.pathname === '/studio' && document.querySelector('#view .card, #view table, #view .state'), { timeout: 10000 })
+      .catch(async () => { throw new Error(`studio did not load: ${page.url()} ${(await page.content()).slice(0, 300)}`); });
+    const cookieVisible = await page.evaluate(() => document.cookie.includes('ult_studio'));
+    const routes = ['overview', 'library', `lesson/${lesson.id}/detail`, `lesson/${lesson.id}/transcript`, `lesson/${lesson.id}/notes`, `lesson/${lesson.id}/mine`,
+      'ask', 'documents', 'quiz', `cards/${lesson.id}`, 'review', 'analytics', 'glossary', 'system', 'jobs', 'settings', 'security', 'debug'];
+    const seen = {};
+    for (const rt of routes) {
+      await page.evaluate((x) => { location.hash = `#/${x}`; }, rt);
+      let timeout = false;
+      await page.waitForFunction(() => !/Yükleniyor…/.test(document.getElementById('view').textContent) && document.getElementById('view').children.length, { timeout: 15000, polling: 200 })
+        .catch(() => { timeout = true; });
+      seen[rt] = await page.evaluate(() => ({ err: !!document.querySelector('#view .state.err'), text: document.getElementById('view').textContent.slice(0, 120) }));
+      if (timeout) seen[rt].err = `timeout: ${seen[rt].text}`;
+    }
+    // ask flow
+    await page.evaluate(() => { location.hash = '#/ask'; });
+    await page.waitForSelector('#view input[type=search]');
+    await page.type('#view input[type=search]', 'publisher node');
+    await page.evaluate(() => [...document.querySelectorAll('#view button')].find((b) => b.textContent === 'Sor').click());
+    await page.waitForFunction(() => /Derslerinizden/.test(document.getElementById('view').textContent) && !/cevaplıyor/.test(document.getElementById('view').textContent), { timeout: 60000, polling: 250 });
+    const ask = await page.$eval('#view', (e) => e.textContent.slice(0, 160));
+    // theme + mobile layout
+    const before = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+    await page.click('#theme');
+    const after = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+    await page.setViewport({ width: 390, height: 800 });
+    const mobile = await page.evaluate(() => ({ menu: getComputedStyle(document.getElementById('menu')).display, overflow: document.documentElement.scrollWidth <= 392 }));
+    await page.setViewport({ width: 1280, height: 860 });
+    await page.screenshot({ path: path.join(ROOT, 'docs/screenshots/studio_overview.png') });
+    const errs = Object.entries(seen).filter(([, v]) => v.err).map(([k, v]) => `${k}: ${v.err === true ? v.text : v.err}`);
+    const details = { pages: Object.keys(seen).length, errorPages: errs, problems: problems.slice(0, 5), cookieVisible, ask, themeChanged: before !== after, mobile };
+    expect(!cookieVisible, 'session cookie must be HttpOnly', details);
+    expect(errs.length === 0 && problems.length === 0, 'Studio page error / CSP violation', details);
+    expect(/Kaynak \[1\]/.test(ask), 'Studio ask did not show a cited answer', details);
+    expect(details.themeChanged && mobile.menu !== 'none' && mobile.overflow, 'theme or mobile layout broken', details);
+    return details;
+  } finally {
+    await page.close().catch(() => {});
+    await ctx.page.bringToFront().catch(() => {});
+  }
+};
+
 S.ollama_down_and_recovery = async () => {
   if (REAL) return { skipped: 'real model mode' };
   await resetSettings({ displayMode: 'dual' });

@@ -9,7 +9,12 @@ Checks, in order:
 3. Request bodies are capped (64 KiB by default, larger for the glossary) and
    POST/PUT bodies must be JSON.
 4. Every /api/* route requires the local access token (X-ULT-Token header),
-   compared in constant time. /health stays public but reveals nothing.
+   compared in constant time — or (v1.0) a Studio session cookie together with
+   the `X-ULT-Studio: 1` header from the Studio's own origin (see studio.py).
+   /health and the Studio's static files stay public but reveal nothing.
+5. (v1.0) Rate limits per category (studio.RateLimiter): failed token checks,
+   model-heavy calls, documents, login. Valid requests are never slowed by an
+   attacker's failures (only failing requests count towards auth_fail).
 """
 from __future__ import annotations
 
@@ -19,6 +24,8 @@ import json
 from .config import Settings
 
 TOKEN_HEADER = b"x-ult-token"
+STUDIO_CSP = (b"default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; "
+              b"base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
 
 
 async def _send_json(send, status: int, code: str, message: str) -> None:
@@ -37,12 +44,15 @@ async def _send_json(send, status: int, code: str, message: str) -> None:
 
 
 class SecurityMiddleware:
-    def __init__(self, app, settings: Settings, token: str):
+    def __init__(self, app, settings: Settings, token: str, studio_auth=None, limiter=None):
         self.app = app
         self.settings = settings
         self.token = token.encode()
         self.allowed_hosts = {h.lower().encode() for h in settings.allowed_hosts}
         self.allowed_origins = {o.encode() for o in settings.allowed_origins}
+        self.studio_origins = {b"http://" + h for h in self.allowed_hosts}  # the dashboard's own origin
+        self.studio_auth = studio_auth
+        self.limiter = limiter
 
     async def __call__(self, scope, receive, send):
         if scope["type"] != "http":
@@ -58,13 +68,27 @@ class SecurityMiddleware:
             return await _send_json(send, 400, "bad_host", "Host header not allowed")
 
         origin = headers.get(b"origin")
-        if origin is not None and origin not in self.allowed_origins:
+        if origin is not None and origin not in self.allowed_origins and origin not in self.studio_origins:
             return await _send_json(send, 403, "origin_forbidden", "Origin not allowed")
 
+        auth = None
         if path.startswith("/api/"):
             supplied = headers.get(TOKEN_HEADER, b"")
-            if not supplied or not hmac.compare_digest(supplied, self.token):
+            if supplied and hmac.compare_digest(supplied, self.token):
+                auth = "token"
+            elif self._studio_ok(headers, origin):
+                auth = "studio"
+            else:
+                if self.limiter is not None and not self.limiter.allow("auth_fail"):
+                    return await _send_json(send, 429, "rate_limited", "Too many failed authentications")
                 return await _send_json(send, 401, "unauthorized", "Missing or invalid X-ULT-Token")
+            scope.setdefault("state", {})["ult_auth"] = auth
+
+        if self.limiter is not None:
+            from .studio import RateLimiter
+            cat = RateLimiter.category(path, method)
+            if cat and not self.limiter.allow(cat):
+                return await _send_json(send, 429, "rate_limited", f"Rate limit for {cat} exceeded; try again in a minute")
 
         if method in {"POST", "PUT", "PATCH"}:
             ctype = headers.get(b"content-type", b"").split(b";")[0].strip().lower()
@@ -109,12 +133,28 @@ class SecurityMiddleware:
                 return {"type": "http.request", "body": bytes(body), "more_body": False}
             return await receive()
 
+        studio_page = path == "/studio" or path.startswith("/studio/")
+
         async def send_with_headers(message):
             if message["type"] == "http.response.start":
                 hdrs = list(message.get("headers", []))
                 hdrs.append((b"cache-control", b"no-store"))
                 hdrs.append((b"x-content-type-options", b"nosniff"))
+                if studio_page:
+                    hdrs += [(b"content-security-policy", STUDIO_CSP), (b"x-frame-options", b"DENY"),
+                             (b"referrer-policy", b"no-referrer"), (b"cross-origin-opener-policy", b"same-origin")]
                 message = {**message, "headers": hdrs}
             await send(message)
 
         await self.app(scope, replay_receive, send_with_headers)
+
+    def _studio_ok(self, headers: dict, origin: bytes | None) -> bool:
+        """Dashboard request: valid session cookie + custom header + own origin."""
+        if self.studio_auth is None or headers.get(b"x-ult-studio") != b"1":
+            return False
+        if origin is not None and origin not in self.studio_origins:
+            return False
+        if headers.get(b"sec-fetch-site", b"same-origin") not in (b"same-origin", b"none"):
+            return False
+        from .studio import cookie_value
+        return self.studio_auth.valid(cookie_value(headers.get(b"cookie")))

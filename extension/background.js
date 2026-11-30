@@ -604,6 +604,12 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
       case 'addUserNote': return addUserNote(msg.tabId, msg.text);
       case 'seekLesson': return seekLesson(msg);
       case 'siteStatus': return siteStatus(msg.tabId, msg.url);
+      case 'openStudio': {
+        const r = await api('/api/studio/code', { method: 'POST', body: {} });
+        const url = `${ULT.BACKEND_URL}${r.path}?code=${encodeURIComponent(r.code)}`;
+        const tab = await chrome.tabs.create({ url });
+        return { opened: true, tab: tab.id };
+      }
       case 'enableSite': return enableSite(msg.tabId, msg.url);
       case 'disableSite': return disableSite(msg.tabId, msg.url);
       case 'library': {

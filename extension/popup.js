@@ -61,6 +61,11 @@
       (d) => (d.state === 'ready' ? `Hazır (${Math.round(d.wall_ms)} ms)` : 'Hata')));
     $('btn-notes').addEventListener('click', () => chrome.tabs.create({ url: chrome.runtime.getURL('notes.html') }));
     $('btn-player').addEventListener('click', () => chrome.tabs.create({ url: chrome.runtime.getURL('player.html') }));
+    // v1.0 dashboard: the worker swaps the token for a one-time login code (the token never reaches the page)
+    $('btn-studio').addEventListener('click', async () => {
+      const r = await chrome.runtime.sendMessage({ type: 'openStudio' }).catch(() => null);
+      if (!r || !r.ok) $('site-status').textContent = `Studio açılamadı: ${errorText(r && r.error)}`;
+    });
     $('btn-site').addEventListener('click', toggleSite);
     $('btn-note').addEventListener('click', async () => {
       const text = $('note-text').value.trim();
