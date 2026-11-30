@@ -24,7 +24,7 @@
 
   function render() {
     $('enabled').checked = settings.enabled;
-    for (const id of ['useGlossary', 'prefetch', 'sentenceMerge', 'hideNative', 'recordLessons']) $(id).checked = settings[id];
+    for (const id of ['useGlossary', 'prefetch', 'sentenceMerge', 'hideNative', 'recordLessons', 'autoNotes']) $(id).checked = settings[id];
     for (const id of ['fontSize', 'bgOpacity', 'offsetPct']) $(id).value = settings[id];
     $('fontSize-out').textContent = `${settings.fontSize}px`;
     $('bgOpacity-out').textContent = `${Math.round(settings.bgOpacity * 100)}%`;
@@ -42,7 +42,7 @@
 
   function bind() {
     $('enabled').addEventListener('change', (e) => set('enabled', e.target.checked));
-    for (const id of ['useGlossary', 'prefetch', 'sentenceMerge', 'hideNative', 'recordLessons']) {
+    for (const id of ['useGlossary', 'prefetch', 'sentenceMerge', 'hideNative', 'recordLessons', 'autoNotes']) {
       $(id).addEventListener('change', (e) => set(id, e.target.checked));
     }
     for (const id of ['fontSize', 'bgOpacity', 'offsetPct']) {
@@ -60,6 +60,8 @@
     $('btn-warmup').addEventListener('click', () => action('warmup', $('btn-warmup'),
       (d) => (d.state === 'ready' ? `Hazır (${Math.round(d.wall_ms)} ms)` : 'Hata')));
     $('btn-notes').addEventListener('click', () => chrome.tabs.create({ url: chrome.runtime.getURL('notes.html') }));
+    $('btn-player').addEventListener('click', () => chrome.tabs.create({ url: chrome.runtime.getURL('player.html') }));
+    $('btn-site').addEventListener('click', toggleSite);
     $('btn-note').addEventListener('click', async () => {
       const text = $('note-text').value.trim();
       if (!text) return;
@@ -74,6 +76,7 @@
       }
     });
     $('note-text').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('btn-note').click(); });
+    $('btn-asr').addEventListener('click', toggleAsr);
     $('btn-test').addEventListener('click', testTranslate);
     $('test-text').addEventListener('keydown', (e) => { if (e.key === 'Enter') testTranslate(); });
     $('btn-copy-diag').addEventListener('click', async () => {
@@ -111,6 +114,99 @@
       btn.disabled = false;
       refresh();
     }
+  }
+
+  // ---------------------------------------------------- other sites (v0.5)
+  let tabUrl = null;
+  let site = null;
+  async function refreshSite() {
+    site = await chrome.runtime.sendMessage({ type: 'siteStatus', tabId, url: tabUrl }).then((r) => (r && r.ok ? r.data : null)).catch(() => null);
+    const btn = $('btn-site');
+    if (!site || !site.platform || site.platform === 'local') {
+      $('site-status').textContent = 'Bu sayfada çalışmaz. Kendi video dosyanız için "Yerel video aç".';
+      btn.hidden = true;
+      return;
+    }
+    if (site.builtin) {
+      $('site-status').textContent = `${site.label}: yerleşik olarak etkin.`;
+      btn.hidden = true;
+      return;
+    }
+    btn.hidden = false;
+    btn.textContent = site.enabled ? 'Bu sitede kapat' : 'Bu sitede etkinleştir';
+    $('site-status').textContent = site.enabled
+      ? `${site.label}: etkin (${site.pattern}).${site.active ? '' : ' Sayfayı yenileyin.'}`
+      : `${site.label}: kapalı. Etkinleştirirseniz eklenti yalnızca bu sitede, oynatıcının gösterdiği altyazıyı okur (izin: ${site.pattern}).`;
+  }
+
+  async function toggleSite() {
+    if (!site || !site.pattern) return;
+    const btn = $('btn-site');
+    btn.disabled = true;
+    try {
+      if (site.enabled) {
+        await chrome.runtime.sendMessage({ type: 'disableSite', tabId, url: tabUrl });
+      } else {
+        // The permission prompt must come from this click (Chrome rule); nothing is granted at install.
+        const granted = await chrome.permissions.request({ origins: [site.pattern] }).catch(() => false);
+        if (!granted) { $('site-status').textContent = 'İzin verilmedi: bu sitede çalışmayacak.'; return; }
+        const r = await chrome.runtime.sendMessage({ type: 'enableSite', tabId, url: tabUrl });
+        if (!r || !r.ok) $('site-status').textContent = `Etkinleştirilemedi: ${errorText(r && r.error)}`;
+      }
+    } finally {
+      btn.disabled = false;
+      refreshSite();
+    }
+  }
+
+  // ------------------------------------------------------- Whisper (v0.3)
+  let asrOn = false;
+  async function toggleAsr() {
+    const btn = $('btn-asr');
+    btn.disabled = true;
+    try {
+      if (asrOn) {
+        await chrome.runtime.sendMessage({ type: 'asrStop' });
+      } else {
+        // Optional permissions are requested here, inside the user's click. If the
+        // popup closes while Chrome shows its prompt, the grant still sticks and
+        // the next click starts directly (contains() is true then).
+        const perms = { permissions: ['tabCapture', 'offscreen'] };
+        const granted = (await chrome.permissions.contains(perms).catch(() => false))
+          || await chrome.permissions.request(perms).catch(() => false);
+        if (!granted) { $('asr-status').textContent = 'İzin verilmedi: ses tanıma başlatılmadı.'; return; }
+        $('asr-status').textContent = 'Model yükleniyor…';
+        const r = await chrome.runtime.sendMessage({ type: 'asrStart', tabId, model: $('asr-model').value, device: $('asr-device').value,
+          latency: $('asr-latency').value });
+        if (!r || !r.ok) $('asr-status').textContent = `Başlatılamadı: ${errorText(r && r.error)}`;
+      }
+    } catch (e) {
+      $('asr-status').textContent = `Hata: ${e.message || e}`;
+    } finally {
+      btn.disabled = false;
+      refresh();
+    }
+  }
+
+  function renderAsr(a) {
+    asrOn = !!(a && a.active);
+    const btn = $('btn-asr');
+    btn.textContent = asrOn ? '■ Ses tanımayı durdur' : 'Ses tanımayı başlat';
+    btn.classList.toggle('rec', asrOn);
+    if (!asrOn) {
+      if ($('asr-status').textContent.startsWith('●')) $('asr-status').textContent = ''; // recording ended
+      return;
+    }
+    const parts = [`● Kayıt: ${a.model} · ${a.device} · ${a.seconds} sn · ${a.cues} altyazı`];
+    if (a.lastLatencyMs != null) parts.push(`son işleme ${a.lastLatencyMs} ms`);
+    if (a.firstCueMs != null) parts.push(`ilk altyazı ${(a.firstCueMs / 1000).toFixed(1)} sn`);
+    const SS = { NATIVE_ACTIVE: 'normal altyazı var, Whisper beklemede', SOURCE_UNCERTAIN: 'konuşma var ama altyazı yok: kontrol ediliyor',
+      WHISPER_ACTIVE: 'Whisper altyazı üretiyor', PAUSED: 'video duraklatıldı', SEEKING: 'atlama sonrası bekleniyor',
+      SILENCE: 'sessizlik (konuşma yok)', RESOURCE_LIMITED: 'kaynak yetersiz: Whisper bir süre bekliyor', ERROR: 'backend hatası, yeniden deneniyor' };
+    if (a.sourceState && SS[a.sourceState]) parts.push(SS[a.sourceState]);
+    if (a.silentFor >= 20) parts.push('ses alınamıyor (korumalı içerik olabilir)');
+    if (a.lastError) parts.push(`hata: ${errorText(a.lastError)}`);
+    $('asr-status').textContent = parts.join(' · ');
   }
 
   // ----------------------------------------------------------- test & diag
@@ -203,6 +299,11 @@
     model_timeout: 'Model zaman aşımı',
     client_timeout: 'Backend yanıt vermedi',
     worker_disconnected: 'Eklenti arka plan süreci yeniden başladı, tekrar deneyin',
+    asr_unavailable: 'faster-whisper kurulu değil (./install.sh --asr)',
+    permission_denied: 'izin verilmedi',
+    not_open: 'ders açık değil',
+    capture_failed: 'Sekme sesi yakalanamadı',
+    no_video: 'Bu sekmede video yok',
   };
   const errorText = (code) => ERRORS[code] || code || 'bilinmeyen hata';
 
@@ -220,6 +321,7 @@
     if (!r || !r.ok) return;
     const d = r.data;
     renderDiag(d.tab);
+    renderAsr(d.asr);
     const alert = $('alert');
     alert.hidden = true;
 
@@ -276,11 +378,13 @@
   $('backend-url').textContent = ULT.BACKEND_URL;
   $('footer').textContent = `v${chrome.runtime.getManifest().version}`;
   bind();
-  const forced = Number(new URLSearchParams(location.search).get('tab'));
+  const qs = new URLSearchParams(location.search);
+  const forced = Number(qs.get('tab'));
   const tabReady = Number.isInteger(forced) && forced > 0
-    ? Promise.resolve(forced)
-    : chrome.tabs.query({ active: true, currentWindow: true }).then((t) => (t[0] ? t[0].id : null)).catch(() => null);
-  tabReady.then((id) => { tabId = id; refresh(); });
+    ? chrome.tabs.get(forced).then((t) => ({ id: forced, url: qs.get('url') || t.url || null }), () => ({ id: forced, url: qs.get('url') }))
+    // activeTab: opening the popup lets it read the active tab's URL (no "tabs" permission)
+    : chrome.tabs.query({ active: true, currentWindow: true }).then((t) => (t[0] ? { id: t[0].id, url: t[0].url || null } : { id: null, url: null })).catch(() => ({ id: null, url: null }));
+  tabReady.then((t) => { tabId = t.id; tabUrl = t.url; refresh(); refreshSite(); });
   chrome.storage.local.get([K.settings, K.token]).then((r) => {
     settings = ULT.sanitizeSettings(r[K.settings]);
     render();

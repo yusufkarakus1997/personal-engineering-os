@@ -96,7 +96,7 @@
     const s = Object.assign({}, d);
     if (!raw || typeof raw !== 'object') return s;
     const bool = (k) => { if (typeof raw[k] === 'boolean') s[k] = raw[k]; };
-    ['enabled', 'useGlossary', 'prefetch', 'sentenceMerge', 'hideNative', 'recordLessons', 'debug'].forEach(bool);
+    ['enabled', 'useGlossary', 'prefetch', 'sentenceMerge', 'hideNative', 'recordLessons', 'autoNotes', 'debug'].forEach(bool);
     if (['tr', 'dual', 'en'].includes(raw.displayMode)) s.displayMode = raw.displayMode;
     if (['fast', 'balanced', 'quality'].includes(raw.mode)) s.mode = raw.mode;
     if (['bottom', 'top'].includes(raw.position)) s.position = raw.position;

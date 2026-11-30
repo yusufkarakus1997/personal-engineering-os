@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Yerel video — Udemy Local Translator</title>
+  <link rel="stylesheet" href="player.css">
+  <link rel="stylesheet" href="overlay.css">
+</head>
+<body>
+  <header class="bar">
+    <h1>Yerel video</h1>
+    <span class="sub">Dosya bu bilgisayardan çıkmaz: tarayıcıda açılır, yalnızca altyazı metni yerel backend'e gider.</span>
+  </header>
+  <main>
+    <div class="pickers">
+      <label class="btn">Video seç<input type="file" id="video-file" accept="video/*,.mkv" hidden></label>
+      <label class="btn">Altyazı seç (.vtt / .srt, İngilizce)<input type="file" id="sub-file" accept=".vtt,.srt,text/vtt" hidden></label>
+      <span id="picked" class="hint">Video ve altyazı dosyasını seçin ya da buraya sürükleyin. Altyazı yoksa popup'tan Whisper'ı başlatabilirsiniz.</span>
+    </div>
+    <div class="stage"><video id="video" controls playsinline></video></div>
+    <p id="status" class="hint"></p>
+  </main>
+  <script src="player.js"></script>
+  <script src="lib/defaults.js"></script>
+  <script src="lib/util.js"></script>
+  <script src="lib/platforms.js"></script>
+  <script src="lib/sentence.js"></script>
+  <script src="lib/controller.js"></script>
+  <script src="lib/caption-select.js"></script>
+  <script src="lib/overlay.js"></script>
+  <script src="adapters/base.js"></script>
+  <script src="adapters/texttrack.js"></script>
+  <script src="adapters/dom-captions.js"></script>
+  <script src="adapters/transcript.js"></script>
+  <script src="adapters/whisper.js"></script>
+  <script src="content.js"></script>
+</body>
+</html>

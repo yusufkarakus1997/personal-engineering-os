@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Local Learning Studio</title>
+  <link rel="stylesheet" href="/studio/app.css">
+</head>
+<body>
+  <div class="shell">
+    <nav class="side" id="side" aria-label="Bölümler">
+      <div class="brand"><span class="logo">◆</span> Learning Studio <small id="ver"></small></div>
+      <a href="#/overview" data-r="overview">Ana panel</a>
+      <div class="grp">Öğren</div>
+      <a href="#/library" data-r="library">Kurs kütüphanesi</a>
+      <a href="#/ask" data-r="ask">Soru-cevap</a>
+      <a href="#/documents" data-r="documents">Belgeler</a>
+      <a href="#/review" data-r="review">Günlük tekrar</a>
+      <a href="#/cards" data-r="cards">Kartlar</a>
+      <a href="#/quiz" data-r="quiz">Quiz merkezi</a>
+      <a href="#/analytics" data-r="analytics">Öğrenme analizi</a>
+      <a href="#/glossary" data-r="glossary">Terim sözlüğü</a>
+      <div class="grp">Sistem</div>
+      <a href="#/system" data-r="system">Kaynak izleme</a>
+      <a href="#/jobs" data-r="jobs">İşler ve kuyruk</a>
+      <a href="#/settings" data-r="settings">Ayarlar</a>
+      <a href="#/security" data-r="security">Güvenlik</a>
+      <a href="#/debug" data-r="debug">Teşhis</a>
+    </nav>
+    <div class="main">
+      <header class="top">
+        <button class="icon" id="menu" aria-label="Menü">☰</button>
+        <h1 id="title">Local Learning Studio</h1>
+        <span class="chip" id="health">…</span>
+        <button class="icon" id="theme" title="Açık/koyu tema" aria-label="Tema">◐</button>
+      </header>
+      <main id="view" tabindex="-1"></main>
+      <footer class="foot">Tamamen yerel · 127.0.0.1 · veriler bu bilgisayarda (<code>data/</code>)</footer>
+    </div>
+  </div>
+  <script src="/studio/app.js"></script>
+</body>
+</html>

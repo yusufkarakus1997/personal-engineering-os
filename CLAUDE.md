@@ -15,6 +15,9 @@ Personal, fully local EN→TR subtitle translator for Udemy: Chrome MV3 extensio
 ## Layout
 - `backend/` FastAPI app (`main.py` = `create_app()` factory). `config.py` (env `ULT_*`), `security.py`, `translator.py`, `scheduler.py`, `prompts.py`, `textutil.py`, `cache.py`, `glossary.py`, `ollama_client.py`, `gpu.py`.
 - `extension/` MV3, no build step. Content scripts are classic scripts sharing `globalThis.ULT`; load order is in `manifest.json`. `lib/controller.js` holds sync/stale logic (pure, Node-testable).
+  - `lib/platforms.js` (v0.5): Udemy/YouTube/Coursera/web/local descriptors. Only Udemy is declared in the manifest; other sites are optional host permissions granted per site from the popup and registered with `chrome.scripting.registerContentScripts` (`background.js::syncSiteScripts`). `player.html` = local file player that loads the same scripts. Never add install-time host permissions.
+  - `lib/source-state.js` (v0.4.1): Whisper source state machine in the worker. `background.js` asrChunk only sends audio when it says `processAudio`.
+- Notes (`backend/notes.py`): `SOURCE_PARAPHRASED` needs located quote + `anchor_check` + model "supported"; the model's own verdict is never enough. Jobs are checkpointed in `lecture_notes.progress_json` (library migration 2).
 - `data/glossary.json` editable glossary; `data/api_token` (0600) + `data/cache.sqlite3` are generated, never commit.
 - `tests/backend` pytest (fake Ollama via `httpx.MockTransport`; `-m live` = real model), `tests/js` (`node --test`), `tests/e2e` (puppeteer-core + system Chrome + mock player + fake Ollama).
 - `benchmarks/` real GPU measurements → `benchmarks/results/`.

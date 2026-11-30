@@ -121,3 +121,63 @@ class UserNoteIn(_Strict):
 
 class NotesStart(_Strict):
     force: bool = False
+    regenerate: bool = False  # v0.4.1: notes for the same transcript exist → only rebuild when asked
+
+
+class KnowledgeAsk(_Strict):
+    """v0.6.0: a question answered only from the user's own lessons/documents."""
+    question: str = Field(..., min_length=2, max_length=500)
+    include_general: bool = False  # also the model's general knowledge, shown separately
+
+
+class DocumentIn(_Strict):
+    """v0.6.0: a user document for the knowledge base (untrusted content)."""
+    title: str = Field(..., min_length=1, max_length=200)
+    kind: Literal["markdown", "text", "code", "pdf"]
+    text: str | None = Field(default=None, max_length=400_000)
+    pdf_b64: str | None = Field(default=None, max_length=4_000_000)
+
+
+class ReviewIn(_Strict):
+    """v0.7.0: FSRS rating 1 Again, 2 Hard, 3 Good, 4 Easy."""
+    rating: int = Field(..., ge=1, le=4)
+
+
+class QuizAnswerIn(_Strict):
+    item: int = Field(..., ge=0, le=20)
+    choice: int | None = Field(default=None, ge=0, le=3)  # multiple choice
+    self_correct: bool | None = None  # open / code questions are self-graded
+
+
+class SelfAssessmentIn(_Strict):
+    rating: int = Field(..., ge=1, le=5)
+
+
+class Activity(_Strict):
+    """v0.4.1: the viewer's playback state (lets notes run during a pause)."""
+    state: Literal["playing", "paused", "ended"]
+
+
+class AutoNotes(_Strict):
+    """v0.4.1: lesson ended / left → generate notes when the GPU is free."""
+    platform: str = Field(..., min_length=1, max_length=40, pattern=r"^[a-z0-9_-]+$")
+    course_slug: str = Field(..., min_length=1, max_length=200)
+    lesson_id: str = Field(..., min_length=1, max_length=64)
+
+
+# --------------------------------------------------------------- v0.3 ASR
+class AsrStart(_Strict):
+    model: Literal["base.en", "small.en"] | None = None
+    device: Literal["auto", "cpu", "cuda"] | None = None
+    # v0.4.1: "balanced" = settings (≤8 s segments, 500 ms pause); "low" = ≤4 s / 300 ms
+    # (measured: Turkish p95 from the first word 11.2 s → 6.8 s, stream WER 0.091 → 0.131)
+    latency: Literal["balanced", "low"] = "balanced"
+
+
+class AsrChunk(_Strict):
+    seq: int = Field(ge=0)
+    pcm16_b64: str = Field(max_length=1_000_000)  # 16 kHz mono int16, ≤ ~23 s per chunk
+    media_time_end: float = Field(ge=0, le=86400)
+    playback_rate: float = Field(1.0, gt=0, le=4)
+    paused: bool = False
+    final: bool = False

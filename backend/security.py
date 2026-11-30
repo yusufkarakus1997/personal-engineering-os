@@ -74,6 +74,8 @@ class SecurityMiddleware:
 
         limit = (self.settings.max_glossary_body_bytes if path == "/api/glossary"
                  else self.settings.max_session_body_bytes if path == "/api/library/session"
+                 else self.settings.max_asr_body_bytes if path.startswith("/api/asr/sessions/")
+                else self.settings.max_document_body_bytes if path == "/api/knowledge/documents"
                  else self.settings.max_body_bytes)
         declared = headers.get(b"content-length")
         if declared is not None:

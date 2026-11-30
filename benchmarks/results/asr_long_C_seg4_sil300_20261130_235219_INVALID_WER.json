@@ -1,0 +1,122 @@
+{
+  "timestamp": "2026-11-30T23:52:17",
+  "config": "C",
+  "model": "base.en",
+  "device": "cuda",
+  "device_used": "cuda",
+  "compute_type": "int8_float16",
+  "admission": "1720 MiB free ≥ 300 + 1024 margin",
+  "threads": 4,
+  "max_segment_s": 4.0,
+  "min_silence_ms": 300,
+  "audio_minutes": 10.0,
+  "wall_minutes": 10.0,
+  "load_avg_start": 15.77,
+  "rtf": 0.057,
+  "wer_stream": 0.551,
+  "term_recall": "39/70",
+  "caption_latency_from_end_ms": {
+    "p50": 1464.7,
+    "p95": 2374.9,
+    "p99": 2650.1,
+    "n": 200
+  },
+  "caption_latency_from_start_ms": {
+    "p50": 3822.1,
+    "p95": 5850.5,
+    "p99": 6173.6,
+    "n": 200
+  },
+  "turkish_latency_from_end_ms": {
+    "p50": 2216.1,
+    "p95": 3238.6,
+    "p99": 4058.3,
+    "n": 200
+  },
+  "turkish_latency_from_start_ms": {
+    "p50": 4518.6,
+    "p95": 6739.5,
+    "p99": 7269.8,
+    "n": 200
+  },
+  "drift_by_quarter": [
+    {
+      "from_min": 0.0,
+      "p95_tr_end_ms": 3194.8,
+      "n": 49
+    },
+    {
+      "from_min": 2.5,
+      "p95_tr_end_ms": 3375.2,
+      "n": 50
+    },
+    {
+      "from_min": 5.0,
+      "p95_tr_end_ms": 3077.6,
+      "n": 47
+    },
+    {
+      "from_min": 7.5,
+      "p95_tr_end_ms": 3066.2,
+      "n": 53
+    }
+  ],
+  "oom": 0,
+  "timeouts": 0,
+  "cpu_fallbacks": 0,
+  "process_rss_mib": {
+    "start": 446,
+    "end": 898,
+    "peak": 896
+  },
+  "resources": {
+    "bench_cpu_pct": {
+      "mean": 24.1,
+      "p95": 75.1,
+      "max": 142.6,
+      "min": 3.4
+    },
+    "bench_rss_mib": {
+      "mean": 892.7,
+      "p95": 900,
+      "max": 900,
+      "min": 449
+    },
+    "cpu_pct": {
+      "mean": 94.2,
+      "p95": 99.0,
+      "max": 100.0,
+      "min": 88.6
+    },
+    "gpu_temp": {
+      "mean": 61.1,
+      "p95": 66,
+      "max": 67,
+      "min": 59
+    },
+    "gpu_util": {
+      "mean": 26.2,
+      "p95": 97,
+      "max": 98,
+      "min": 0
+    },
+    "gpu_vram_used": {
+      "mean": 6301.1,
+      "p95": 6345,
+      "max": 6402,
+      "min": 6272
+    },
+    "llama_rss_mib": {
+      "mean": 3107.0,
+      "p95": 3107,
+      "max": 3107,
+      "min": 3107
+    },
+    "ram_used_mib": {
+      "mean": 17426.7,
+      "p95": 17641,
+      "max": 18463,
+      "min": 17008
+    }
+  }
+}

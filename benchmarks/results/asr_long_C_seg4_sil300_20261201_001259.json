@@ -1,0 +1,178 @@
+{
+  "timestamp": "2026-12-01T00:12:56",
+  "config": "C",
+  "model": "base.en",
+  "device": "cuda",
+  "device_used": "cuda",
+  "compute_type": "int8_float16",
+  "admission": "1800 MiB free ≥ 300 + 1024 margin",
+  "threads": 4,
+  "max_segment_s": 4.0,
+  "min_silence_ms": 300,
+  "audio_minutes": 20.1,
+  "wall_minutes": 20.1,
+  "load_avg_start": 15.33,
+  "rtf": 0.057,
+  "wer_stream": 0.131,
+  "term_recall": "67/67",
+  "files": [
+    {
+      "id": "robotics_underactuated",
+      "wer": 0.149,
+      "terms": "3/3",
+      "seconds": 147.6
+    },
+    {
+      "id": "python_oop",
+      "wer": 0.106,
+      "terms": "9/9",
+      "seconds": 112.2
+    },
+    {
+      "id": "control_feedback",
+      "wer": 0.114,
+      "terms": "9/9",
+      "seconds": 149.6
+    },
+    {
+      "id": "electronics_lumped",
+      "wer": 0.185,
+      "terms": "5/5",
+      "seconds": 150.0
+    },
+    {
+      "id": "math_linear_algebra",
+      "wer": 0.078,
+      "terms": "6/6",
+      "seconds": 118.6
+    },
+    {
+      "id": "math_differential_equations",
+      "wer": 0.089,
+      "terms": "9/9",
+      "seconds": 125.8
+    },
+    {
+      "id": "localization_particle_filter",
+      "wer": 0.193,
+      "terms": "8/8",
+      "seconds": 134.2
+    },
+    {
+      "id": "ai_neural_nets",
+      "wer": 0.124,
+      "terms": "9/9",
+      "seconds": 130.4
+    },
+    {
+      "id": "ml_intro",
+      "wer": 0.12,
+      "terms": "9/9",
+      "seconds": 127.9
+    }
+  ],
+  "caption_latency_from_end_ms": {
+    "p50": 1492.7,
+    "p95": 2318.4,
+    "p99": 2591.9,
+    "n": 382
+  },
+  "caption_latency_from_start_ms": {
+    "p50": 4008.0,
+    "p95": 5837.0,
+    "p99": 6009.2,
+    "n": 382
+  },
+  "turkish_latency_from_end_ms": {
+    "p50": 2227.3,
+    "p95": 3098.1,
+    "p99": 3447.8,
+    "n": 382
+  },
+  "turkish_latency_from_start_ms": {
+    "p50": 4731.6,
+    "p95": 6779.0,
+    "p99": 7114.8,
+    "n": 382
+  },
+  "drift_by_quarter": [
+    {
+      "from_min": 0.0,
+      "p95_tr_end_ms": 3199.2,
+      "n": 100
+    },
+    {
+      "from_min": 5.0,
+      "p95_tr_end_ms": 3099.9,
+      "n": 100
+    },
+    {
+      "from_min": 10.0,
+      "p95_tr_end_ms": 2910.4,
+      "n": 100
+    },
+    {
+      "from_min": 15.1,
+      "p95_tr_end_ms": 2936.3,
+      "n": 82
+    }
+  ],
+  "oom": 0,
+  "timeouts": 0,
+  "cpu_fallbacks": 0,
+  "process_rss_mib": {
+    "start": 450,
+    "end": 903,
+    "peak": 902
+  },
+  "resources": {
+    "bench_cpu_pct": {
+      "mean": 24.3,
+      "p95": 76.5,
+      "max": 140.7,
+      "min": 3.4
+    },
+    "bench_rss_mib": {
+      "mean": 898.2,
+      "p95": 904,
+      "max": 904,
+      "min": 452
+    },
+    "cpu_pct": {
+      "mean": 92.8,
+      "p95": 97.6,
+      "max": 100.0,
+      "min": 89.0
+    },
+    "gpu_temp": {
+      "mean": 61.4,
+      "p95": 66,
+      "max": 68,
+      "min": 58
+    },
+    "gpu_util": {
+      "mean": 14.9,
+      "p95": 94,
+      "max": 99,
+      "min": 0
+    },
+    "gpu_vram_used": {
+      "mean": 6279.1,
+      "p95": 6285,
+      "max": 6381,
+      "min": 6225
+    },
+    "llama_rss_mib": {
+      "mean": 3107.0,
+      "p95": 3107,
+      "max": 3107,
+      "min": 3107
+    },
+    "ram_used_mib": {
+      "mean": 17537.5,
+      "p95": 17638,
+      "max": 17724,
+      "min": 17239
+    }
+  }
+}

@@ -2,6 +2,92 @@
 
 Biçim: [Keep a Changelog](https://keepachangelog.com/tr-TR/1.1.0/). Sürüm raporları: `docs/releases/`.
 
+## [0.7.0] — 2026-12-01 — Öğrenme zekâsı
+### Eklendi
+- FSRS-4.5 aralıklı tekrar (`backend/fsrs.py`): saf Python, yayımlanmış varsayılan ağırlıklar, formül ve özellik testleri.
+- Kartlar yalnızca doğrulanmış not maddelerinden (`SOURCE_EXTRACTED` / `SOURCE_PARAPHRASED`); terim, kavram, nokta, formül. Ders başına tekrar yok.
+- Quiz:
+  - qwen3 JSON şemasıyla üretilir; çoktan seçmeli, açık uçlu ve kod okuma soruları.
+  - Her soru transkriptte bulunan birebir alıntıya dayanmalı.
+  - Çoktan seçmelide 4 farklı seçenek gerekir ve doğru seçenek çapa kontrolünden geçer.
+  - Açık uçlu cevaplar öğrenci tarafından değerlendirilir; model öğrenciyi notlamaz.
+- Öğrenme durumu = quiz başarısı + FSRS hatırlama + öz değerlendirme. İzleme süresi tek başına sayılmaz.
+- Kütüphane migration 4 (cards, reviews, quizzes, quiz_answers, self_assessments).
+- `/api/study/*` uç noktaları; notlar sayfasında **Çalış** bölümü.
+
+## [0.6.0] — 2026-12-01 — Kişisel bilgi motoru
+### Eklendi
+- SQLite FTS5 / BM25 arama:
+  - transkriptler (İngilizce + Türkçe çeviri) ve kullanıcı belgeleri (Markdown, metin, kod, PDF; PDF metni sistemdeki `pdftotext` ile çıkarılır)
+  - migration 3; tetikleyicilerle senkron dizin; ders silinince dizinden de silinir
+- Güvenli FTS sorgusu: her kelime tırnaklı, operatör ve sütun filtresi yok.
+- Kaynaklı soru-cevap (`POST /api/knowledge/ask`):
+  - Türkçe soru için önce İngilizce anahtar kelimeler alınır.
+  - Bağlam yalnızca bulunan parçalardır ve her biri ders + zaman ile numaralanır.
+  - Kaynak numaraları doğrulanır; geçerli kaynağı olmayan cevap ders içeriği olarak gösterilmez.
+  - "Derslerinizden" ve "Modelin genel bilgisi" ayrı tutulur.
+  - Hiçbir şey bulunamazsa ders cevabı üretilmez, model çağrılmaz.
+- Belgeler güvenilmeyen veri olarak ele alınır (zarf içinde, `<` nötrlenir). Belge yükleme için ayrı gövde sınırı (4 MiB).
+- Notlar sayfasında arama/soru çubuğu, belge ekleme, kaynaktan videoya dönüş.
+
+## [0.5.0] — 2026-12-01 — Çoklu platform
+### Eklendi
+- `extension/lib/platforms.js`: Udemy, YouTube, Coursera, genel HTML5, yerel dosya.
+- İsteğe bağlı host izinleri (site site, popup'tan, kullanıcı tıklamasıyla) ve `chrome.scripting` ile dinamik içerik betiği kaydı. Kurulum izinleri dar kaldı.
+- Popup **Bu site** bölümü; **Yerel video aç** (`player.html`, .vtt/.srt, dosya yüklenmez).
+- YouTube altyazı DOM stratejisi (`.ytp-caption-segment`; gerçek sitede doğrulanmadı).
+- Platforma göre ders bağlantıları ve "videoda bu ana git".
+### Düzeltildi
+- Sayfadan ayrılırken son transkriptin kaybolması: `pagehide` mesajları worker'a ulaşmıyordu. Yeni satırlar artık ~3 sn içinde yükleniyor.
+
+## [0.4.1] — 2026-11-30
+Phase 3 (yol haritasında 0.3.0) bu sürümle teslim edildi; 0.4.0 önce yayımlandığı için sürüm numarası 0.4.1.
+### Eklendi
+- Yerel ses tanıma (faster-whisper, `base.en` / `small.en`), altyazısız videolar için:
+  - yalnızca kullanıcı başlatır; `tabCapture`/`offscreen` isteğe bağlı izinler
+  - mikrofon yok; ses diske yazılmaz, yalnızca yerel backend'e gider
+  - görünür gösterge: video üstünde "● Whisper", simgede REC
+  - kaynak önceliği: gerçek altyazı son 30 sn içinde görüldüyse Whisper sesi işlemez
+  - CPU int8 varsayılan; GPU yalnızca VRAM/sıcaklık izin verirse, OOM'da CPU'ya dönüş
+  - seek, duraklatma ve oynatma hızına göre video zamanına eşleme
+- `/api/asr/*` uç noktaları (oturum, 2 sn PCM parçaları, durum), ayrı gövde sınırı (1 MiB).
+- `./install.sh --asr` (yalnızca `.venv` + `models/whisper`).
+- Açık lisanslı test sesi: `tools/fetch_test_audio.py` + `tests/audio/manifest.json` (9 MIT OCW kesiti, CC BY-NC-SA 4.0; depoya girmez).
+- `benchmarks/asr_benchmark.py` (A/B/C yapılandırmaları: RTF, WER, terim doğruluğu, ilk altyazı, gecikme p50/p95/p99, kaynaklar, OOM/zaman aşımı).
+- Not doğruluk etiketleri: `SOURCE_EXTRACTED`, `SOURCE_PARAPHRASED`, `AI_EXPLANATION`, `UNVERIFIED`.
+  - her iddia için birebir İngilizce alıntı, transkriptte bulanık eşleşme
+  - model ile anlam kontrolü (önalımlı arka plan)
+  - kaynak satırı her maddenin altında
+  - "Yapay zekâ açıklamaları" ve "Doğrulanamayan öğeler" ayrı bölümler
+  - özet yalnızca doğrulanmış maddelerden
+- `benchmarks/notes_accuracy.py`: etiket kontrolünün elle etiketlenmiş vakalarla ölçümü.
+- Mock oynatıcıda altyazısız ders modu (`?captions=none`).
+- Uyarlanabilir altyazı kaynağı durum makinesi (`extension/lib/source-state.js`):
+  - durumlar: NATIVE_ACTIVE / SOURCE_UNCERTAIN / WHISPER_ACTIVE / PAUSED / SEEKING / SILENCE / RESOURCE_LIMITED / ERROR
+  - altyazı kaybı ile konuşma arası ayrımı, histerezis
+  - onay yoksa ses işlenmez
+  - taslaktaki "son 30 sn" kuralının yerini aldı
+- Not etiketleri için modelden bağımsız çapa kontrolü:
+  - sayılar, tanımlayıcılar, paket ve özel adlar, karşıt kavramlar
+  - `SOURCE_PARAPHRASED` için alıntı konumu + çapa + model kontrolü birlikte gerekir
+- `tools/notes_eval.py` + `ult-notes-eval/1` biçimi: insan etiketli referans seti; precision, recall, F1, yanlış doğrulama oranı, zaman damgası doğruluğu.
+- Not işi yönetimi:
+  - checkpoint (migration 2)
+  - geri çekilmeli yeniden deneme
+  - duraklatmada üretim (`/api/activity`)
+  - ders sonunda otomatik not (`/api/library/notes/auto`, ayar `autoNotes`)
+  - iptal, ilerleme, tek iş/ders
+  - yeniden başlatmada devam
+- `benchmarks/asr_long.py`: sürekli Whisper akışı. Gecikme bölüt başı ve sonundan ölçülür; zamana göre kayma ve kaynaklar da ölçülür.
+- `tests/e2e/stability.js`: ≥60 dk kararlılık testi. Bellek, VRAM, kuyruk, eski altyazı ve dersler arası karışma kontrol edilir.
+### Değişti
+- Not prompt sürümü `n2` (alıntı alanları, `explanations`). Eski notlar etiketsiz gösterilmeye devam eder.
+### Düzeltildi
+- Whisper motoru, oturumda seçilen modeli her bölümde varsayılana geri yüklüyordu; CPU'ya düşen bir `cuda` isteği her çağrıda yeniden yükleniyordu.
+- Bulanık alıntı eşleşmesi tekrarlı kelimelerde ön filtreye takılıyordu.
+- Model, kod ve adım metinlerine `[s=…]` satır işaretlerini kopyalıyordu; bu işaretler artık temizleniyor.
+- Backend durdurulurken çalışan not işi `cancelled` oluyordu; artık `queued` kalıyor ve açılışta devam ediyor.
+
 ## [0.4.0] — 2026-11-30
 ### Eklendi
 - Yerel ders kütüphanesi (`data/library.sqlite3`, şema sürümlü migration).

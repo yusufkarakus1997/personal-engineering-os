@@ -38,3 +38,9 @@ run/
 backups/
 tests/e2e/results/
 benchmarks/results/*.log
+
+# v0.4.1 notes accuracy datasets built from lecture transcripts (local only)
+tests/notes_eval/datasets/
+
+# Whisper benchmark JSON contains excerpts of MIT OCW transcripts (CC BY-NC-SA): local only
+benchmarks/results/asr_2*.json

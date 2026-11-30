@@ -1,4 +1,4 @@
-# Udemy Local Translator v0.4.0
+# Udemy Local Translator v0.7.0
 
 Udemy'de İngilizce altyazılı dersleri izlerken altyazıları **bilgisayarınızda çalışan Qwen3 8B (Ollama)** ile gerçek zamanlı olarak Türkçeye çeviren ve video üzerinde senkron gösteren kişisel bir Chrome eklentisi + yerel backend.
 
@@ -49,7 +49,11 @@ cd ~/udemy_local_translator
 ./install.sh          # .venv oluşturur, bağımlılıkları kurar, data/api_token üretir
 # isteğe bağlı: tarayıcı testleri için
 ./install.sh --e2e    # tests/e2e/node_modules içine puppeteer-core (tarayıcı indirmez)
+# isteğe bağlı: altyazısız videolar için yerel ses tanıma (Whisper)
+./install.sh --asr    # .venv'e faster-whisper (~185 MB) + models/whisper içine base.en ve small.en (~600 MB)
 ```
+
+`--asr` yalnızca proje klasörüne kurar: sistem paketi, `sudo`, cuDNN veya Ollama değişikliği yok. GPU'da Whisper için ek CUDA paketi gerekmez (CTranslate2 4.9 sistemdeki `libcublas.so.12` ile çalışıyor, cuDNN kullanmıyor; bu makinede ölçüldü).
 
 Her şey proje klasöründe kalır: `.venv/`, `data/`, `logs/`, `run/`.
 
@@ -123,16 +127,87 @@ v0.1.1'den itibaren Udemy'nin kendi **"Videonun altında göster"** ayarı açı
   - özet, önemli noktalar, kavramlar
   - teknik terimler, formüller (LaTeX), algoritmalar
   - transkriptte geçen kod, hedefler, ön koşullar
-- **Doğrulama:**
-  - Her öğe transkriptteki bir zaman damgasına bağlanmak zorunda; bağlanamayan öğe atılır.
-  - Söylenmemiş terim ve transkriptte birebir geçmeyen kod da atılır.
-  - Atılan öğe sayısı notun altında yazar.
+- **Doğruluk etiketleri (v0.4.1):** Her maddenin yanında bir etiket ve dayandığı transkript satırı görünür.
+  - `SOURCE_EXTRACTED`: terim ya da kod transkriptte birebir geçiyor.
+  - `SOURCE_PARAPHRASED`: madde transkripte dayanıyor, model kendi sözleriyle yazdı. Üç koşulun **hepsi** gerekir:
+    1. Modelin verdiği İngilizce alıntı transkriptte bulunur.
+    2. Maddedeki sayılar, kod/paket adları, özel adlar (Kalman, PID, ROS 2…) kaynakta geçer ve karşıt kavramlar (ileri/ters kinematik, publisher/subscriber…) yer değiştirmemiştir. Bu kontrol deterministiktir, modelden bağımsızdır.
+    3. Model kontrolü "destekleniyor" der. Modelin kendi kararı tek başına doğrulama sayılmaz.
+  - `AI_EXPLANATION`: transkriptte olmayan, modelin genel bilgisi. Ayrı bölümde gösterilir ("Yapay zekâ açıklamaları").
+  - `UNVERIFIED`: dayanak bulunamadı, çapa tutmadı ya da kontrol "kısmen" / "desteklenmiyor" dedi. "Doğrulanamayan öğeler" bölümünde nedeniyle gösterilir, ana notlara girmez.
+  - Zaman damgasının varlığı tek başına doğrulama sayılmaz. Özet de yalnızca doğrulanmış maddelerden yazılır ve tekrar kontrol edilir.
+  - Kontrol yerel bir 8B modelle yapılır, yanılabilir. Ölçülen hata oranı: [sürüm raporu](docs/releases/V0_4_1_RELEASE_REPORT.md).
 - **Canlı çeviriyle ilişki:**
-  - Not üretimi yalnızca canlı çeviri 20 sn boyunca boştayken çalışır (video duraklatıldığında ya da ders bittiğinde).
+  - Not üretimi canlı çeviri 20 sn boştayken çalışır. Video duraklatıldığında ya da bittiğinde ~2 sn sonra başlar.
   - Üretim sırasında bir altyazı gelirse not çağrısı **iptal edilip** sonra yeniden denenir; canlı altyazı beklemez.
+  - Her model çağrısından sonra ilerleme kaydedilir. İptal, hata ya da backend yeniden başlatması sonrası iş kaldığı yerden devam eder.
+  - Notlar sayfası ilerlemeyi gösterir (parça, kontrol, bekleme nedeni) ve **İptal** düğmesi sunar.
+- **Ders sonunda otomatik:** "Ders bitince notları otomatik üret" açıkken (varsayılan) biten ya da bırakılan dersin notları sıraya alınır ve GPU boşalınca üretilir. Aynı transkript için ikinci iş açılmaz.
 - **Videoya dönüş:** Notlardaki `[mm:ss]` düğmeleri açık ders sekmesini o ana sarar. Sekme açık değilse dersi `?start=` ile açar; bu parametre gerçek Udemy'de doğrulanmadı.
+- **Kendi ölçümünüz:** `tools/notes_eval.py` ile notları kör etiketleyip doğruluğu ölçebilirsiniz (precision, recall, yanlış doğrulama oranı, zaman damgası doğruluğu). Ayrıntı: `tests/notes_eval/README.md`.
 - **Dışa aktarma:** Markdown ya da PDF. PDF sistem Chrome'u ile headless yazdırılır; yeni bağımlılık yok. HTML/PDF çıktısında betik çalışmaz (CSP).
 - **Silme:** Notlar sayfası → **Sil**. Transkript, notlar ve kişisel notlar kalıcı olarak silinir.
+
+### Ses tanıma: altyazısız videolar (Whisper, v0.4.1)
+
+Altyazısı olmayan bir videoda sekmenin sesini **bu bilgisayarda** yazıya döker ve aynı çeviri hattına verir.
+
+- **Başlatma yalnızca sizden:** Popup → **Ses tanıma (Whisper)** → **Ses tanımayı başlat**. Hiçbir durumda kendiliğinden başlamaz.
+  - İlk kullanımda Chrome `tabCapture` + `offscreen` iznini sorar (isteğe bağlı izinler; kurulumda istenmez).
+  - İzin penceresinden sonra popup kapanırsa düğmeye bir kez daha basın.
+- **Görünür gösterge:** Kayıt sürerken videonun üstünde kırmızı **● Whisper base.en · cpu** etiketi, eklenti simgesinde **REC** görünür. **Durdur** ya da sekmeyi kapatmak kaydı bitirir.
+- **Mikrofon kullanılmaz.** Yalnızca seçilen sekmenin çalan sesi yakalanır, video sesi kesilmez. Ses diske yazılmaz; 2 sn'lik parçalar yalnızca `127.0.0.1` backend'ine gider, işlenip atılır.
+- **Kaynak önceliği:** 1) video içi metin izi (`textTracks`), 2) video üstü DOM altyazısı, 3) video altı DOM altyazısı, 4) transkript paneli, 5) Whisper.
+  - Bir durum makinesi karar verir. Gerçek altyazı görünürken Whisper sesi hiç işlemez ("normal altyazı var, Whisper beklemede").
+  - Konuşma sürdüğü hâlde altyazı ≥6 sn yoksa Whisper devralır.
+  - Konuşmadaki doğal aralar altyazı kaybı sayılmaz.
+  - Altyazı kalıcı olarak geri gelince kaynak gerçek altyazıya döner. Histerezis sayesinde kaynaklar sürekli yer değiştirmez.
+  - Popup ve video üstü gösterge o anki durumu yazar: bekliyor, kontrol ediliyor, altyazı üretiyor, sessizlik, kaynak yetersiz…
+- **Model ve cihaz:** `base.en` (hızlı, varsayılan) ya da `small.en` (daha doğru, daha yavaş). Cihaz **Otomatik**: GPU yalnızca boş VRAM − ihtiyaç ≥ 1 GiB ve sıcaklık < 85 °C ise; aksi hâlde CPU int8 (4 iş parçacığı, `ULT_ASR_CPU_THREADS`). GPU belleği biterse otomatik olarak CPU'ya döner.
+- **Gecikme:** Ses tanıma, normal altyazı çevirisinden **belirgin şekilde daha yüksek gecikmeye** sahiptir: cümle bitip kısa bir sessizlik gelmeden yazıya dökülemez. Ölçümler: [sürüm raporu](docs/releases/V0_3_0_RELEASE_REPORT.md).
+- **Sınırlar:** `.en` modelleri yalnızca İngilizce tanır (dil tespiti yok). DRM korumalı seste yakalama sessiz kalabilir; koruma aşılmaz, popup "ses alınamıyor" der.
+
+### Diğer siteler ve yerel videolar (v0.5.0)
+
+- **Udemy** yerleşik olarak çalışır.
+- **YouTube, Coursera ve `<video>` içeren diğer siteler** yalnızca siz açarsanız çalışır:
+  - Sitede popup → **Bu site** → **Bu sitede etkinleştir**.
+  - Chrome yalnızca o site için izin sorar (ör. `https://www.youtube.com/*`). Kurulumda geniş bir izin istenmez.
+  - **Bu sitede kapat** izni geri alır.
+- **Altyazı okuma sırası:**
+  1. sayfanın metin izi (`<track>`);
+  2. bilinen oynatıcı altyazı kutuları (YouTube `.ytp-caption-segment`, video.js);
+  3. genel sezgisel arama.
+  - Altyazı yoksa Whisper başlatılabilir.
+- **Yerel dosyalar:** popup → **Yerel video aç**.
+  - Video seçin (mp4/webm/mkv…) ve isteğe bağlı İngilizce altyazı dosyası (.vtt ya da .srt) ekleyin; dosyaları sürükleyip bırakmak da olur.
+  - Dosyalar tarayıcıda açılır, hiçbir yere yüklenmez; yalnızca altyazı metni yerel backend'e gider.
+  - Altyazısız dosyada popup'tan Whisper'ı başlatabilirsiniz.
+- Dersler kütüphaneye platformuyla kaydedilir. Notlardaki zaman düğmeleri YouTube'da `&t=` ile açar; yerel dosyada oynatıcı sekmesi açıksa o ana gider.
+- **Doğrulama durumu:** YouTube, Coursera ve genel siteler yalnızca **yerel test sayfalarında** denendi. YouTube altyazı DOM'u varsayımdır. Gerçek sitelerde **MANUAL_REQUIRED**.
+
+### Kütüphanede arama ve soru sorma (v0.6.0)
+
+- **Konum:** Notlar sayfasının üstündeki çubuk.
+- **Ara:** Kaydettiğiniz derslerin transkriptlerinde (İngilizce ve Türkçe çeviri) ve eklediğiniz belgelerde arar. Sonuçlar ders + zaman düğmesiyle gelir.
+- **Sor:** Yerel model yalnızca bulunan parçalardan Türkçe cevap yazar ve her cümle için kaynak numarası `[n]` verir.
+  - Kaynak gösteremezse cevap ders içeriği olarak gösterilmez.
+  - Hiçbir şey bulunamazsa "kayıt bulunamadı" denir; uydurma yapılmaz.
+  - "Modelin genel bilgisi" yalnızca kutuyu işaretlerseniz, ayrı bölümde ve "doğrulanmadı" etiketiyle gösterilir.
+- **Belge ekle:** .md, .txt, kod dosyaları, PDF.
+  - PDF metni sistemdeki `pdftotext` ile çıkarılır.
+  - Belge içeriği talimat olarak değil, veri olarak işlenir.
+
+### Çalışma: kartlar, tekrar, quiz (v0.7.0)
+
+Notlar sayfası → bir ders → **Çalış**:
+- **Kartları oluştur:** yalnızca doğrulanmış not maddelerinden (terim, kavram, önemli nokta, formül).
+- **Tekrar et:** FSRS aralıklı tekrar. Cevabı görün, sonra Tekrar / Zor / İyi / Kolay seçin; bir sonraki tekrar günü buna göre hesaplanır.
+- **Quiz üret:**
+  - Yerel model sorular yazar. Transkriptte dayanağı olmayan sorular atılır ve sayısı gösterilir.
+  - Çoktan seçmeliler otomatik kontrol edilir.
+  - Açık uçlu sorularda örnek cevabı görüp kendinizi değerlendirirsiniz; model sizi notlamaz.
+- **Öğrenme durumu:** quiz başarısı + tekrar performansı + "Bu dersi ne kadar anladım?" (1–5). İzleme süresi tek başına sayılmaz.
 
 ## Udemy'de ilk kontrol
 
@@ -213,6 +288,11 @@ PUT işlemi dosyayı doğrular, atomik olarak yazar ve eski sürümü `data/glos
 | `ULT_REQUEST_TIMEOUT_S` / `ULT_MAX_RETRIES` | 30 / 2 | Üstel geri çekilmeli yeniden deneme |
 | `ULT_MAX_CONCURRENCY` | 1 | Tek GPU'da canlı altyazı için en iyi gecikme |
 | `ULT_ALLOW_REMOTE_OLLAMA` | false | Ollama adresi yerel değilse backend başlamayı reddeder |
+| `ULT_ASR_MODEL` / `ULT_ASR_DEVICE` | base.en / auto | Whisper varsayılanı (popup'tan da seçilir); `auto`, `cpu`, `cuda` |
+| `ULT_ASR_CPU_THREADS` | 4 | Whisper CPU iş parçacığı. Diğer işlere CPU bırakmak için düşük tutuldu. |
+| `ULT_ASR_VRAM_MARGIN_MIB` | 1024 | GPU'da Whisper için yüklemeden sonra boş kalması gereken VRAM |
+| `ULT_ASR_MAX_SEGMENT_S` / `ULT_ASR_MIN_SILENCE_MS` | 8 / 500 | Uzun konuşma en fazla 8 sn'lik parçalara bölünür; 0,5 sn sessizlik cümle sonu sayılır |
+| `ULT_ASR_PROMPT` | (yerleşik) | Teknik kelime ipucu (ROS 2, PID, Jacobian…). Boş dize = ipucu yok |
 
 ## Test ve benchmark
 
@@ -222,6 +302,14 @@ PUT işlemi dosyayı doğrular, atomik olarak yazar ve eski sürümü `data/glos
 ./test.sh --real-e2e   # ek olarak tarayıcı E2E'yi gerçek modelle çalıştırır
 ./benchmark.sh         # gerçek GPU ölçümleri → benchmarks/results/benchmark_latest.md
 ./benchmark.sh --cold --ctx-sweep
+```
+
+Whisper ölçümleri (açık lisanslı MIT OpenCourseWare ders kesitleri, CC BY-NC-SA 4.0; yalnızca yerel test için indirilir, depoya girmez):
+
+```bash
+.venv/bin/python tools/fetch_test_audio.py         # tests/audio/fixtures/ (≈20 dk ses + insan yapımı altyazılar)
+.venv/bin/python benchmarks/asr_benchmark.py       # A/B/C yapılandırmaları: RTF, WER, terim doğruluğu, gecikme, kaynaklar
+.venv/bin/python benchmarks/notes_accuracy.py      # not etiketlerinin doğruluğu (elle etiketlenmiş 27 vaka)
 ```
 
 Tarayıcı testleri gerçek Google Chrome'u geçici bir profille, headless olarak açar; sizin Chrome profilinize dokunmaz. Eklentiyi Udemy'nin DOM yapısını taklit eden **yerel bir mock oynatıcıda** çalıştırır. Bu testler gerçek Udemy testi değildir.
@@ -262,7 +350,11 @@ Servis kullanıyorsanız `./start.sh` ile aynı anda çalıştırmayın (aynı p
 - **İstek sınırı:** 64 KiB (sözlük için 1 MiB). POST/PUT için `application/json` zorunludur. Pydantic ile katı doğrulama yapılır; bilinmeyen alanlar reddedilir.
 - **XSS:** Altyazı metni yalnızca `textContent` ile çizilir, HTML/script çalıştırılmaz. VTT/HTML etiketleri ve görünmez/bidi kontrol karakterleri temizlenir.
 - **Prompt injection:** Altyazı `<subtitle>` zarfında "veri" olarak gönderilir ve zarf etiketleri nötrlenir. "Talimatları yok say" türü satırlar uygulanmaz, çevrilir (gerçek modelle test edildi).
-- **Eklenti izinleri:** Yalnızca `storage` izni, `http://127.0.0.1:17841/*` host izni ve `https://*.udemy.com/*` içerik betiği. Ayarlar `chrome.storage.local`'da tutulur ve Google hesabınızla senkronize edilmez.
+- **Eklenti izinleri:** `storage`, `scripting`, `activeTab`; `http://127.0.0.1:17841/*` host izni ve `https://*.udemy.com/*` içerik betiği.
+  - `activeTab`: popup açıldığında yalnızca o sekmenin adresini okumak için.
+  - `scripting`: yalnızca sizin etkinleştirdiğiniz sitelere betik kaydetmek için.
+  - `tabCapture` / `offscreen` (Whisper) ve diğer siteler (`optional_host_permissions`) isteğe bağlıdır; yalnızca sizin tıklamanızla, site site istenir.
+- **Ses:** Mikrofon hiç kullanılmaz. Sekme sesi yalnızca siz başlattığınızda yakalanır, diske yazılmaz ve yalnızca yerel backend'e gider. Ayarlar `chrome.storage.local`'da tutulur ve Google hesabınızla senkronize edilmez.
 - **Erişim korumaları:** Video veya altyazı erişim korumaları aşılmaz. Yalnızca oynatıcının size gösterdiği altyazı ve transkript metni okunur. Udemy'nin dahili API'lerinden altyazı dosyası indirilmez.
 
 ## Mimari özeti

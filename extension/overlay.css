@@ -86,3 +86,17 @@ html.ult-hide-native video::cue {
   background: transparent !important;
   text-shadow: none !important;
 }
+
+/* Visible indicator while local speech recognition captures this tab. */
+#ult-overlay-root[data-asr]:not([data-asr=""])::before {
+  content: "● " attr(data-asr);
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  padding: 2px 8px;
+  border-radius: 10px;
+  background: rgba(217, 48, 37, 0.85);
+  color: #fff;
+  font: 600 12px/1.4 "Segoe UI", "Noto Sans", Roboto, sans-serif;
+  pointer-events: none;
+}

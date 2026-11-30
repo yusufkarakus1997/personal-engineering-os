@@ -2,25 +2,49 @@
   "manifest_version": 3,
   "name": "Udemy Local Translator",
   "short_name": "ULT",
-  "version": "0.4.0",
-  "description": "Udemy İngilizce altyazılarını yerel Qwen3 8B (Ollama) ile gerçek zamanlı Türkçeye çevirir. Hiçbir veri bilgisayardan çıkmaz.",
+  "version": "0.7.0",
+  "description": "Udemy (ve izin verdiğiniz sitelerdeki) İngilizce ders altyazılarını yerel Qwen3 8B (Ollama) ile Türkçeye çevirir. Hiçbir veri bilgisayardan çıkmaz.",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAzznU5lEfX7hYrafp4N+DFUGYj3DzeTNgZwS7U031K+KJyp+HOL5cup1B+iTB4uXT/eniDKMbLqlD8Msro7XqUw2Nxz9dM5VMDPph033F46LONLzN0LaqJnSPIYmYkkEtuvk8GUjTYqlOaNRddhjUMuVTyHbO/Kss2rrc5fdmrtZgHtxEwWrv4ixy+uxT2VF32Q1GVzgRViH71b0T+m6sfqKoPMQi72qkfjSwvCqjsmEUJsDV/e31DTDz4ByqmoN1nMiOtz7wyFLNSa/XWtjqaSSOxgsFVs0p401LooVhiR/rrggF38G2gI2PjbYk6pY+M2yB0etn1jKn3igUujXr6wIDAQAB",
   "minimum_chrome_version": "116",
-  "permissions": ["storage"],
-  "host_permissions": ["http://127.0.0.1:17841/*"],
-  "background": { "service_worker": "background.js" },
+  "permissions": [
+    "storage",
+    "scripting",
+    "activeTab"
+  ],
+  "optional_permissions": [
+    "tabCapture",
+    "offscreen"
+  ],
+  "host_permissions": [
+    "http://127.0.0.1:17841/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
   "action": {
     "default_title": "Udemy Local Translator",
     "default_popup": "popup.html",
-    "default_icon": { "16": "icons/icon16.png", "32": "icons/icon32.png", "48": "icons/icon48.png" }
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png"
+    }
   },
-  "icons": { "16": "icons/icon16.png", "32": "icons/icon32.png", "48": "icons/icon48.png", "128": "icons/icon128.png" },
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
   "content_scripts": [
     {
-      "matches": ["https://*.udemy.com/*"],
+      "matches": [
+        "https://*.udemy.com/*"
+      ],
       "js": [
         "lib/defaults.js",
         "lib/util.js",
+        "lib/platforms.js",
         "lib/sentence.js",
         "lib/controller.js",
         "lib/caption-select.js",
@@ -29,14 +53,23 @@
         "adapters/texttrack.js",
         "adapters/dom-captions.js",
         "adapters/transcript.js",
+        "adapters/whisper.js",
         "content.js"
       ],
-      "css": ["overlay.css"],
+      "css": [
+        "overlay.css"
+      ],
       "run_at": "document_idle",
       "all_frames": false
     }
   ],
   "content_security_policy": {
     "extension_pages": "script-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'"
-  }
+  },
+  "optional_host_permissions": [
+    "https://www.youtube.com/*",
+    "https://www.coursera.org/*",
+    "https://*/*",
+    "http://*/*"
+  ]
 }

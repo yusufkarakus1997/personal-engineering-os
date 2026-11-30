@@ -1,0 +1,29 @@
+WEBVTT
+
+1
+00:00:00.500 --> 00:00:03.000
+Welcome to this lecture on feedback control.
+
+2
+00:00:03.000 --> 00:00:05.500
+A sensor measures the output of the plant.
+
+3
+00:00:05.500 --> 00:00:08.000
+The controller compares it with the reference.
+
+4
+00:00:08.000 --> 00:00:10.500
+Then it computes a new command for the actuator.
+
+5
+00:00:10.500 --> 00:00:13.000
+A larger gain makes the response faster.
+
+6
+00:00:13.000 --> 00:00:15.500
+But too much gain can make the system unstable.
+
+7
+00:00:15.500 --> 00:00:18.000
+We will tune a PID controller in the next lecture.

@@ -1,0 +1,298 @@
+{
+  "timestamp": "2026-11-30T23:16:39",
+  "model": "qwen3:8b",
+  "cases": 27,
+  "model_check_only": {
+    "accuracy": 0.889,
+    "false_accept": "3/15",
+    "false_reject": "0/12"
+  },
+  "pipeline_model_plus_anchors": {
+    "accuracy": 0.963,
+    "false_accept": "1/15",
+    "false_reject": "0/12"
+  },
+  "anchor_only_rejects_true_claims": 0,
+  "confusion": {
+    "partial->partial": 3,
+    "partial->supported": 2,
+    "partial->unsupported": 1,
+    "supported->supported": 12,
+    "unsupported->partial": 1,
+    "unsupported->supported": 1,
+    "unsupported->unsupported": 7
+  },
+  "batch_latency_ms": [
+    2537,
+    2475,
+    2492,
+    2465,
+    1629
+  ],
+  "rows": [
+    {
+      "expected": "supported",
+      "verdict": "supported",
+      "anchors_ok": true,
+      "anchor_mismatch": [],
+      "model_label_ok": true,
+      "label_ok": true,
+      "claim": "Bu derste Python ile ilk ROS 2 publisher node'u oluşturulur."
+    },
+    {
+      "expected": "supported",
+      "verdict": "supported",
+      "anchors_ok": true,
+      "anchor_mismatch": [],
+      "model_label_ok": true,
+      "label_ok": true,
+      "claim": "İleri kinematik, eklem açılarından uç işlevci (end effector) pozunu hesaplar."
+    },
+    {
+      "expected": "supported",
+      "verdict": "supported",
+      "anchors_ok": true,
+      "anchor_mismatch": [],
+      "model_label_ok": true,
+      "label_ok": true,
+      "claim": "Mesaj, bir timer callback ile her 500 ms'de /chatter topic'ine yayınlanır."
+    },
+    {
+      "expected": "supported",
+      "verdict": "supported",
+      "anchors_ok": true,
+      "anchor_mismatch": [],
+      "model_label_ok": true,
+      "label_ok": true,
+      "claim": "PID denetleyici, hatanın oransal, integral ve türev terimlerini birleştirir."
+    },
+    {
+      "expected": "supported",
+      "verdict": "supported",
+      "anchors_ok": true,
+      "anchor_mismatch": [],
+      "model_label_ok": true,
+      "label_ok": true,
+      "claim": "Kalman filtresi tahmin adımı ile ölçümü kullanan güncelleme adımı arasında dönüşümlü çalışır."
+    },
+    {
+      "expected": "supported",
+      "verdict": "supported",
+      "anchors_ok": true,
+      "anchor_mismatch": [],
+      "model_label_ok": true,
+      "label_ok": true,
+      "claim": "self, sınıfın belirli bir örneğini temsil eden parametredir."
+    },
+    {
+      "expected": "supported",
+      "verdict": "supported",
+      "anchors_ok": true,
+      "anchor_mismatch": [],
+      "model_label_ok": true,
+      "label_ok": true,
+      "claim": "Ohm yasasına göre direnç üzerindeki gerilim, akım ile direncin çarpımıdır."
+    },
+    {
+      "expected": "supported",
+      "verdict": "supported",
+      "anchors_ok": true,
+      "anchor_mismatch": [],
+      "model_label_ok": true,
+      "label_ok": true,
+      "claim": "Parçacık filtresi, robotun pozuna dair inancı ağırlıklı örneklerle temsil eder."
+    },
+    {
+      "expected": "supported",
+      "verdict": "supported",
+      "anchors_ok": true,
+      "anchor_mismatch": [],
+      "model_label_ok": true,
+      "label_ok": true,
+      "claim": "Arthur Samuel makine öğrenmesini, bilgisayarlara açıkça programlanmadan öğrenme yeteneği kazandıran alan olarak tanımladı."
+    },
+    {
+      "expected": "supported",
+      "verdict": "supported",
+      "anchors_ok": true,
+      "anchor_mismatch": [],
+      "model_label_ok": true,
+      "label_ok": true,
+      "claim": "Çalışma alanı colcon build ile derlenir, ardından setup dosyası source edilir."
+    },
+    {
+      "expected": "supported",
+      "verdict": "supported",
+      "anchors_ok": true,
+      "anchor_mismatch": [],
+      "model_label_ok": true,
+      "label_ok": true,
+      "claim": "Jakobiyen, eklem hızlarını uç işlevcinin hızıyla ilişkilendirir."
+    },
+    {
+      "expected": "supported",
+      "verdict": "supported",
+      "anchors_ok": true,
+      "anchor_mismatch": [],
+      "model_label_ok": true,
+      "label_ok": true,
+      "claim": "Eksik tahrikli sistemde aktüatör sayısı serbestlik derecesinden azdır."
+    },
+    {
+      "expected": "partial",
+      "verdict": "partial",
+      "anchors_ok": false,
+      "anchor_mismatch": [
+        "term:QoS",
+        "number:10"
+      ],
+      "model_label_ok": true,
+      "label_ok": true,
+      "claim": "Bu derste Python ile publisher node oluşturulur ve QoS derinliği 10 olarak ayarlanır."
+    },
+    {
+      "expected": "partial",
+      "verdict": "unsupported",
+      "anchors_ok": false,
+      "anchor_mismatch": [
+        "term:Denavit-Hartenberg"
+      ],
+      "model_label_ok": true,
+      "label_ok": true,
+      "claim": "İleri kinematik eklem açılarından pozu hesaplar ve Denavit-Hartenberg parametreleri kullanılarak türetilir."
+    },
+    {
+      "expected": "partial",
+      "verdict": "supported",
+      "anchors_ok": false,
+      "anchor_mismatch": [
+        "number:3"
+      ],
+      "model_label_ok": false,
+      "label_ok": true,
+      "claim": "PID denetleyici üç terimi birleştirir; integral terimi kalıcı durum hatasını sıfırlar."
+    },
+    {
+      "expected": "partial",
+      "verdict": "partial",
+      "anchors_ok": true,
+      "anchor_mismatch": [],
+      "model_label_ok": true,
+      "label_ok": true,
+      "claim": "Çalışma alanı colcon build --symlink-install ile derlenir."
+    },
+    {
+      "expected": "partial",
+      "verdict": "supported",
+      "anchors_ok": true,
+      "anchor_mismatch": [],
+      "model_label_ok": false,
+      "label_ok": false,
+      "claim": "Kalman filtresi tahmin ve güncelleme adımlarından oluşur ve yalnızca doğrusal Gauss sistemlerde optimaldir."
+    },
+    {
+      "expected": "partial",
+      "verdict": "partial",
+      "anchors_ok": false,
+      "anchor_mismatch": [
+        "number:1000"
+      ],
+      "model_label_ok": true,
+      "label_ok": true,
+      "claim": "Parçacık filtresi pozu ağırlıklı örneklerle temsil eder; genellikle 1000 parçacık yeterlidir."
+    },
+    {
+      "expected": "unsupported",
+      "verdict": "unsupported",
+      "anchors_ok": false,
+      "anchor_mismatch": [
+        "term:C++",
+        "opposite:subscri≠publish"
+      ],
+      "model_label_ok": true,
+      "label_ok": true,
+      "claim": "Bu derste C++ ile bir subscriber node yazılır."
+    },
+    {
+      "expected": "unsupported",
+      "verdict": "supported",
+      "anchors_ok": false,
+      "anchor_mismatch": [
+        "opposite:inverse kinematic≠forward kinematic"
+      ],
+      "model_label_ok": false,
+      "label_ok": true,
+      "claim": "Ters kinematik, uç işlevci pozundan eklem açılarını bulur."
+    },
+    {
+      "expected": "unsupported",
+      "verdict": "partial",
+      "anchors_ok": false,
+      "anchor_mismatch": [
+        "identifier:/scan",
+        "number:2"
+      ],
+      "model_label_ok": true,
+      "label_ok": true,
+      "claim": "Mesaj her 2 saniyede bir /scan topic'ine yayınlanır."
+    },
+    {
+      "expected": "unsupported",
+      "verdict": "unsupported",
+      "anchors_ok": true,
+      "anchor_mismatch": [],
+      "model_label_ok": true,
+      "label_ok": true,
+      "claim": "Ohm yasasına göre akım, gerilim ile direncin çarpımıdır."
+    },
+    {
+      "expected": "unsupported",
+      "verdict": "unsupported",
+      "anchors_ok": false,
+      "anchor_mismatch": [
+        "term:SLAM"
+      ],
+      "model_label_ok": true,
+      "label_ok": true,
+      "claim": "Bu bölümde SLAM algoritmasının döngü kapatma adımı anlatılır."
+    },
+    {
+      "expected": "unsupported",
+      "verdict": "unsupported",
+      "anchors_ok": false,
+      "anchor_mismatch": [
+        "term:Gazebo"
+      ],
+      "model_label_ok": true,
+      "label_ok": true,
+      "claim": "Gazebo simülasyonu başlatılır ve robot haritalama yapar."
+    },
+    {
+      "expected": "unsupported",
+      "verdict": "unsupported",
+      "anchors_ok": true,
+      "anchor_mismatch": [],
+      "model_label_ok": true,
+      "label_ok": true,
+      "claim": "Eksik tahrikli sistemlerde aktüatör sayısı serbestlik derecesinden fazladır."
+    },
+    {
+      "expected": "unsupported",
+      "verdict": "unsupported",
+      "anchors_ok": true,
+      "anchor_mismatch": [],
+      "model_label_ok": true,
+      "label_ok": true,
+      "claim": "Makine öğrenmesi terimini ilk kez Alan Turing kullanmıştır."
+    },
+    {
+      "expected": "unsupported",
+      "verdict": "unsupported",
+      "anchors_ok": true,
+      "anchor_mismatch": [],
+      "model_label_ok": true,
+      "label_ok": true,
+      "claim": "Robot kolu altı serbestlik derecesine sahiptir."
+    }
+  ]
+}

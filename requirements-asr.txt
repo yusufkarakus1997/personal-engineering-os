@@ -1,0 +1,8 @@
+# Optional speech recognition (Phase 3 / v0.3.0). Installed only into .venv by
+#   ./install.sh --asr
+# Versions pinned, each at least two weeks old at the time of adoption.
+faster-whisper==1.2.1
+ctranslate2==4.9.0
+# PyAV 19 removed av.open(metadata_errors=...) which faster-whisper 1.2.1 uses
+# (TypeError on decode). 16.0.1 was current when faster-whisper 1.2.1 shipped.
+av==16.0.1

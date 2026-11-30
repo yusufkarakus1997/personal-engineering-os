@@ -1,4 +1,5 @@
-/* Content script entry point (runs on *.udemy.com, top frame only).
+/* Content script entry point (top frame only): *.udemy.com (manifest), sites the user
+ * enabled (v0.5.0, registered at run time) and the local player page.
  *
  * Responsibilities:
  *  - find the lecture <video> (and notice when Udemy replaces it),
@@ -89,7 +90,7 @@
   const overlay = new ULT.Overlay();
   // Diagnostics shown in the popup's debug panel (this tab only, local only).
   const diagState = { lastSubtitle: '', lastTranslation: '', strategy: null, placement: null, selector: null,
-    lastError: null, lastErrorAt: null };
+    lastError: null, lastErrorAt: null, lastRealCueAt: 0, realCaptionShown: false };
 
   const controller = new ULT.SubtitleController({
     translate: (t, o) => bridge.translate(t, o),
@@ -111,6 +112,8 @@
 
   let video = null;
   let hub = null;
+  let whisper = null; // WhisperAdapter of the current video (fed by the worker)
+  let asrActive = false;
   let lastLectureKey = null;
   let lastSrc = null;
   let nativeHidden = false;
@@ -158,13 +161,25 @@
     if (video) controller.setPlaybackRate(video.playbackRate);
   };
   const onTime = () => { if (video) { controller.onTime(video.currentTime); trackWatch(); } };
+  // v0.4.1: playback state → backend (notes may use the GPU while the video is paused)
+  const activity = (state) => { if (settings.enabled) bridge.request({ type: 'activity', state }).catch(() => {}); };
+  const onPlay = () => activity('playing');
+  const onPause = () => { if (video && !video.ended) activity('paused'); };
+  const onEnded = () => {
+    activity('ended');
+    finishLesson('ended', recorder.meta || lessonMeta());
+  };
   const VIDEO_EVENTS = { seeking: onSeeking, seeked: onSeeked, loadstart: onSourceChange,
-    loadedmetadata: onSourceChange, ratechange: onRate, timeupdate: onTime };
+    loadedmetadata: onSourceChange, ratechange: onRate, timeupdate: onTime, play: onPlay, pause: onPause, ended: onEnded };
 
   function handleAdapterEvent(ev, adapter) {
     switch (ev.type) {
       case 'cue':
         if (ev.text) setNativeHidden(true);
+        if (adapter.name !== 'whisper') { // real captions: input of the worker's source state machine
+          if (ev.text) diagState.lastRealCueAt = Date.now();
+          diagState.realCaptionShown = !!ev.text;
+        }
         ULT.diag.adapter = adapter.name;
         overlay.root.dataset.source = adapter.name; // visible in DevTools for diagnostics
         controller.onCue(ev.text, { index: ev.index });
@@ -212,6 +227,7 @@
     hub.emitterFor((emit) => new A.TextTrackAdapter(v, emit));
     hub.emitterFor((emit) => new A.DomCaptionAdapter(v, emit));
     hub.emitterFor((emit) => new A.TranscriptAdapter(v, emit));
+    whisper = hub.emitterFor((emit) => new A.WhisperAdapter(v, emit));
     hub.start();
     bridge.notify({ type: 'warmup' });
     log('attached to video', v);
@@ -226,31 +242,36 @@
     setNativeHidden(false);
   }
 
+  /** Lesson over (video ended or the user moved on): upload, then ask for its notes
+   * (the backend queues them for a free GPU, never twice for the same transcript). */
+  function finishLesson(reason, meta) {
+    const up = uploadSession(reason, meta);
+    if (!settings.autoNotes || !settings.recordLessons || !meta) return;
+    Promise.resolve(up).then(() => bridge.request({ type: 'autoNotes',
+      lesson: { platform: meta.platform, course_slug: meta.course_slug, lesson_id: meta.lesson_id } }))
+      .catch(() => {});
+  }
+
   function lessonChanged() {
-    uploadSession('lesson-change', recorder.meta); // old lesson's transcript, old lesson's meta
+    finishLesson('lesson-change', recorder.meta); // old lesson's transcript, old lesson's meta
     recorder.sent.clear();
     recorder.watch = 0;
     recorder.meta = null;
     controller.onLessonChange();
     if (hub) hub.reset();
+    diagState.lastRealCueAt = 0; // the new lesson's caption status starts from scratch
+    diagState.realCaptionShown = false;
   }
 
   // ------------------------------------------------ lesson recording (v0.4)
   function lessonMeta() {
-    const m = location.pathname.match(/\/course\/([^/]+)\/learn\/lecture\/(\d+)/);
+    // v0.5.0: platform descriptors (lib/platforms.js): Udemy, YouTube, Coursera, local player, any HTML5 page.
+    const m = ULT.Platforms.meta(location.href, document, { localFile: globalThis.__ULT_LOCAL_FILE__ || null });
     if (!m) return null;
-    const platform = /(^|\.)udemy\.com$/.test(location.hostname) ? 'udemy' : 'web';
-    // Titles are best effort (Udemy markup not verified): curriculum item, else page title.
-    const item = document.querySelector('[aria-current="true"] [data-purpose="item-title"], [data-purpose="curriculum-item-viewer-content"] h1');
-    const pageTitle = (document.title || '').replace(/\s*[|·-]\s*Udemy\s*$/i, '').trim();
-    return {
-      platform, course_slug: m[1].slice(0, 200), lesson_id: m[2],
-      url_path: `/course/${m[1]}/learn/lecture/${m[2]}`,
-      lesson_title: ((item && item.textContent.trim()) || pageTitle || null || '').slice(0, 300) || null,
-      course_title: null,
-      duration_s: video && Number.isFinite(video.duration) ? Math.round(video.duration) : null,
-    };
+    return Object.assign({ course_title: null,
+      duration_s: video && Number.isFinite(video.duration) ? Math.round(video.duration) : null }, m);
   }
+
 
   // meta: the lesson the recorded transcript belongs to. Captured while the
   // lesson is current, because on a lesson change the URL already shows the
@@ -279,7 +300,8 @@
     if (!meta) return;
     const { session, watch } = collectSession(meta);
     if (!session.segments.length && !session.playing && watch < 1) return;
-    bridge.request({ type: 'session', session }).then(() => {
+    recorder.lastUploadAt = Date.now();
+    return bridge.request({ type: 'session', session }).then(() => {
       for (const seg of session.segments) {
         recorder.sent.set(`${seg.start}|${seg.en}`, seg.tr);
         if (seg.end != null) recorder.sent.set(`${seg.start}|${seg.en}|end`, true);
@@ -303,6 +325,28 @@
       const meta = lessonMeta();
       if (!meta || !video) return null;
       return { t: Math.round(video.currentTime * 100) / 100, session: Object.assign({}, meta, { segments: [] }) };
+    }
+    if (msg.cmd === 'mediaClock') {
+      if (!video) return null;
+      return { t: video.currentTime, rate: video.playbackRate || 1, paused: video.paused || video.ended,
+        seeking: !!video.seeking, at: Date.now() };
+    }
+    if (msg.cmd === 'asrCues' && Array.isArray(msg.cues)) {
+      if (whisper) whisper.push(msg.cues.filter((c) => c && typeof c.text === 'string').map((c) =>
+        ({ start: Number(c.start) || 0, end: Number(c.end) || 0, text: c.text.slice(0, 1000) })));
+      return true;
+    }
+    if (msg.cmd === 'asrState') {
+      asrActive = !!msg.active;
+      const SS = { NATIVE_ACTIVE: 'beklemede (normal altyazı var)', SOURCE_UNCERTAIN: 'altyazı kontrol ediliyor',
+        WHISPER_ACTIVE: 'altyazı üretiyor', PAUSED: 'duraklatıldı', SEEKING: 'atlama', SILENCE: 'sessizlik',
+        RESOURCE_LIMITED: 'kaynak yetersiz, bekliyor', ERROR: 'hata' };
+      const st = SS[msg.sourceState] ? ` · ${SS[msg.sourceState]}` : '';
+      // Visible recording indicator for the whole capture, whatever the source state.
+      overlay.root.dataset.asr = asrActive ? `Whisper ${msg.model || ''} · ${msg.device || ''}${st}` : '';
+      overlay.root.dataset.asrState = asrActive ? msg.sourceState || '' : '';
+      scheduleDiag();
+      return true;
     }
     if (msg.cmd === 'seek' && video && Number.isFinite(msg.t)) {
       video.currentTime = Math.max(0, msg.t);
@@ -351,7 +395,12 @@
       transcriptTranslated: controller.transcript().filter((e) => e.tr).length,
       transcriptSample: controller.transcript().slice(0, 4).map((e) => [e.start, e.end]), // times only
       urlPath: (lessonMeta() || {}).url_path || null,
+      lessonKey: (() => { const m = lessonMeta(); return m ? `${m.platform}:${m.course_slug}:${m.lesson_id}` : null; })(),
+      platform: (ULT.Platforms.detect(location.href) || {}).id || null,
       recordLessons: settings.recordLessons,
+      asrActive,
+      realCaptionAgeMs: diagState.lastRealCueAt ? Date.now() - diagState.lastRealCueAt : null,
+      realCaptionShown: diagState.realCaptionShown,
       lastUpload: diagState.lastUpload || null,
       lastUploadError: diagState.lastUploadError || null,
       overlay: {
@@ -425,8 +474,17 @@
     document.addEventListener('fullscreenchange', () => overlay.reposition());
     start.interval = setInterval(tick, 1000); // URL polling fallback for SPA routing
     recorder.timer = setInterval(() => uploadSession('periodic'), 15000);
+    // v0.5: messages posted while the page unloads (pagehide) do not reach the worker
+    // (measured in E2E), so new transcript lines are uploaded within ~3 s instead.
+    recorder.deltaTimer = setInterval(() => {
+      const n = controller.transcriptLog.length;
+      if (n !== recorder.loggedAt && Date.now() - (recorder.lastUploadAt || 0) >= 3000) {
+        recorder.loggedAt = n;
+        uploadSession('new-lines');
+      }
+    }, 1000);
     // Best effort on leave: 'hidden' fires while the page (and its port) is still alive;
-    // 'pagehide' may be too late. Data loss is bounded by the 15 s periodic upload.
+    // 'pagehide' is too late in practice; data loss is bounded by the ~3 s line upload above.
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') uploadSession('hidden'); });
     window.addEventListener('pagehide', () => uploadSession('pagehide'));
     tick();
@@ -438,6 +496,7 @@
     pageObserver.disconnect();
     clearInterval(start.interval);
     clearInterval(recorder.timer);
+    clearInterval(recorder.deltaTimer);
     uploadSession('stop');
     detach();
     controller.onLessonChange();

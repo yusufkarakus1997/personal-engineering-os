@@ -23,9 +23,21 @@ from .config import Settings, load_or_create_token, load_settings
 from .glossary import Glossary, GlossaryDoc
 from .gpu import gpu_info
 from .ollama_client import OllamaClient, OllamaError, OllamaResponseError
+from .asr import AsrService, AsrUnavailable
 from .library import Library
+from .knowledge import Knowledge, pdf_to_text
+from .study import Study
 from .notes import NotesGenerator, html_to_pdf, markdown_to_html, render_markdown
 from .schemas import (
+    Activity,
+    AsrChunk,
+    DocumentIn,
+    KnowledgeAsk,
+    QuizAnswerIn,
+    ReviewIn,
+    SelfAssessmentIn,
+    AsrStart,
+    AutoNotes,
     BatchRequest,
     BatchResponse,
     NotesStart,
@@ -96,10 +108,14 @@ def create_app(settings: Settings | None = None, *, token: str | None = None,
         translator = Translator(settings, client, cache, glossary)
         library = Library(settings.library_path)
         recovered = library.recover_interrupted_jobs()
-        if recovered:
-            log.info("marked %d interrupted notes job(s) as failed", recovered)
         app.state.library = library
         app.state.notes = NotesGenerator(settings, client, translator, library)
+        resumed = app.state.notes.resume_pending()  # checkpointed jobs continue (v0.4.1)
+        if recovered or resumed:
+            log.info("notes: %d interrupted job(s) re-queued, %d resumed from checkpoint", recovered, resumed)
+        app.state.asr = AsrService(settings)
+        app.state.knowledge = Knowledge(library, client, translator)
+        app.state.study = Study(library, client, translator)
         app.state.client = client
         app.state.cache = cache
         app.state.glossary = glossary
@@ -115,8 +131,11 @@ def create_app(settings: Settings | None = None, *, token: str | None = None,
         finally:
             if app.state.warmup_task and not app.state.warmup_task.done():
                 app.state.warmup_task.cancel()
+            app.state.notes.shutting_down = True  # jobs stay 'queued' and resume on the next start
             for t in list(app.state.notes.tasks.values()):
                 t.cancel()
+            if app.state.notes.tasks:
+                await asyncio.gather(*app.state.notes.tasks.values(), return_exceptions=True)
             await client.aclose()
             cache.close()
             library.close()
@@ -144,6 +163,10 @@ def create_app(settings: Settings | None = None, *, token: str | None = None,
         if isinstance(exc, OllamaResponseError) and exc.status == 404:
             code = "model_not_found"
         return _error(STATUS_FOR.get(code, 502), code, str(exc))
+
+    @app.exception_handler(AsrUnavailable)
+    async def _asr_unavailable(_: Request, exc: AsrUnavailable):
+        return _error(503, exc.code, str(exc))
 
     @app.exception_handler(TranslationFailed)
     async def _failed(_: Request, exc: TranslationFailed):
@@ -196,7 +219,8 @@ def create_app(settings: Settings | None = None, *, token: str | None = None,
             "cache": st.cache.stats(),
             "glossary": {"terms": st.glossary.term_count, "hash": st.glossary.hash},
             "library": st.library.stats(),
-            "background": {"notes_jobs": len(st.notes.tasks),
+            "asr": {"sessions": len(st.asr.sessions), "loaded": st.asr.engine.model_name, "device": st.asr.engine.device},
+            "background": {"notes_jobs": len(st.notes.tasks), "viewer": st.notes.viewer["state"],
                            "live_idle_s": round(time.time() - tr.last_live_at, 1) if tr.last_live_at else None},
             "config": {"model": settings.model, "num_ctx": settings.num_ctx,
                        "keep_alive": settings.keep_alive, "temperature": settings.temperature,
@@ -327,8 +351,123 @@ def create_app(settings: Settings | None = None, *, token: str | None = None,
         lesson = _lesson_or_404(request, lesson_id)
         if not lesson["segments"]:
             return _error(409, "no_transcript", "No transcript recorded for this lesson yet")
-        notes_id = request.app.state.notes.start(lesson_id, force=body.force)
-        return {"notes_id": notes_id, "status": "queued"}
+        return request.app.state.notes.start(lesson_id, force=body.force, regenerate=body.regenerate)
+
+    @app.post("/api/library/notes/auto")
+    async def library_auto_notes(body: AutoNotes, request: Request):
+        """Lesson ended or the user moved on: queue notes (they wait for a free GPU)."""
+        lib: Library = request.app.state.library
+        lesson_id = lib.find_lesson(body.platform, body.course_slug, body.lesson_id)
+        if lesson_id is None:
+            return {"started": False, "reason": "unknown_lesson"}
+        lesson = lib.lesson(lesson_id)
+        if len(lesson["segments"]) < request.app.state.settings.auto_notes_min_segments:
+            return {"started": False, "reason": "too_short", "segments": len(lesson["segments"])}
+        r = request.app.state.notes.start(lesson_id, origin="auto")
+        return {"started": not r["existing"], **r}
+
+    # ------------------------------------------------ v0.6 knowledge base
+    @app.get("/api/knowledge/search")
+    async def knowledge_search(request: Request, q: str = "", limit: int = 10):
+        if not q.strip() or len(q) > 300:
+            return _error(422, "bad_query", "q must be 1-300 characters")
+        return {"hits": request.app.state.knowledge.search(q, max(1, min(30, limit)))}
+
+    @app.post("/api/knowledge/ask")
+    async def knowledge_ask(body: KnowledgeAsk, request: Request):
+        return await request.app.state.knowledge.ask(body.question, include_general=body.include_general)
+
+    @app.get("/api/knowledge/documents")
+    async def knowledge_documents(request: Request):
+        return {"documents": request.app.state.library.documents()}
+
+    @app.post("/api/knowledge/documents")
+    async def knowledge_add_document(body: DocumentIn, request: Request):
+        import base64
+        import binascii
+        if body.kind == "pdf":
+            try:
+                data = base64.b64decode(body.pdf_b64 or "", validate=True)
+            except (binascii.Error, ValueError):
+                return _error(422, "invalid_pdf", "pdf_b64 is not valid base64")
+            if not data.startswith(b"%PDF-"):
+                return _error(422, "invalid_pdf", "not a PDF file")
+            try:
+                text = await asyncio.to_thread(pdf_to_text, data)
+            except RuntimeError as e:
+                return _error(422, "invalid_pdf", str(e))
+        else:
+            text = body.text or ""
+        try:
+            return request.app.state.knowledge.add_document(body.title, body.kind, text)
+        except ValueError as e:
+            return _error(422, "empty_document", str(e))
+
+    @app.delete("/api/knowledge/documents/{doc_id}")
+    async def knowledge_delete_document(doc_id: int, request: Request):
+        return {"deleted": request.app.state.library.delete_document(doc_id)}
+
+    # ------------------------------------------------------- v0.7 study
+    @app.post("/api/study/lessons/{lesson_id}/cards")
+    async def study_make_cards(lesson_id: int, request: Request):
+        _lesson_or_404(request, lesson_id)
+        try:
+            return request.app.state.study.make_cards(lesson_id)
+        except LookupError as e:
+            return _error(409, "no_notes", str(e))
+
+    @app.get("/api/study/due")
+    async def study_due(request: Request, limit: int = 20, lesson_id: int | None = None):
+        return {"cards": request.app.state.library.due_cards(time.time(), max(1, min(100, limit)), lesson_id)}
+
+    @app.post("/api/study/cards/{card_id}/review")
+    async def study_review(card_id: int, body: ReviewIn, request: Request):
+        try:
+            return request.app.state.study.review(card_id, body.rating)
+        except KeyError:
+            raise StarletteHTTPException(404, "card not found") from None
+
+    @app.post("/api/study/lessons/{lesson_id}/quiz")
+    async def study_make_quiz(lesson_id: int, request: Request):
+        _lesson_or_404(request, lesson_id)
+        try:
+            return await request.app.state.study.make_quiz(lesson_id, request.app.state.notes._terms())
+        except LookupError as e:
+            return _error(409, "no_transcript", str(e))
+
+    @app.get("/api/study/quizzes/{quiz_id}")
+    async def study_quiz(quiz_id: int, request: Request):
+        q = request.app.state.library.quiz(quiz_id)
+        if q is None:
+            raise StarletteHTTPException(404, "quiz not found")
+        return q
+
+    @app.post("/api/study/quizzes/{quiz_id}/answers")
+    async def study_answer(quiz_id: int, body: QuizAnswerIn, request: Request):
+        try:
+            return request.app.state.study.answer(quiz_id, body.item, choice=body.choice, self_correct=body.self_correct)
+        except KeyError:
+            raise StarletteHTTPException(404, "quiz item not found") from None
+        except ValueError as e:
+            return _error(422, "bad_answer", str(e))
+
+    @app.post("/api/study/lessons/{lesson_id}/self")
+    async def study_self(lesson_id: int, body: SelfAssessmentIn, request: Request):
+        _lesson_or_404(request, lesson_id)
+        request.app.state.library.set_self_assessment(lesson_id, body.rating)
+        return request.app.state.study.status(lesson_id)
+
+    @app.get("/api/study/lessons/{lesson_id}/status")
+    async def study_status(lesson_id: int, request: Request):
+        _lesson_or_404(request, lesson_id)
+        return request.app.state.study.status(lesson_id)
+
+    @app.post("/api/activity")
+    async def activity(body: Activity, request: Request):
+        request.app.state.notes.viewer_activity(body.state)
+        if body.state == "playing":
+            request.app.state.translator.last_live_at = time.time()
+        return {"ok": True}
 
     @app.get("/api/library/notes/{notes_id}")
     async def library_notes_status(notes_id: int, request: Request):
@@ -336,6 +475,7 @@ def create_app(settings: Settings | None = None, *, token: str | None = None,
         if n is None:
             raise StarletteHTTPException(404, "notes not found")
         n.pop("markdown", None)
+        n["progress"] = NotesGenerator.public_progress(n.get("progress"))
         return n
 
     @app.delete("/api/library/notes/{notes_id}")
@@ -368,6 +508,50 @@ def create_app(settings: Settings | None = None, *, token: str | None = None,
         except Exception as e:  # noqa: BLE001
             return _error(500, "pdf_failed", str(e)[:200])
         return Response(pdf, media_type="application/pdf")
+
+    # ------------------------------------------------- v0.3 speech recognition
+    @app.get("/api/asr/status")
+    async def asr_status(request: Request):
+        svc: AsrService = request.app.state.asr
+        st = svc.engine.status()
+        st["sessions"] = {k: v.stats for k, v in svc.sessions.items()}
+        return st
+
+    @app.post("/api/asr/sessions")
+    async def asr_start(body: AsrStart, request: Request):
+        svc: AsrService = request.app.state.asr
+        await svc.engine.ensure(body.model, body.device)
+        sess = svc.create_session(body.latency)
+        e = svc.engine
+        return {"session_id": sess.id, "model": e.model_name, "device": e.device,
+                "compute_type": e.compute_type, "admission": e.admission_reason}
+
+    @app.post("/api/asr/sessions/{sid}/chunk")
+    async def asr_chunk(sid: str, body: AsrChunk, request: Request):
+        import base64
+        import binascii
+        svc: AsrService = request.app.state.asr
+        sess = svc.sessions.get(sid)
+        if sess is None:
+            raise StarletteHTTPException(404, "asr session not found")
+        try:
+            pcm = base64.b64decode(body.pcm16_b64, validate=True)
+        except (binascii.Error, ValueError):
+            return _error(422, "invalid_audio", "pcm16_b64 is not valid base64")
+        if len(pcm) % 2:
+            return _error(422, "invalid_audio", "odd number of PCM bytes")
+        if not body.paused:
+            request.app.state.translator.last_live_at = time.time()  # user is watching
+        t0 = time.perf_counter()
+        out = await svc.process(sess, pcm, media_end=body.media_time_end, rate=body.playback_rate,
+                                paused=body.paused, final=body.final)
+        out["processing_ms"] = round((time.perf_counter() - t0) * 1000, 1)
+        out["seq"] = body.seq
+        return out
+
+    @app.delete("/api/asr/sessions/{sid}")
+    async def asr_stop(sid: str, request: Request):
+        return {"stopped": request.app.state.asr.sessions.pop(sid, None) is not None}
 
     @app.get("/api/glossary")
     async def glossary_get(request: Request):

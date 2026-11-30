@@ -80,3 +80,24 @@ test('guessLanguage for diagnostics', () => {
   assert.equal(ULT.guessLanguage('♪ ♪'), 'unknown');
   assert.equal(ULT.guessLanguage('Dies ist ein deutscher Untertitel für den Kurs.'), 'unknown');
 });
+
+test('WhisperAdapter: cues shown on arrival, cleared later; real captions outrank it', async () => {
+  require(path.join(EXT, 'adapters/whisper.js'));
+  const events = [];
+  let now = 0;
+  const hub = new ULT.AdapterHub((ev, a) => events.push([a.name, ev.text]), { holdMs: 8000, now: () => now });
+  const video = { playbackRate: 1 };
+  class Dom extends ULT.CaptionAdapter { get name() { return 'dom'; } get priority() { return 20; } }
+  const dom = hub.emitterFor((emit) => new Dom(video, emit));
+  const whisper = hub.emitterFor((emit) => new ULT.adapters.WhisperAdapter(video, emit));
+  hub.start();
+  whisper.push([{ start: 10, end: 10.1, text: 'Whisper says hello.' }]);
+  assert.deepEqual(events.pop(), ['whisper', 'Whisper says hello.']);
+  dom.emitCue('Real caption.');
+  whisper.push([{ start: 12, end: 13, text: 'Ignored while captions exist.' }]);
+  assert.deepEqual(events.map((e) => e[1]).filter((t) => t), ['Real caption.']);
+  now = 20000; // captions stopped long ago: Whisper is used again
+  whisper.push([{ start: 30, end: 31, text: 'Whisper again.' }]);
+  assert.deepEqual(events.pop(), ['whisper', 'Whisper again.']);
+  hub.stop();
+});

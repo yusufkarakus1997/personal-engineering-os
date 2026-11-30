@@ -70,9 +70,78 @@ MIGRATIONS: list[tuple[int, str]] = [
     );
     CREATE INDEX idx_notes_lesson ON lecture_notes(lesson_id, created_at);
     """),
+    # v0.4.1: notes job checkpoints (resume after preemption, cancel or restart)
+    # and the reason a job was started (user | auto).
+    (2, """
+    ALTER TABLE lecture_notes ADD COLUMN progress_json TEXT;
+    ALTER TABLE lecture_notes ADD COLUMN origin TEXT NOT NULL DEFAULT 'user';
+    """),
+    # v0.6.0: full-text search (BM25) over transcripts and user documents. A list =
+    # statements run one by one (triggers contain ';').
+    (3, [
+        "CREATE VIRTUAL TABLE segments_fts USING fts5(en, tr, content='transcript_segments', content_rowid='id', tokenize='unicode61 remove_diacritics 2')",
+        """CREATE TRIGGER segments_fts_ai AFTER INSERT ON transcript_segments BEGIN
+             INSERT INTO segments_fts(rowid, en, tr) VALUES (new.id, new.en, new.tr); END""",
+        """CREATE TRIGGER segments_fts_ad AFTER DELETE ON transcript_segments BEGIN
+             INSERT INTO segments_fts(segments_fts, rowid, en, tr) VALUES ('delete', old.id, old.en, old.tr); END""",
+        """CREATE TRIGGER segments_fts_au AFTER UPDATE ON transcript_segments BEGIN
+             INSERT INTO segments_fts(segments_fts, rowid, en, tr) VALUES ('delete', old.id, old.en, old.tr);
+             INSERT INTO segments_fts(rowid, en, tr) VALUES (new.id, new.en, new.tr); END""",
+        "INSERT INTO segments_fts(segments_fts) VALUES ('rebuild')",
+        """CREATE TABLE documents (id INTEGER PRIMARY KEY, title TEXT NOT NULL, kind TEXT NOT NULL,
+             size INTEGER NOT NULL DEFAULT 0, created_at REAL NOT NULL)""",
+        """CREATE TABLE document_chunks (id INTEGER PRIMARY KEY,
+             document_id INTEGER NOT NULL REFERENCES documents(id) ON DELETE CASCADE, idx INTEGER NOT NULL, text TEXT NOT NULL)""",
+        "CREATE INDEX idx_chunks_doc ON document_chunks(document_id, idx)",
+        "CREATE VIRTUAL TABLE chunks_fts USING fts5(text, content='document_chunks', content_rowid='id', tokenize='unicode61 remove_diacritics 2')",
+        """CREATE TRIGGER chunks_fts_ai AFTER INSERT ON document_chunks BEGIN
+             INSERT INTO chunks_fts(rowid, text) VALUES (new.id, new.text); END""",
+        """CREATE TRIGGER chunks_fts_ad AFTER DELETE ON document_chunks BEGIN
+             INSERT INTO chunks_fts(chunks_fts, rowid, text) VALUES ('delete', old.id, old.text); END""",
+    ]),
+    # v0.7.0: flashcards (FSRS state), review log, quizzes, answers, self-assessment
+    (4, """
+    CREATE TABLE cards (
+        id INTEGER PRIMARY KEY,
+        lesson_id INTEGER NOT NULL REFERENCES lessons(id) ON DELETE CASCADE,
+        kind TEXT NOT NULL, front TEXT NOT NULL, back TEXT NOT NULL, t REAL,
+        stability REAL NOT NULL DEFAULT 0, difficulty REAL NOT NULL DEFAULT 0,
+        reps INTEGER NOT NULL DEFAULT 0, lapses INTEGER NOT NULL DEFAULT 0,
+        last_review REAL, due REAL, created_at REAL NOT NULL,
+        UNIQUE(lesson_id, front)
+    );
+    CREATE INDEX idx_cards_due ON cards(due);
+    CREATE TABLE reviews (
+        id INTEGER PRIMARY KEY,
+        card_id INTEGER NOT NULL REFERENCES cards(id) ON DELETE CASCADE,
+        rating INTEGER NOT NULL, at REAL NOT NULL, log_json TEXT
+    );
+    CREATE TABLE quizzes (
+        id INTEGER PRIMARY KEY,
+        lesson_id INTEGER NOT NULL REFERENCES lessons(id) ON DELETE CASCADE,
+        items_json TEXT NOT NULL, stats_json TEXT, created_at REAL NOT NULL
+    );
+    CREATE TABLE quiz_answers (
+        id INTEGER PRIMARY KEY,
+        quiz_id INTEGER NOT NULL REFERENCES quizzes(id) ON DELETE CASCADE,
+        item INTEGER NOT NULL, correct INTEGER NOT NULL, graded_by TEXT NOT NULL, at REAL NOT NULL
+    );
+    CREATE TABLE self_assessments (
+        lesson_id INTEGER PRIMARY KEY REFERENCES lessons(id) ON DELETE CASCADE,
+        rating INTEGER NOT NULL, at REAL NOT NULL
+    );
+    """),
 ]
+ACTIVE_STATUSES = ("queued", "running", "paused")
 
 SCHEMA_VERSION = MIGRATIONS[-1][0]
+
+
+def _fmt_t(t) -> str:
+    if t is None:
+        return ""
+    t = int(max(0, t))
+    return f"{t // 3600}:{t % 3600 // 60:02d}:{t % 60:02d}" if t >= 3600 else f"{t // 60:02d}:{t % 60:02d}"
 
 
 class Library:
@@ -103,7 +172,8 @@ class Library:
                     continue
                 self._db.execute("BEGIN")
                 try:
-                    for stmt in [s.strip() for s in sql.split(";") if s.strip()]:
+                    stmts = sql if isinstance(sql, list) else [x.strip() for x in sql.split(";") if x.strip()]
+                    for stmt in stmts:
                         self._db.execute(stmt)
                     self._db.execute("INSERT INTO schema_version VALUES (?, ?)", (version, time.time()))
                     self._db.execute("COMMIT")
@@ -214,7 +284,7 @@ class Library:
         if not n:
             return None
         d = dict(n)
-        for k in ("content_json", "stats_json"):
+        for k in ("content_json", "stats_json", "progress_json"):
             d[k.replace("_json", "")] = json.loads(d.pop(k)) if d.get(k) else None
         return d
 
@@ -231,16 +301,44 @@ class Library:
             return self._db.execute("DELETE FROM user_notes WHERE id = ?", (note_id,)).rowcount > 0
 
     # ----------------------------------------------------- lecture notes
-    def create_notes_job(self, lesson_id: int, *, model: str, prompt_version: str, source_hash: str) -> int:
+    def create_notes_job(self, lesson_id: int, *, model: str, prompt_version: str, source_hash: str,
+                         origin: str = "user") -> int:
         now = time.time()
         with self._lock:
             cur = self._db.execute(
-                """INSERT INTO lecture_notes (lesson_id, status, model, prompt_version, source_hash, created_at, updated_at)
-                   VALUES (?, 'queued', ?, ?, ?, ?, ?)""", (lesson_id, model, prompt_version, source_hash, now, now))
+                """INSERT INTO lecture_notes (lesson_id, status, model, prompt_version, source_hash, origin, created_at, updated_at)
+                   VALUES (?, 'queued', ?, ?, ?, ?, ?, ?)""", (lesson_id, model, prompt_version, source_hash, origin, now, now))
             return cur.lastrowid
 
+    def active_notes_job(self, lesson_id: int) -> dict | None:
+        """The lesson's queued/running/paused job, if any (one job per lesson at a time)."""
+        with self._lock:
+            return self._notes_row(self._db.execute(
+                "SELECT * FROM lecture_notes WHERE lesson_id = ? AND status IN ('queued', 'running', 'paused') "
+                "ORDER BY id DESC LIMIT 1", (lesson_id,)).fetchone())
+
+    def resumable_notes_job(self, lesson_id: int, *, source_hash: str, prompt_version: str) -> dict | None:
+        """A cancelled/failed job for the same transcript and prompt that has a checkpoint."""
+        with self._lock:
+            return self._notes_row(self._db.execute(
+                "SELECT * FROM lecture_notes WHERE lesson_id = ? AND status IN ('failed', 'cancelled') "
+                "AND source_hash = ? AND prompt_version = ? AND progress_json IS NOT NULL ORDER BY id DESC LIMIT 1",
+                (lesson_id, source_hash, prompt_version)).fetchone())
+
+    def jobs_to_resume(self) -> list[dict]:
+        with self._lock:
+            return [self._notes_row(r) for r in self._db.execute(
+                "SELECT * FROM lecture_notes WHERE status = 'queued' ORDER BY id")]
+
+    def find_lesson(self, platform: str, course_slug: str, external_id: str) -> int | None:
+        with self._lock:
+            row = self._db.execute(
+                "SELECT l.id FROM lessons l JOIN courses c ON c.id = l.course_id "
+                "WHERE c.platform = ? AND c.slug = ? AND l.external_id = ?", (platform, course_slug, external_id)).fetchone()
+            return row[0] if row else None
+
     def update_notes(self, notes_id: int, **fields) -> None:
-        allowed = {"status", "content_json", "markdown", "stats_json", "error"}
+        allowed = {"status", "content_json", "markdown", "stats_json", "error", "progress_json"}
         sets = {k: (json.dumps(v, ensure_ascii=False) if k.endswith("_json") and not isinstance(v, str) else v)
                 for k, v in fields.items() if k in allowed}
         if not sets:
@@ -261,11 +359,156 @@ class Library:
                 (lesson_id,)).fetchone())
 
     def recover_interrupted_jobs(self) -> int:
-        """Jobs left 'running'/'queued' by a crash or restart become 'failed'."""
+        """Jobs left 'running'/'paused' by a crash or restart go back to 'queued';
+        they resume from their checkpoint (NotesGenerator.resume_pending)."""
         with self._lock:
             return self._db.execute(
-                "UPDATE lecture_notes SET status = 'failed', error = 'interrupted (backend restarted)' "
-                "WHERE status IN ('queued', 'running', 'paused')").rowcount
+                "UPDATE lecture_notes SET status = 'queued', error = 'resumed after backend restart' "
+                "WHERE status IN ('running', 'paused')").rowcount
+
+    # ------------------------------------------------- v0.6 knowledge base
+    def add_document(self, title: str, kind: str, chunks: list[str], size: int) -> int:
+        now = time.time()
+        with self._lock:
+            self._db.execute("BEGIN")
+            try:
+                doc = self._db.execute("INSERT INTO documents (title, kind, size, created_at) VALUES (?, ?, ?, ?)",
+                                       (title, kind, size, now)).lastrowid
+                self._db.executemany("INSERT INTO document_chunks (document_id, idx, text) VALUES (?, ?, ?)",
+                                     [(doc, i, c) for i, c in enumerate(chunks)])
+                self._db.execute("COMMIT")
+            except Exception:
+                self._db.execute("ROLLBACK")
+                raise
+            return doc
+
+    def documents(self) -> list[dict]:
+        with self._lock:
+            return [dict(r) for r in self._db.execute(
+                "SELECT d.*, (SELECT COUNT(*) FROM document_chunks c WHERE c.document_id = d.id) AS chunks "
+                "FROM documents d ORDER BY d.created_at DESC")]
+
+    def delete_document(self, doc_id: int) -> bool:
+        with self._lock:
+            return self._db.execute("DELETE FROM documents WHERE id = ?", (doc_id,)).rowcount > 0
+
+    def fts_search(self, query: str, limit: int = 10) -> list[dict]:
+        """BM25 over transcript lines (EN + TR) and document chunks. `query` must be a
+        safe FTS5 expression (knowledge.fts_query). Lesson hits carry ±1 neighbour
+        lines as context."""
+        out = []
+        with self._lock:
+            for r in self._db.execute(
+                    """SELECT s.id, s.lesson_id, s.start, bm25(segments_fts) AS score, l.title, l.external_id, l.url_path,
+                              c.platform, c.slug AS course_slug
+                       FROM segments_fts JOIN transcript_segments s ON s.id = segments_fts.rowid
+                       JOIN lessons l ON l.id = s.lesson_id JOIN courses c ON c.id = l.course_id
+                       WHERE segments_fts MATCH ? ORDER BY score LIMIT ?""", (query, limit)):
+                ctx = self._db.execute(
+                    """SELECT en, tr FROM transcript_segments WHERE lesson_id = ? AND start BETWEEN ? AND ?
+                       ORDER BY start LIMIT 5""", (r["lesson_id"], r["start"] - 8, r["start"] + 8)).fetchall()
+                hit = dict(r)
+                hit.update(kind="lesson", t=r["start"], text=" ".join(x["en"] for x in ctx)[:900],
+                           tr=" ".join(x["tr"] for x in ctx if x["tr"])[:900] or None,
+                           source_title=r["title"] or f"Ders {r['external_id']}")
+                out.append(hit)
+            for r in self._db.execute(
+                    """SELECT ch.id, ch.document_id, ch.idx, ch.text, bm25(chunks_fts) AS score, d.title
+                       FROM chunks_fts JOIN document_chunks ch ON ch.id = chunks_fts.rowid
+                       JOIN documents d ON d.id = ch.document_id
+                       WHERE chunks_fts MATCH ? ORDER BY score LIMIT ?""", (query, limit)):
+                out.append(dict(r, kind="document", t=None, source_title=r["title"]))
+        out.sort(key=lambda h: h["score"])  # bm25: lower is better
+        # one hit per lesson moment / document chunk, merged neighbours never twice
+        seen, uniq = set(), []
+        for h in out:
+            key = (h["kind"], h.get("lesson_id"), round((h.get("t") or 0) / 10)) if h["kind"] == "lesson" else ("doc", h["id"])
+            if key in seen:
+                continue
+            seen.add(key)
+            h["t_label"] = _fmt_t(h.get("t"))
+            uniq.append(h)
+        return uniq[:limit]
+
+    # ------------------------------------------------------ v0.7 study
+    def add_cards(self, lesson_id: int, cards: list[dict]) -> int:
+        now = time.time()
+        with self._lock:
+            n = 0
+            for c in cards:
+                n += self._db.execute(
+                    "INSERT OR IGNORE INTO cards (lesson_id, kind, front, back, t, due, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
+                    (lesson_id, c["kind"], c["front"][:500], c["back"][:1000], c.get("t"), now, now)).rowcount
+            return n
+
+    def card(self, card_id: int) -> dict | None:
+        with self._lock:
+            r = self._db.execute("SELECT * FROM cards WHERE id = ?", (card_id,)).fetchone()
+            return dict(r) if r else None
+
+    def cards(self, lesson_id: int) -> list[dict]:
+        with self._lock:
+            return [dict(r) for r in self._db.execute("SELECT * FROM cards WHERE lesson_id = ? ORDER BY id", (lesson_id,))]
+
+    def due_cards(self, now: float, limit: int = 20, lesson_id: int | None = None) -> list[dict]:
+        sql = ("SELECT c.*, l.title AS lesson_title, l.external_id, l.url_path, co.platform, co.slug AS course_slug "
+               "FROM cards c JOIN lessons l ON l.id = c.lesson_id JOIN courses co ON co.id = l.course_id WHERE c.due <= ?")
+        args: list = [now]
+        if lesson_id is not None:
+            sql += " AND c.lesson_id = ?"
+            args.append(lesson_id)
+        with self._lock:
+            return [dict(r) for r in self._db.execute(sql + " ORDER BY c.due LIMIT ?", (*args, limit))]
+
+    def save_review(self, card_id: int, st, entry: dict, now: float) -> None:
+        with self._lock:
+            self._db.execute("BEGIN")
+            try:
+                self._db.execute("UPDATE cards SET stability = ?, difficulty = ?, reps = ?, lapses = ?, last_review = ?, due = ? "
+                                 "WHERE id = ?", (st.stability, st.difficulty, st.reps, st.lapses, st.last_review, st.due, card_id))
+                self._db.execute("INSERT INTO reviews (card_id, rating, at, log_json) VALUES (?, ?, ?, ?)",
+                                 (card_id, entry["rating"], now, json.dumps(entry)))
+                self._db.execute("COMMIT")
+            except Exception:
+                self._db.execute("ROLLBACK")
+                raise
+
+    def add_quiz(self, lesson_id: int, items: list[dict], stats: dict) -> int:
+        with self._lock:
+            return self._db.execute("INSERT INTO quizzes (lesson_id, items_json, stats_json, created_at) VALUES (?, ?, ?, ?)",
+                                    (lesson_id, json.dumps(items, ensure_ascii=False), json.dumps(stats), time.time())).lastrowid
+
+    def quiz(self, quiz_id: int) -> dict | None:
+        with self._lock:
+            r = self._db.execute("SELECT * FROM quizzes WHERE id = ?", (quiz_id,)).fetchone()
+        if not r:
+            return None
+        d = dict(r)
+        d["items"] = json.loads(d.pop("items_json"))
+        d["stats"] = json.loads(d.pop("stats_json") or "{}")
+        return d
+
+    def add_quiz_answer(self, quiz_id: int, item: int, correct: bool, graded_by: str) -> None:
+        with self._lock:
+            self._db.execute("INSERT INTO quiz_answers (quiz_id, item, correct, graded_by, at) VALUES (?, ?, ?, ?, ?)",
+                             (quiz_id, item, int(correct), graded_by, time.time()))
+
+    def quiz_answers(self, lesson_id: int) -> list[dict]:
+        with self._lock:
+            return [dict(r) for r in self._db.execute(
+                "SELECT a.* FROM quiz_answers a JOIN quizzes q ON q.id = a.quiz_id WHERE q.lesson_id = ? ORDER BY a.id",
+                (lesson_id,))]
+
+    def set_self_assessment(self, lesson_id: int, rating: int) -> None:
+        with self._lock:
+            self._db.execute("INSERT INTO self_assessments (lesson_id, rating, at) VALUES (?, ?, ?) "
+                             "ON CONFLICT(lesson_id) DO UPDATE SET rating = excluded.rating, at = excluded.at",
+                             (lesson_id, rating, time.time()))
+
+    def self_assessment(self, lesson_id: int) -> int | None:
+        with self._lock:
+            r = self._db.execute("SELECT rating FROM self_assessments WHERE lesson_id = ?", (lesson_id,)).fetchone()
+            return r[0] if r else None
 
     # ---------------------------------------------------------- deletion
     def delete_lesson(self, lesson_id: int) -> bool:

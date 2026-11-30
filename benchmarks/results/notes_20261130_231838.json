@@ -1,0 +1,434 @@
+{
+  "timestamp": "2026-11-30T23:16:40",
+  "segments": 40,
+  "load_avg": 14.2,
+  "idle": {
+    "status": "done",
+    "seconds": 55.5,
+    "stats": {
+      "model": "qwen3:8b",
+      "chunks": 1,
+      "model_calls": 7,
+      "segments": 40,
+      "preempted": 0,
+      "truncated_calls": 1,
+      "retries": 0,
+      "resumed": 0,
+      "labels": {
+        "SOURCE_EXTRACTED": 11,
+        "SOURCE_PARAPHRASED": 9,
+        "AI_EXPLANATION": 2,
+        "UNVERIFIED": 3
+      },
+      "entailment": {
+        "supported": 10,
+        "partial": 1,
+        "unsupported": 2,
+        "failed": 0
+      },
+      "evidence": {
+        "quote": 13,
+        "timestamp": 0
+      },
+      "rejected_by_anchor": 1,
+      "dropped_unsupported": {
+        "key_points": 1,
+        "concepts": 1,
+        "terms": 0,
+        "formulas": 0,
+        "algorithms": 1,
+        "code": 0
+      },
+      "seconds": 55.2
+    },
+    "resources": {
+      "cpu_pct": {
+        "mean": 98.9,
+        "p95": 100.0,
+        "max": 100.0,
+        "min": 96.2
+      },
+      "gpu_temp": {
+        "mean": 69.3,
+        "p95": 72,
+        "max": 72,
+        "min": 61
+      },
+      "gpu_util": {
+        "mean": 82.9,
+        "p95": 97,
+        "max": 98,
+        "min": 2
+      },
+      "gpu_vram_used": {
+        "mean": 6128.8,
+        "p95": 6135,
+        "max": 6137,
+        "min": 6128
+      }
+    },
+    "counts": {
+      "key_points": 4,
+      "concepts": 2,
+      "terms": 8,
+      "formulas": 0,
+      "algorithms": 0,
+      "code": 3,
+      "objectives": 2,
+      "prerequisites": 1,
+      "ai_explanations": 2,
+      "unverified": 3
+    },
+    "content": {
+      "title": "ROS 2 first node",
+      "summary": "ROS 2 ile ilk düğümü Python ve rclpy kütüphanesi kullanarak yazmak ROS 2 paketi oluşturmak ve çalışma alanına geçmek ROS 2 düğümü oluşturmak ve düğüm sınıfını tanımlamak ROS 2 düğümü içinde bir timer oluşturmak ve callback fonksiyonu tanımlamak ROS 2 Paketi: ROS 2 paketi, bir ROS 2 projesi için gerekli dosyaları ve bağımlılıkları içerir. Paket, bir çalışma alanına eklenir ve 'colcon build' komutu ile derlenir.",
+      "summary_label": "SOURCE_PARAPHRASED",
+      "labels_version": 1,
+      "key_points": [
+        {
+          "text": "ROS 2 ile ilk düğümü Python ve rclpy kütüphanesi kullanarak yazmak",
+          "t": 3.0,
+          "label": "SOURCE_PARAPHRASED",
+          "evidence": {
+            "t": 3.0,
+            "text": "In this lecture, we're going to write our first ROS 2 node",
+            "method": "quote",
+            "similarity": 1.0
+          }
+        },
+        {
+          "text": "ROS 2 paketi oluşturmak ve çalışma alanına geçmek",
+          "t": 12.0,
+          "label": "SOURCE_PARAPHRASED",
+          "evidence": {
+            "t": 12.0,
+            "text": "cd ~/ros2_ws/src",
+            "method": "quote",
+            "similarity": 1.0
+          }
+        },
+        {
+          "text": "ROS 2 düğümü oluşturmak ve düğüm sınıfını tanımlamak",
+          "t": 30.0,
+          "label": "SOURCE_PARAPHRASED",
+          "evidence": {
+            "t": 30.0,
+            "text": "We import rclpy and then from rclpy.node we import the Node class.",
+            "method": "quote",
+            "similarity": 1.0
+          }
+        },
+        {
+          "text": "ROS 2 düğümü içinde bir timer oluşturmak ve callback fonksiyonu tanımlamak",
+          "t": 42.0,
+          "label": "SOURCE_PARAPHRASED",
+          "evidence": {
+            "t": 42.0,
+            "text": "So self.create_timer(1.0, self.timer_callback).",
+            "method": "quote",
+            "similarity": 1.0
+          }
+        }
+      ],
+      "concepts": [
+        {
+          "name": "ROS 2 Paketi",
+          "explanation": "ROS 2 paketi, bir ROS 2 projesi için gerekli dosyaları ve bağımlılıkları içerir. Paket, bir çalışma alanına eklenir ve 'colcon build' komutu ile derlenir.",
+          "t": 15.0,
+          "label": "SOURCE_PARAPHRASED",
+          "evidence": {
+            "t": 15.0,
+            "text": "And now we create a new package with ros2 pkg create my_robot_controller --build-type ament_python.",
+            "method": "quote",
+            "similarity": 1.0
+          }
+        },
+        {
+          "name": "ROS 2 Timer",
+          "explanation": "ROS 2 timer, belirli aralıklarla bir fonksiyonu çağırmanıza olanak tanır. Timer, bir düğümde belirli bir sıklıkla bir işlem yapmak için kullanılır.",
+          "t": 42.0,
+          "label": "SOURCE_PARAPHRASED",
+          "evidence": {
+            "t": 42.0,
+            "text": "So self.create_timer(1.0, self.timer_callback).",
+            "method": "quote",
+            "similarity": 1.0
+          }
+        }
+      ],
+      "terms": [
+        {
+          "en": "ROS 2",
+          "tr": "ROS 2 (Robot Operating System 2)",
+          "t": 3.0,
+          "label": "SOURCE_EXTRACTED",
+          "evidence": {
+            "t": 3.0,
+            "text": "In this lecture, we're going to write our first ROS 2 node",
+            "method": "literal"
+          }
+        },
+        {
+          "en": "node",
+          "tr": "node (ROS 2'de bir işlevsel birim)",
+          "t": 3.0,
+          "label": "SOURCE_EXTRACTED",
+          "evidence": {
+            "t": 3.0,
+            "text": "In this lecture, we're going to write our first ROS 2 node",
+            "method": "literal"
+          }
+        },
+        {
+          "en": "rclpy",
+          "tr": "rclpy (ROS 2 Python API)",
+          "t": 6.0,
+          "label": "SOURCE_EXTRACTED",
+          "evidence": {
+            "t": 6.0,
+            "text": "using Python and the rclpy library.",
+            "method": "literal"
+          }
+        },
+        {
+          "en": "package",
+          "tr": "package (ROS 2'de bir paket)",
+          "t": 15.0,
+          "label": "SOURCE_EXTRACTED",
+          "evidence": {
+            "t": 15.0,
+            "text": "And now we create a new package with ros2 pkg create my_robot_controller --build-type ament_python.",
+            "method": "literal"
+          }
+        },
+        {
+          "en": "ament_python",
+          "tr": "ament_python (ROS 2'de Python destekli bir paket türü)",
+          "t": 15.0,
+          "label": "SOURCE_EXTRACTED",
+          "evidence": {
+            "t": 15.0,
+            "text": "And now we create a new package with ros2 pkg create my_robot_controller --build-type ament_python.",
+            "method": "literal"
+          }
+        },
+        {
+          "en": "setup.py",
+          "tr": "setup.py (Python paket ayarları dosyası)",
+          "t": 21.0,
+          "label": "SOURCE_EXTRACTED",
+          "evidence": {
+            "t": 21.0,
+            "text": "As you can see, the package has been created with a setup.py file",
+            "method": "literal"
+          }
+        },
+        {
+          "en": "package.xml",
+          "tr": "package.xml (ROS 2 paket bağımlılıkları dosyası)",
+          "t": 24.0,
+          "label": "SOURCE_EXTRACTED",
+          "evidence": {
+            "t": 24.0,
+            "text": "and a package.xml file that contains the dependencies.",
+            "method": "literal"
+          }
+        },
+        {
+          "en": "Node class",
+          "tr": "Node class (ROS 2'de bir node sınıfı)",
+          "t": 30.0,
+          "label": "SOURCE_EXTRACTED",
+          "evidence": {
+            "t": 30.0,
+            "text": "We import rclpy and then from rclpy.node we import the Node class.",
+            "method": "literal"
+          }
+        }
+      ],
+      "formulas": [],
+      "algorithms": [],
+      "code": [
+        {
+          "language": "bash",
+          "code": "cd ~/ros2_ws/src",
+          "t": 12.0,
+          "label": "SOURCE_EXTRACTED",
+          "evidence": {
+            "t": 12.0,
+            "text": "cd ~/ros2_ws/src",
+            "method": "literal"
+          }
+        },
+        {
+          "language": "bash",
+          "code": "ros2 pkg create my_robot_controller --build-type ament_python",
+          "t": 15.0,
+          "label": "SOURCE_EXTRACTED",
+          "evidence": {
+            "t": 15.0,
+            "text": "And now we create a new package with ros2 pkg create my_robot_controller --build-type ament_python.",
+            "method": "literal"
+          }
+        },
+        {
+          "language": "bash",
+          "code": "colcon build --symlink-install",
+          "t": 51.0,
+          "label": "SOURCE_EXTRACTED",
+          "evidence": {
+            "t": 51.0,
+            "text": "First, we need to build the workspace with colcon build --symlink-install.",
+            "method": "literal"
+          }
+        }
+      ],
+      "objectives": [
+        {
+          "text": "ROS 2 ile ilk düğümü yazmak",
+          "t": 3.0,
+          "label": "SOURCE_PARAPHRASED",
+          "evidence": {
+            "t": 3.0,
+            "text": "In this lecture, we're going to write our first ROS 2 node",
+            "method": "quote",
+            "similarity": 1.0
+          }
+        },
+        {
+          "text": "ROS 2 paketi oluşturmak ve derlemek",
+          "t": 15.0,
+          "label": "SOURCE_PARAPHRASED",
+          "evidence": {
+            "t": 15.0,
+            "text": "And now we create a new package with ros2 pkg create my_robot_controller --build-type ament_python.",
+            "method": "quote",
+            "similarity": 1.0
+          }
+        }
+      ],
+      "prerequisites": [
+        {
+          "text": "ROS 2 paketi oluşturmak",
+          "t": 15.0,
+          "label": "SOURCE_PARAPHRASED",
+          "evidence": {
+            "t": 15.0,
+            "text": "And now we create a new package with ros2 pkg create my_robot_controller --build-type ament_python.",
+            "method": "quote",
+            "similarity": 1.0
+          }
+        }
+      ],
+      "ai_explanations": [
+        {
+          "topic": "Ön koşul",
+          "text": "ROS 2 çalışma alanı oluşturmak",
+          "label": "AI_EXPLANATION",
+          "origin": "prerequisites"
+        },
+        {
+          "topic": "ROS 2 Düğümü",
+          "text": "ROS 2 düğümü, bir yazılım bileşenidir ve ROS 2 ekosisteminde mesajlar göndermek ve almak için kullanılır. Düğüm, bir düğüm sınıfından türetilir ve mesajları işlemek için callback fonksiyonları kullanır.",
+          "label": "AI_EXPLANATION",
+          "origin": "explanations"
+        }
+      ],
+      "unverified": [
+        {
+          "category": "key_points",
+          "text": "ROS 2 paketi oluşturmak ve gerekli bağımlılıkları tanımlamak",
+          "t": 15.0,
+          "reason": "not_supported",
+          "label": "UNVERIFIED",
+          "evidence": {
+            "t": 15.0,
+            "text": "And now we create a new package with ros2 pkg create my_robot_controller --build-type ament_python.",
+            "method": "quote",
+            "similarity": 1.0
+          }
+        },
+        {
+          "category": "concepts",
+          "text": "ROS 2 Düğümü: ROS 2 (Robot Operating System 2) bir düğüm, bir yazılım bileşenidir ve ROS 2 ekosisteminde mesajlar göndermek ve almak için kullanılır. Düğüm, bir düğüm sınıfından türetilir ve mesajları işlemek için callback fonksiyonları kullanır.",
+          "t": 33.0,
+          "reason": "partially_supported",
+          "label": "UNVERIFIED",
+          "evidence": {
+            "t": 33.0,
+            "text": "Then we create a class that inherits from Node.",
+            "method": "quote",
+            "similarity": 1.0
+          }
+        },
+        {
+          "category": "algorithms",
+          "text": "First ROS 2 Node Creation: 1) Open a terminal and navigate to the workspace directory 2) Create a new package with 'ros2 pkg create my_robot_controller --build-type ament_python' 3) Create a Python file named 'my_first_node.py' inside the package directory 4) Import 'rclpy' and 'Node' class from 'rclpy.node' 5) Define a class that inherits from 'Node' 6) Initialize the node with 'super().__init__()'",
+          "t": 30.0,
+          "reason": "anchor_mismatch",
+          "label": "UNVERIFIED",
+          "evidence": {
+            "t": 30.0,
+            "text": "We import rclpy and then from rclpy.node we import the Node class.",
+            "method": "quote",
+            "similarity": 1.0
+          }
+        }
+      ]
+    }
+  },
+  "preemptions": 0,
+  "live_latency_ms": {
+    "baseline": {
+      "n": 7,
+      "p50": 859.9,
+      "p95": 1205.4,
+      "max": 1205.4
+    },
+    "during_forced_notes": {
+      "n": 14,
+      "p50": 943.7,
+      "p95": 1138.3,
+      "max": 1145.9
+    },
+    "forced_notes_seconds": 41.5,
+    "forced_status": "done",
+    "forced_stats": {
+      "model": "qwen3:8b",
+      "chunks": 1,
+      "model_calls": 7,
+      "segments": 40,
+      "preempted": 0,
+      "truncated_calls": 1,
+      "retries": 0,
+      "resumed": 0,
+      "labels": {
+        "SOURCE_EXTRACTED": 11,
+        "SOURCE_PARAPHRASED": 9,
+        "AI_EXPLANATION": 2,
+        "UNVERIFIED": 3
+      },
+      "entailment": {
+        "supported": 10,
+        "partial": 1,
+        "unsupported": 2,
+        "failed": 0
+      },
+      "evidence": {
+        "quote": 13,
+        "timestamp": 0
+      },
+      "rejected_by_anchor": 1,
+      "dropped_unsupported": {
+        "key_points": 1,
+        "concepts": 1,
+        "terms": 0,
+        "formulas": 0,
+        "algorithms": 1,
+        "code": 0
+      },
+      "seconds": 55.2
+    }
+  },
+  "markdown_head": "# ROS 2 first node\n\n- **Platform:** udemy · **Kurs:** bench-course\n- **Süre:** 02:00 · **İzleme:** 0.0 dk\n- **Ders bağlantısı:** https://www.udemy.com/course/bench-course/learn/lecture/1\n- **Üretim:** yerel model qwen3:8b · 2026-11-30 23:18 · yalnızca transkriptten\n\n> **Doğruluk etiketleri:** `SOURCE_EXTRACTED` transkriptte birebir geçiyor · `SOURCE_PARAPHRASED` transkripte dayanıyor, model kendi sözleriyle yazdı (kaynak satırı bulundu ve model anlam kontrolünden geçti) · `AI_EXPLANATION` transkriptte yok, modelin genel bilgisi · `UNVERIFIED` doğrulanamadı. Zaman damgası tek başına doğrulama sayılmaz.\n\n## Özet\n\nROS 2 ile ilk düğümü Python ve rclpy kütüphanesi kullanarak yazmak ROS 2 paketi oluşturmak ve çalışma alanına geçmek ROS 2 düğümü oluşturmak ve düğüm sınıfını tanımlamak ROS 2 düğümü içinde bir timer oluşturmak ve callback fonksiyonu tanımlamak ROS 2 Paketi: ROS 2 paketi, bir ROS 2 projesi için gerekli dosyaları ve bağımlılıkları içerir. Paket, bir çalışma alanına eklenir ve 'colcon build' komutu ile derlenir. `SOURCE_PARAPHRASED`\n\n## Öğrenme hedefleri\n\n- [`00:03`](https://www.udemy.com/course/bench-course/learn/lecture/1?start=3) ROS 2 ile ilk düğümü yazmak `SOURCE_PARAPHRASED`  \n  ↳ Kaynak: “In this lecture, we're going to write our first ROS 2 node”\n- [`00:15`](https://www.udemy.com/course/bench-course/learn/lecture/1?start=15) ROS 2 paketi oluşturmak ve derlemek `SOURCE_PARAPHRASED`  \n  ↳ Kaynak: “And now we create a new package with ros2 pkg create my_robot_controller --build-type ament_python.”\n\n## Önemli noktalar\n\n- [`00:03`](https://www.udemy.com/course/bench-course/learn/lecture/1?start=3) ROS 2 ile ilk düğümü Python ve rclpy kütüphanesi kullanarak yazmak `SOURCE_PARAPHRASED`  \n  ↳ Kaynak: “In this lecture, we're going to write our first ROS 2 node”\n- [`00:12`](https://www.udemy.com/course/bench-course/learn/lecture/1?start=12) ROS 2 paketi oluşturmak ve çalışma alanına geçmek `SOURCE_PARAPHRASED`  \n  ↳ Kaynak: “cd ~/ros2_ws/src”\n- [`00:30`](https://www.udemy.com/course/bench-course/learn/lecture/1?start=30) ROS 2 düğümü oluşturmak ve düğüm sınıfını tanımlamak `SOURCE_PARAPHRASED`  \n  ↳ Kaynak: “We import rclpy and then from rclpy.node we import the Node class.”\n- [`00:42`](https://www.udemy.com/course/bench-course/learn/lecture/1?start=42) ROS 2 düğümü içinde bir timer oluşturmak ve callback fonksiyonu tanımlamak `SOURCE_PARAPHRASED`  \n  ↳ Kaynak: “So self.create_timer(1.0, self.timer_callback).”\n\n## Ana kavramlar\n\n- **ROS 2 Paketi** [`00:"
+}

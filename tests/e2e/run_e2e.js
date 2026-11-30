@@ -57,12 +57,17 @@ async function waitHttp(url, timeoutMs = 20000) {
 }
 
 function staticServer() {
-  const types = { '.html': 'text/html', '.js': 'text/javascript', '.webm': 'video/webm', '.vtt': 'text/vtt' };
+  const types = { '.html': 'text/html', '.js': 'text/javascript', '.webm': 'video/webm', '.vtt': 'text/vtt', '.wav': 'audio/wav' };
   const srv = http.createServer((req, res) => {
     let p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
     if (p.startsWith('/course/') || p === '/') p = '/lecture.html';
-    const file = path.join(SITE, path.normalize(p));
-    if (!file.startsWith(SITE) || !fs.existsSync(file)) { res.writeHead(404); res.end(); return; }
+    // v0.3: speech excerpts cut from tests/audio/fixtures at run time (temp dir,
+    // CORS so the offscreen <audio> test stand-in can be analysed).
+    const base = p.startsWith('/fixture-audio/') && ctx.audioDir ? ctx.audioDir : SITE;
+    if (base !== SITE) p = p.slice('/fixture-audio'.length);
+    const file = path.join(base, path.normalize(p));
+    if (!file.startsWith(base) || !fs.existsSync(file)) { res.writeHead(404); res.end(); return; }
+    if (base !== SITE) res.setHeader('Access-Control-Allow-Origin', '*');
     const size = fs.statSync(file).size;
     const type = types[path.extname(file)] || 'application/octet-stream';
     const range = req.headers.range && /bytes=(\d*)-(\d*)/.exec(req.headers.range);
@@ -87,7 +92,7 @@ async function fakeControl(body) {
 }
 
 // ------------------------------------------------------------- harness
-const ctx = { tmp: null, token: null, backend: null, browser: null, worker: null, page: null };
+const ctx = { tmp: null, token: null, backend: null, browser: null, worker: null, page: null, audioDir: null };
 
 function startBackend() {
   ctx.backend = startProcess(path.join(ROOT, '.venv/bin/python'), ['-m', 'backend.main'], {
@@ -122,8 +127,15 @@ function prepareExtension() {
   mf.host_permissions = [`http://127.0.0.1:${PORTS.backend}/*`];
   mf.content_scripts[0].matches.push(`http://127.0.0.1:${PORTS.site}/*`);
   fs.writeFileSync(path.join(dst, 'manifest.json'), JSON.stringify(mf, null, 2));
+  // v0.3 (TEST COPY ONLY): an <audio> element stands in for chrome.tabCapture,
+  // and 'offscreen' is granted at install because headless tests cannot click
+  // Chrome's permission prompt. The shipped manifest keeps both optional
+  // (checked by whisper_consent_and_optional_permissions).
+  mf.permissions = [...new Set([...(mf.permissions || []), 'offscreen'])];
+  fs.writeFileSync(path.join(dst, 'manifest.json'), JSON.stringify(mf, null, 2));
   const d = path.join(dst, 'lib/defaults.js');
-  fs.writeFileSync(d, fs.readFileSync(d, 'utf8').replace('http://127.0.0.1:17841', `http://127.0.0.1:${PORTS.backend}`));
+  fs.writeFileSync(d, fs.readFileSync(d, 'utf8').replace('http://127.0.0.1:17841', `http://127.0.0.1:${PORTS.backend}`)
+    .replace('ULT.TEST_AUDIO = false;', 'ULT.TEST_AUDIO = true;'));
   return dst;
 }
 
@@ -1141,6 +1153,10 @@ S.notes_generation_and_jump_to_time = async () => {
       ts: [...document.querySelectorAll('#notes .ts')].map((b) => b.textContent),
       userNote: (document.querySelector('#user-notes li') || {}).textContent,
       scripts: document.querySelectorAll('#notes script, #notes img, #user-notes b').length,
+      badges: [...document.querySelectorAll('#notes .badge')].reduce((m, b) => { m[b.textContent] = (m[b.textContent] || 0) + 1; return m; }, {}),
+      evidence: document.querySelectorAll('#notes .evidence').length,
+      keyPointsHaveUnverified: [...document.querySelectorAll('#notes .section')].filter((x) => /Önemli noktalar/.test(x.querySelector('h3').textContent))
+        .some((x) => x.querySelector('.badge.unverified, .badge.ai_explanation')),
     }));
     // Screenshot first: the timestamp click activates the lecture tab (by design),
     // and a background tab is not rendered, so a later screenshot would hang.
@@ -1152,10 +1168,90 @@ S.notes_generation_and_jump_to_time = async () => {
     const want = target.replace(/[[\]]/g, '').split(':').reduce((a, x) => a * 60 + Number(x), 0);
     expect(view.sections.includes('Özet') && view.sections.includes('Önemli noktalar'), 'notes sections missing', view);
     expect(view.scripts === 0, 'HTML from notes/user notes was rendered as markup', view);
+    // v0.4.1 accuracy labels: every key point carries a label and its source line;
+    // AI explanations are a separate section, never mixed into the key points.
+    expect((view.badges.SOURCE_PARAPHRASED || 0) >= 1 && view.evidence >= 1, 'accuracy labels / source lines missing', view);
+    expect(!view.keyPointsHaveUnverified, 'unverified or AI items shown among the key points', view);
+    if (!REAL) expect(view.sections.some((x) => x.startsWith('Yapay zekâ açıklamaları')) && view.badges.AI_EXPLANATION >= 1, 'AI explanation section missing', view);
     expect(Math.abs(t - want) < 1.0, 'timestamp click did not seek the lecture video', { target, t });
     return Object.assign(view, { jumpedTo: t, genMs, trace: trace.slice(0, 12) });
   } finally {
     await notesPage.close().catch(() => {});
+    await ctx.page.bringToFront().catch(() => {});
+  }
+};
+
+S.knowledge_search_and_ask = async () => {
+  // v0.6.0: search + cited answer over the recorded lesson (needs lesson_recording_to_library first)
+  const lesson = (await libraryLessons()).find((x) => x.external_id === '1001');
+  expect(lesson, 'lecture 1 must exist (run lesson_recording_to_library first)');
+  await openLecture(1001);
+  await seek(0.5);
+  const page = await ctx.browser.newPage();
+  try {
+    await page.goto(`chrome-extension://${EXT_ID}/notes.html`);
+    await page.waitForSelector('#kq');
+    await page.type('#kq', 'publisher node');
+    await page.$eval('#btn-search', (b) => b.click());
+    await page.waitForFunction(() => /Arama:/.test(document.getElementById('kres').textContent), { timeout: 10000 });
+    const search = await page.$$eval('#kres li', (lis) => lis.map((li) => li.textContent.slice(0, 80)));
+    await page.$eval('#btn-ask', (b) => b.click());
+    await page.waitForFunction(() => /Soru:/.test(document.getElementById('kres').textContent), { timeout: 60000 });
+    const ask = await page.evaluate(() => ({ text: document.getElementById('kres').textContent,
+      sections: [...document.querySelectorAll('#kres h3')].map((h) => h.textContent), ts: document.querySelectorAll('#kres .ts').length,
+      scripts: document.querySelectorAll('#kres script, #kres img').length }));
+    const target = await page.evaluate(() => { const b = document.querySelector('#kres .ts'); b.click(); return b.textContent; });
+    await sleep(1200);
+    const t = await ctx.page.evaluate(() => window.__mockPlayer.video.currentTime);
+    const want = target.replace(/[[\]]/g, '').split(':').reduce((a, x) => a * 60 + Number(x), 0);
+    const details = { search: search.slice(0, 3), sections: ask.sections, ts: ask.ts, target, jumpedTo: t };
+    expect(search.length >= 1, 'search found nothing in the recorded lesson', details);
+    expect(ask.sections.includes('Derslerinizden') && ask.sections.includes('Bulunan kaynaklar') && /Kaynak: \[1\]/.test(ask.text), 'cited answer missing', details);
+    expect(ask.scripts === 0, 'answer rendered as HTML', details);
+    expect(Math.abs(t - want) < 1.0, 'source timestamp did not seek the lecture', details);
+    return details;
+  } finally {
+    await page.close().catch(() => {});
+    await ctx.page.bringToFront().catch(() => {});
+  }
+};
+
+S.study_cards_review_and_quiz = async () => {
+  // v0.7.0: needs the notes of lecture 1 (notes_generation_and_jump_to_time)
+  const lesson = (await libraryLessons()).find((x) => x.external_id === '1001');
+  expect(lesson && lesson.notes_status === 'done', 'lecture 1 notes must be done first', lesson);
+  const page = await ctx.browser.newPage();
+  try {
+    await page.goto(`chrome-extension://${EXT_ID}/notes.html?lesson=${lesson.id}`);
+    await page.waitForSelector('#detail:not([hidden])');
+    await page.$eval('#btn-cards', (b) => b.click());
+    await page.waitForFunction(() => /yeni kart/.test(document.getElementById('study-area').textContent), { timeout: 10000 });
+    const made = await page.$eval('#study-area', (e) => e.textContent);
+    await page.$eval('#btn-review', (b) => b.click());
+    await page.waitForSelector('#study-area .card-front', { timeout: 10000 });
+    const front = await page.$eval('#study-area .card-front', (e) => e.textContent);
+    await page.$$eval('#study-area .card button', (bs) => bs.find((b) => /Cevabı göster/.test(b.textContent)).click());
+    await page.$$eval('#study-area .card button', (bs) => bs.find((b) => b.textContent === 'İyi').click());
+    await sleep(800);
+    await page.$eval('#btn-quiz', (b) => b.click());
+    await page.waitForFunction(() => document.querySelectorAll('#study-area .card').length >= 1, { timeout: 60000 });
+    const quiz = await page.$eval('#study-area', (e) => e.textContent.slice(0, 200));
+    const hasMcq = await page.$('#study-area .btn.opt');
+    if (hasMcq) {
+      await page.$eval('#study-area .btn.opt', (b) => b.click());
+      await page.waitForFunction(() => /Doğru|Yanlış/.test(document.getElementById('study-area').textContent), { timeout: 10000 });
+    }
+    await page.select('#self-rate', '4');
+    await page.waitForFunction(() => /öğrenme durumu %/.test(document.getElementById('study-status').textContent), { timeout: 10000 });
+    const status = await page.$eval('#study-status', (e) => e.textContent);
+    const html = await page.$$eval('#study-area script, #study-area img', (x) => x.length);
+    const details = { made, front, quiz, status, answeredMcq: !!hasMcq };
+    expect(/\d+ yeni kart/.test(made) && front.length > 0, 'cards not created / shown', details);
+    expect(!!hasMcq && /öğrenme durumu %\d+/.test(status) && /quiz %/.test(status), 'quiz answer or learning status missing', details);
+    expect(html === 0, 'study content rendered as HTML', details);
+    return details;
+  } finally {
+    await page.close().catch(() => {});
     await ctx.page.bringToFront().catch(() => {});
   }
 };
@@ -1273,7 +1369,366 @@ S.screenshot_overlay = async () => {
 };
 
 // ------------------------------------------------------------------ main
-async function main() {
+// ------------------------------------------------- v0.3.0: Whisper (ASR)
+// Real faster-whisper on CPU (base.en) runs in the E2E backend; the audio is an
+// open-licensed lecture excerpt (tests/audio, gitignored). The tab-capture API
+// itself is replaced by an <audio> element in the TEST COPY of the extension:
+// real chrome.tabCapture on udemy.com stays MANUAL_REQUIRED.
+function e2eSpeechFixture() {
+  const mf = path.join(ROOT, 'tests/audio/manifest.json');
+  if (!fs.existsSync(mf)) return null;
+  const items = JSON.parse(fs.readFileSync(mf, 'utf8')).items || [];
+  const fix = (id, ext) => path.join(ROOT, 'tests/audio/fixtures', `${id}.${ext}`);
+  const it = items.find((x) => x.e2e && fs.existsSync(fix(x.id, 'wav')) && fs.existsSync(fix(x.id, 'json')));
+  if (!it) return null;
+  const meta = JSON.parse(fs.readFileSync(fix(it.id, 'json'), 'utf8'));
+  const SECONDS = 40; // the mock video is 60 s long
+  if (!ctx.audioDir) ctx.audioDir = fs.mkdtempSync(path.join(ctx.tmp, 'audio-'));
+  const out = path.join(ctx.audioDir, `${it.id}.wav`);
+  if (!fs.existsSync(out)) {
+    const r = require('child_process').spawnSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-t', String(SECONDS),
+      '-i', fix(it.id, 'wav'), '-c:a', 'pcm_s16le', out]);
+    if (r.status !== 0) return null;
+  }
+  const reference = meta.cues.filter((c) => c.start < SECONDS).map((c) => c.text).join(' ');
+  return { id: it.id, reference, url: `http://127.0.0.1:${PORTS.site}/fixture-audio/${it.id}.wav` };
+}
+
+async function asrBackendReady() {
+  const st = await backendApi('/api/asr/status');
+  if (!st.available) return 'faster-whisper not installed (./install.sh --asr)';
+  if (!(st.installed_models || []).includes('base.en')) return 'Whisper base.en not downloaded';
+  return null;
+}
+
+async function asrFromPopup(tab, body) {
+  return withPopup(`?tab=${tab}`, (popup) => popup.evaluate((b) => chrome.runtime.sendMessage(b), body));
+}
+
+async function asrSnapshot() {
+  return {
+    worker: await ctx.worker.evaluate(async () => ({ status: asrStatus(), badge: await chrome.action.getBadgeText({}),
+      offscreen: await chrome.offscreen.hasDocument() })),
+    backend: await backendApi('/api/asr/status'),
+    indicator: await ctx.page.$eval('#ult-overlay-root', (r) => ({ asr: r.dataset.asr || '',
+      badge: getComputedStyle(r, '::before').content })),
+  };
+}
+
+S.whisper_consent_and_optional_permissions = async () => {
+  const shipped = JSON.parse(fs.readFileSync(path.join(ROOT, 'extension/manifest.json'), 'utf8'));
+  expect(!shipped.permissions.includes('tabCapture') && !shipped.permissions.includes('offscreen'),
+    'shipped manifest must not request tab capture up front', shipped.permissions);
+  expect(['tabCapture', 'offscreen'].every((x) => shipped.optional_permissions.includes(x)),
+    'tabCapture/offscreen must be optional permissions', shipped.optional_permissions);
+  const defaults = fs.readFileSync(path.join(ROOT, 'extension/lib/defaults.js'), 'utf8');
+  expect(defaults.includes('ULT.TEST_AUDIO = false;'), 'shipped build must keep the test audio hook off');
+  // A lecture WITHOUT captions: nothing may start capturing by itself.
+  await resetSettings({ displayMode: 'dual' });
+  await openLecture(1001, '?captions=none');
+  await seek(0.4);
+  await play();
+  await sleep(6000);
+  const snap = await asrSnapshot();
+  const tabCap = await ctx.worker.evaluate(() => chrome.permissions.contains({ permissions: ['tabCapture'] }));
+  expect(!snap.worker.status.active && !snap.worker.offscreen && snap.worker.badge === '', 'Whisper started without the user', snap.worker);
+  expect(Object.keys(snap.backend.sessions || {}).length === 0, 'backend has an ASR session nobody started', snap.backend.sessions);
+  expect(snap.indicator.asr === '' && snap.indicator.badge === 'none', 'recording indicator visible while idle', snap.indicator);
+  expect(tabCap === false, 'tabCapture must not be granted until the user allows it');
+  await pause();
+  return { idle: true, tabCaptureGranted: tabCap };
+};
+
+S.whisper_transcribes_captionless_lecture = async () => {
+  const why = await asrBackendReady();
+  if (why) return { skipped: why };
+  const fx = e2eSpeechFixture();
+  if (!fx) return { skipped: 'no speech fixture (python tools/fetch_test_audio.py)' };
+  await resetSettings({ displayMode: 'dual' });
+  await openLecture(1001, '?captions=none');
+  await seek(0);
+  await play();
+  const tab = await lectureTabId();
+  const t0 = Date.now();
+  const r = await asrFromPopup(tab, { type: 'asrStart', tabId: tab, model: 'base.en', device: 'cpu', testUrl: fx.url });
+  expect(r && r.ok, 'asrStart failed', r);
+  const started = await asrSnapshot();
+  expect(started.worker.status.active && started.worker.badge === 'REC' && started.worker.offscreen, 'REC state missing', started.worker);
+  expect(/Whisper base\.en/.test(started.indicator.asr) && /Whisper/.test(started.indicator.badge),
+    'visible recording indicator missing on the video', started.indicator);
+  // Wait for translated Whisper captions in the overlay.
+  const seen = [];
+  let firstOverlayMs = null;
+  while (Date.now() - t0 < 38000) {
+    const o = await ctx.page.evaluate(() => ({ en: (document.querySelector('#ult-overlay-root .ult-en') || {}).textContent || '',
+      tr: (document.querySelector('#ult-overlay-root .ult-tr') || {}).textContent || '', source: document.querySelector('#ult-overlay-root').dataset.source }));
+    const last = seen[seen.length - 1];
+    if (o.source === 'whisper' && o.en && (!last || last.en !== o.en)) {
+      if (firstOverlayMs == null) firstOverlayMs = Date.now() - t0;
+      seen.push(o);
+    } else if (last && o.en === last.en && o.tr) last.tr = o.tr; // translation arrives after the English line
+    await sleep(250);
+  }
+  const popupText = await withPopup(`?tab=${tab}`, async (popup) => { await sleep(1500); return popup.$eval('#asr-status', (e) => e.textContent); });
+  const during = await asrSnapshot();
+  const stop = await asrFromPopup(tab, { type: 'asrStop' });
+  await sleep(800);
+  const after = await asrSnapshot();
+  await pause();
+  const heard = seen.map((x) => x.en).join(' ').toLowerCase();
+  const refWords = new Set(fx.reference.toLowerCase().replace(/[^a-z0-9' ]+/g, ' ').split(/\s+/).filter((w) => w.length > 3));
+  const hits = [...new Set(heard.replace(/[^a-z0-9' ]+/g, ' ').split(/\s+/))].filter((w) => refWords.has(w)).length;
+  const details = { fixture: fx.id, overlayCues: seen.length, firstOverlayMs, firstCueMs: during.worker.status.firstCueMs,
+    chunks: during.worker.status.chunks, asrCues: during.worker.status.cues, lastLatencyMs: during.worker.status.lastLatencyMs,
+    backend: { device: during.backend.device, rtf: during.backend.counters && during.backend.counters.rtf },
+    refWordHits: hits, popup: popupText, sample: seen.slice(0, 2) };
+  expect(seen.length >= 3, 'too few Whisper captions in the overlay', details);
+  expect(seen.every((x) => x.tr && x.tr.startsWith(REAL ? '' : '[TR]')), 'Whisper captions must be translated', details);
+  expect(hits >= 8, 'recognised text does not match the reference transcript', details);
+  expect(/base\.en/.test(popupText), 'popup does not show Whisper status', details);
+  expect(stop && stop.ok && !after.worker.status.active && after.worker.badge === '' && !after.worker.offscreen,
+    'stop did not end capture', after.worker);
+  expect(after.indicator.asr === '' && Object.keys(after.backend.sessions || {}).length === 0, 'indicator/session left after stop', after);
+  return details;
+};
+
+S.whisper_idle_while_real_captions_exist = async () => {
+  const why = await asrBackendReady();
+  if (why) return { skipped: why };
+  const fx = e2eSpeechFixture();
+  if (!fx) return { skipped: 'no speech fixture' };
+  await resetSettings({ displayMode: 'dual' });
+  await openLecture(1001); // normal DOM captions
+  await seek(0.4);
+  await play();
+  await sleep(3500);
+  const tab = await lectureTabId();
+  const r = await asrFromPopup(tab, { type: 'asrStart', tabId: tab, model: 'base.en', device: 'cpu', testUrl: fx.url });
+  expect(r && r.ok, 'asrStart failed', r);
+  await sleep(9000);
+  const snap = await asrSnapshot();
+  const src = await ctx.page.$eval('#ult-overlay-root', (e) => e.dataset.source);
+  await asrFromPopup(tab, { type: 'asrStop' });
+  await pause();
+  const sess = Object.values(snap.backend.sessions || {})[0] || {};
+  const details = { chunks: snap.worker.status.chunks, waiting: snap.worker.status.waitingForCaptions,
+    backendChunks: sess.chunks, overlaySource: src };
+  expect(snap.worker.status.chunks >= 3, 'audio chunks did not arrive', details);
+  details.sourceState = snap.worker.status.sourceState;
+  details.sent = snap.worker.status.sentChunks;
+  expect(snap.worker.status.sourceState === 'NATIVE_ACTIVE' && !sess.chunks && !snap.worker.status.sentChunks,
+    'Whisper worked although real captions were available', details);
+  expect(src === 'dom', 'overlay should keep using the real captions', details);
+  return details;
+};
+
+S.whisper_takes_over_when_captions_vanish_and_hands_back = async () => {
+  // Native captions → captions switched off mid-lesson (speech continues) → Whisper
+  // after the hysteresis → captions back → native again. Few owner switches.
+  const why = await asrBackendReady();
+  if (why) return { skipped: why };
+  const fx = e2eSpeechFixture();
+  if (!fx) return { skipped: 'no speech fixture' };
+  await resetSettings({ displayMode: 'dual' });
+  await openLecture(1001); // DOM captions over the video
+  await seek(0.4);
+  await play();
+  await sleep(3000);
+  const tab = await lectureTabId();
+  const r = await asrFromPopup(tab, { type: 'asrStart', tabId: tab, model: 'base.en', device: 'cpu', testUrl: fx.url });
+  expect(r && r.ok, 'asrStart failed', r);
+  const timeline = [];
+  const t0 = Date.now();
+  const probe = async (phase) => {
+    const st = await ctx.worker.evaluate(() => asrStatus());
+    const src = await ctx.page.$eval('#ult-overlay-root', (e) => e.dataset.source || '');
+    timeline.push({ ms: Date.now() - t0, phase, state: st.sourceState, owner: st.owner, src });
+  };
+  const until = async (ms, phase) => { const end = Date.now() + ms; while (Date.now() < end) { await probe(phase); await sleep(1000); } };
+  await until(6000, 'native');
+  await ctx.page.evaluate(() => window.__mockSetPlacement('none')); // the user turns captions off
+  await until(16000, 'off');
+  await ctx.page.evaluate(() => window.__mockSetPlacement('over'));
+  await until(12000, 'back');
+  const st = await ctx.worker.evaluate(() => asrStatus());
+  await asrFromPopup(tab, { type: 'asrStop' });
+  await pause();
+  const phase = (p) => timeline.filter((x) => x.phase === p);
+  const firstWhisper = phase('off').find((x) => x.state === 'WHISPER_ACTIVE');
+  const tookOverMs = firstWhisper ? firstWhisper.ms - phase('off')[0].ms : null;
+  const backNative = phase('back').find((x) => x.state === 'NATIVE_ACTIVE');
+  const details = { tookOverMs, handedBackMs: backNative ? backNative.ms - phase('back')[0].ms : null,
+    ownerSwitches: st.ownerSwitches, cues: st.cues, transitions: st.transitions, timeline };
+  expect(phase('native').every((x) => x.state !== 'WHISPER_ACTIVE'), 'Whisper active while captions were shown', details);
+  expect(firstWhisper && tookOverMs <= 14000, 'Whisper did not take over after the captions disappeared', details);
+  expect(phase('off').some((x) => x.src === 'whisper'), 'overlay never showed Whisper captions', details);
+  expect(backNative, 'source not handed back to native captions', details);
+  expect(phase('back').slice(-3).every((x) => x.state === 'NATIVE_ACTIVE' && x.src !== 'whisper'), 'source flapped after captions returned', details);
+  expect(st.ownerSwitches <= 2, 'too many source switches', details);
+  return details;
+};
+
+// --------------------------------------------- v0.5.0: other platforms
+// Pages below are LOCAL MOCKS. The YouTube markup is an assumption (not verified
+// on youtube.com); real platforms are MANUAL_REQUIRED.
+
+/** Sample overlay vs. the caption the page itself shows (nativeFn runs in the page). */
+async function sampleGeneric(page, ms, nativeFn) {
+  return page.evaluate((duration, fnSrc) => new Promise((resolve) => {
+    const native = new Function(`return (${fnSrc})();`); // eslint-disable-line no-new-func
+    const out = [];
+    const t0 = performance.now();
+    const read = () => {
+      const root = document.getElementById('ult-overlay-root');
+      const en = root && root.querySelector('.ult-en');
+      const tr = root && root.querySelector('.ult-tr');
+      out.push({ t: performance.now() - t0, native: native() || '', en: en && !en.hidden ? en.textContent : '',
+        tr: tr && !tr.hidden ? tr.textContent : '', strategy: root ? root.dataset.strategy || '' : '', source: root ? root.dataset.source || '' : '' });
+      if (performance.now() - t0 < duration) requestAnimationFrame(read); else resolve(out);
+    };
+    requestAnimationFrame(read);
+  }), ms, nativeFn.toString());
+}
+
+async function judge(samples) {
+  const shown = new Map(); // caption → translation seen for it
+  let wrong = 0;
+  for (const s of samples) {
+    const n = norm(s.native);
+    if (!s.tr || s.tr === '…') continue;
+    const exp = n ? await expectedFor(n) : null;
+    if (s.tr !== exp) wrong++; else shown.set(n, s.tr);
+  }
+  return { frames: samples.length, translatedCaptions: shown.size, wrongFrames: wrong,
+    sources: [...new Set(samples.map((s) => s.source).filter(Boolean))], strategies: [...new Set(samples.map((s) => s.strategy).filter(Boolean))] };
+}
+
+async function lessonByCourse(slug) {
+  const lessons = await libraryLessons();
+  return lessons.find((l) => l.course_slug === slug) || null;
+}
+
+S.platform_manifest_permissions = async () => {
+  const mf = JSON.parse(fs.readFileSync(path.join(ROOT, 'extension/manifest.json'), 'utf8'));
+  const details = { permissions: mf.permissions, host: mf.host_permissions, optional: mf.optional_host_permissions,
+    matches: mf.content_scripts.flatMap((c) => c.matches) };
+  expect(JSON.stringify(mf.host_permissions) === JSON.stringify(['http://127.0.0.1:17841/*']), 'only the local backend may be a granted host', details);
+  expect(JSON.stringify(details.matches) === JSON.stringify(['https://*.udemy.com/*']), 'content scripts are declared for Udemy only', details);
+  expect(!mf.permissions.includes('tabs') && !mf.permissions.includes('<all_urls>') && !details.host.includes('<all_urls>'), 'no broad permission at install', details);
+  expect(['https://www.youtube.com/*', 'https://www.coursera.org/*'].every((x) => mf.optional_host_permissions.includes(x)), 'YouTube/Coursera must be optional', details);
+  const granted = await ctx.worker.evaluate(() => chrome.permissions.getAll());
+  expect(!(granted.origins || []).some((o) => /youtube|coursera|\*:\/\/\*|https:\/\/\*\//.test(o)), 'optional sites granted without the user', granted);
+  const registered = await ctx.worker.evaluate(() => chrome.scripting.getRegisteredContentScripts());
+  expect(registered.length === 0, 'site scripts registered without a granted site', registered);
+  return Object.assign(details, { registered: registered.length });
+};
+
+S.platform_popup_site_section = async () => {
+  await openLecture(1001);
+  const tab = await lectureTabId();
+  const read = (url) => withPopup(`?tab=${tab}&url=${encodeURIComponent(url)}`, async (popup) => {
+    await popup.waitForFunction(() => document.getElementById('site-status').textContent !== '…', { timeout: 5000 });
+    return popup.evaluate(() => ({ status: document.getElementById('site-status').textContent,
+      button: document.getElementById('btn-site').hidden ? null : document.getElementById('btn-site').textContent }));
+  });
+  const yt = await read('https://www.youtube.com/watch?v=dQw4w9WgXcQ');
+  const udemy = await read('https://www.udemy.com/course/x/learn/lecture/1');
+  const other = await read('https://lms.example.edu/video/42');
+  const local = await read(`chrome-extension://${EXT_ID}/player.html`);
+  const details = { yt, udemy, other, local };
+  expect(/^YouTube: kapalı/.test(yt.status) && yt.button === 'Bu sitede etkinleştir' && yt.status.includes('https://www.youtube.com/*'), 'YouTube must be off until the user enables it', details);
+  expect(/yerleşik/.test(udemy.status) && udemy.button === null, 'Udemy is built in', details);
+  expect(/^HTML5 video: kapalı/.test(other.status) && other.status.includes('https://lms.example.edu/*'), 'generic site asks for that one origin only', details);
+  expect(/çalışmaz/.test(local.status) && local.button === null, 'extension pages are not "sites"', details);
+  return details;
+};
+
+S.platform_generic_html5_texttrack = async () => {
+  await resetSettings({ displayMode: 'dual', recordLessons: true });
+  const page = ctx.page;
+  await page.goto('about:blank');
+  await page.goto(`http://127.0.0.1:${PORTS.site}/html5/index.html`, { waitUntil: 'load' });
+  await page.waitForSelector('#ult-overlay-root', { timeout: 10000 });
+  await page.evaluate(() => { const v = document.getElementById('v'); v.currentTime = 0.2; return v.play(); });
+  await sleep(1500);
+  const samples = await sampleGeneric(page, 9000, () => {
+    const v = document.getElementById('v');
+    const c = v.textTracks[0].activeCues;
+    return c && c.length ? Array.from(c, (x) => x.text).join(' ') : '';
+  });
+  const j = await judge(samples);
+  const d = await tabDiag();
+  await page.evaluate(() => document.getElementById('v').pause());
+  await page.goto('about:blank'); // pagehide: the lesson is uploaded
+  await sleep(1500);
+  const lesson = await lessonByCourse(`127.0.0.1:${PORTS.site}`);
+  const details = Object.assign(j, { platform: d && d.platform, adapter: d && d.activeAdapter, lesson,
+    lastUpload: d && d.lastUpload, lessonKey: d && d.lessonKey,
+    allLessons: lesson ? undefined : (await libraryLessons()).map((l) => [l.platform, l.course_slug, l.external_id, l.segments]) });
+  expect(j.translatedCaptions >= 3 && j.wrongFrames === 0, 'generic page captions not translated correctly', details);
+  expect(d && d.platform === 'web' && d.activeAdapter === 'texttrack', 'generic page must use the text track', details);
+  expect(lesson && lesson.platform === 'web' && lesson.segments >= 3 && /^[0-9a-f]{8}$/.test(lesson.external_id), 'generic lesson not recorded', details);
+  return details;
+};
+
+S.platform_youtube_like_dom_mock = async () => {
+  await resetSettings({ displayMode: 'dual', recordLessons: false });
+  const page = ctx.page;
+  await page.goto('about:blank');
+  await page.goto(`http://127.0.0.1:${PORTS.site}/yt/watch.html?v=mockvideo1`, { waitUntil: 'load' });
+  await page.waitForSelector('#ult-overlay-root', { timeout: 10000 });
+  await page.evaluate(() => { const v = document.querySelector('video'); v.currentTime = 0.3; return v.play(); });
+  await sleep(6000); // a DOM source needs a few changes before it is trusted
+  const samples = await sampleGeneric(page, 9000, () => window.__ytShown);
+  const j = await judge(samples);
+  await page.evaluate(() => document.querySelector('video').pause());
+  const details = Object.assign(j, { note: 'ASSUMED YouTube markup on a local page' });
+  expect(j.strategies.includes('ytp') && j.translatedCaptions >= 2 && j.wrongFrames === 0, 'YouTube-style caption DOM not read', details);
+  return details;
+};
+
+S.platform_local_file_player = async () => {
+  await resetSettings({ displayMode: 'dual', recordLessons: true });
+  const srt = path.join(ctx.tmp, 'ders_1.srt');
+  const cues = [[0.5, 3.0, 'Hi everyone, and welcome back to the course.'], [3.0, 5.5, 'In this lecture we build a PID controller.'],
+    [5.5, 8.0, 'The proportional term reacts to the current error.'], [8.0, 10.5, 'The integral term removes the steady-state error.'],
+    [10.5, 13.0, 'The derivative term damps the oscillation.']];
+  const ts = (x) => { const ms = Math.round(x * 1000); return `00:00:${String(Math.floor(ms / 1000)).padStart(2, '0')},${String(ms % 1000).padStart(3, '0')}`; };
+  fs.writeFileSync(srt, cues.map(([a, b, t], i) => `${i + 1}\n${ts(a)} --> ${ts(b)}\n${t}\n`).join('\n'));
+  const player = await ctx.browser.newPage();
+  try {
+    await player.goto(`chrome-extension://${EXT_ID}/player.html`);
+    const [v] = await Promise.all([player.$('#video-file'), player.waitForSelector('#ult-overlay-root', { timeout: 10000 })]);
+    await v.uploadFile(path.join(SITE, 'media/lecture1.webm'));
+    await (await player.$('#sub-file')).uploadFile(srt);
+    await player.waitForFunction(() => document.getElementById('video').readyState >= 2 && document.querySelector('track'), { timeout: 10000 });
+    await player.evaluate(() => { const v = document.getElementById('video'); v.muted = true; v.currentTime = 0.2; return v.play(); });
+    await sleep(1200);
+    const samples = await sampleGeneric(player, 9000, () => {
+      const t = document.getElementById('video').textTracks[0];
+      const c = t && t.activeCues;
+      return c && c.length ? Array.from(c, (x) => x.text).join(' ') : '';
+    });
+    const j = await judge(samples);
+    const nativeShown = await player.evaluate(() => document.getElementById('video').textTracks[0].mode);
+    await player.evaluate(() => document.getElementById('video').pause());
+    await player.goto('about:blank'); // pagehide: upload
+    await sleep(1500);
+    const lesson = await lessonByCourse('local-files');
+    const details = Object.assign(j, { trackMode: nativeShown, lesson });
+    expect(j.translatedCaptions >= 3 && j.wrongFrames === 0, 'local file captions not translated', details);
+    expect(nativeShown === 'hidden', 'the browser must not draw the track under our overlay', details);
+    expect(lesson && lesson.platform === 'local' && lesson.title === 'lecture1.webm' && lesson.segments >= 3, 'local lesson not recorded', details);
+    return details;
+  } finally {
+    await player.close().catch(() => {});
+    await ctx.page.bringToFront().catch(() => {});
+  }
+};
+
+/** Start everything (static mock site, fake/real Ollama, backend, Chrome + extension).
+ * Shared with tests/e2e/stability.js. */
+async function setup() {
   ctx.tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'ult-e2e-'));
   log('temp dir', ctx.tmp, REAL ? '(REAL qwen3:8b)' : '(fake Ollama)');
   const site = await staticServer();
@@ -1303,6 +1758,11 @@ async function main() {
 
   const meta = { chrome: await ctx.browser.version(), model: REAL ? 'qwen3:8b (real, local Ollama)' : 'fake Ollama ([TR] echo)',
     started: new Date().toISOString(), target: 'LOCAL MOCK PLAYER (not udemy.com)' };
+  return { site, meta };
+}
+
+async function main() {
+  const { site, meta } = await setup();
   for (const [name, fn] of Object.entries(S)) await scenario(name, fn);
 
   const outDir = path.join(__dirname, 'results');
@@ -1323,4 +1783,10 @@ function cleanup() {
   if (ctx.tmp && !process.env.E2E_KEEP_TMP) fs.rmSync(ctx.tmp, { recursive: true, force: true });
 }
 
-main().then((code) => { cleanup(); process.exit(code); }, (e) => { console.error(e); cleanup(); process.exit(2); });
+module.exports = { ctx, PORTS, REAL, EXT_ID, ROOT, sleep, log, setup, cleanup, openLecture, seek, play, pause, sample,
+  analyse, resetSettings, setSettings, backendApi, tabDiag, lectureTabId, withPopup, asrFromPopup, asrSnapshot,
+  e2eSpeechFixture, asrBackendReady, expectedFor, clearAllCaches };
+
+if (require.main === module) {
+  main().then((code) => { cleanup(); process.exit(code); }, (e) => { console.error(e); cleanup(); process.exit(2); });
+}

@@ -68,5 +68,24 @@
 | `chrome.runtime.sendMessage` | popup → worker | `getStatus` · `clearCache` · `warmup` | Yalnızca `sender.origin === chrome-extension://<id>` (content script'ler reddedilir) |
 | `chrome.storage.local` | popup ↔ content/worker | `settings` (doğrulanır: `sanitizeSettings`) · `apiToken` | Google hesabıyla senkronize edilmez; token yalnızca worker'da kullanılır |
 | HTTP | worker → backend | `/health` · `/api/*` + `X-ULT-Token` | Host/Origin/token/boyut kontrolleri (`backend/security.py`) |
+| `chrome.runtime.sendMessage` (v0.4.1) | popup → worker | `asrStart {tabId, model, device}` · `asrStop` (durum `getStatus.asr` içinde) | Yalnızca eklenti sayfaları; `asrStart` öncesi popup, kullanıcının tıklamasıyla `tabCapture`/`offscreen` iznini ister |
+| `chrome.runtime.sendMessage` (v0.4.1) | worker ↔ offscreen | `{target:'offscreen', type:'asr-start', streamId}` · `asr-stop` · offscreen → worker `{type:'asr-chunk', seq, pcm16_b64, captureEnd, rms}` (2 sn, 16 kHz) | `asr-chunk` yalnızca `offscreen.html` URL'sinden kabul edilir; ses diske yazılmaz |
+| Port komutu (v0.4.1) | worker → content | `{cmd:'mediaClock'}` → `{t, rate, paused, at}` · `{cmd:'asrCues', cues[]}` · `{cmd:'asrState', active, model, device}` | Whisper cue'ları `WhisperAdapter` (en düşük öncelik) üzerinden aynı çeviri hattına girer; gösterge `#ult-overlay-root[data-asr]` |
+| HTTP (v0.4.1) | worker → backend | `POST /api/asr/sessions` · `POST /api/asr/sessions/{id}/chunk` (≤1 MiB, base64 PCM16) · `DELETE /api/asr/sessions/{id}` · `GET /api/asr/status` | Aynı token/Origin kontrolleri; parça yolu için ayrı boyut sınırı |
+
+## Ses tanıma (Whisper) akışı (v0.4.1)
+1. Popup → kullanıcı tıklar → `chrome.permissions.request(tabCapture, offscreen)` → worker `asrStart`.
+2. Worker: `POST /api/asr/sessions` (model yüklenir; cihaz kararı `decide_device`: boş VRAM − ihtiyaç ≥ marj ve sıcaklık < eşik ise GPU, değilse CPU int8) → `tabCapture.getMediaStreamId` → offscreen belge.
+3. Offscreen: sekme sesi → `AudioContext` (ses hoparlöre de gider) → `AudioWorklet` → 16 kHz PCM16 → 2 sn'de bir worker'a.
+4. Worker: içerik betiğinden `mediaClock` (zaman, hız, duraklatma, seeking) ve gerçek altyazı durumunu (`realCaptionShown`, `realCaptionAgeMs`) alır.
+   - Bunları parçanın konuşma oranıyla birlikte `SourceStateMachine`'e (`lib/source-state.js`) verir.
+   - Yalnızca `processAudio` olan durumlarda parça backend'e gider.
+   - `SOURCE_UNCERTAIN` sırasında üretilen cue'lar bekletilir; Whisper devralırsa son 6 sn'lik olanlar gösterilir.
+   - Video zamanı = parçanın bitişi (yakalama gecikmesi × oynatma hızı).
+5. Backend `AsrSession`: ara bellek + VAD (silero; yoksa enerji) → sessizlikle biten ya da 8 sn'yi aşan konuşma bölgeleri → faster-whisper (tek tek, iş parçacığında, zaman aşımı, CUDA OOM'da CPU'ya dönüş) → video zamanına eşlenmiş cue'lar. Atlama (seek) tespit edilirse ara bellek sıfırlanır.
+6. Cue'lar içerik betiğine → `WhisperAdapter` → controller → Qwen3 çevirisi (canlı öncelik) → overlay + transkript kaydı.
+
+## Not doğruluk etiketleri (v0.4.1)
+`backend/notes.py`: çıkarım (2 çağrı/parça, her iddia için birebir İngilizce `quote`; her çağrıdan sonra checkpoint) → `ground_chunk` (+ `anchor_check`: sayılar, tanımlayıcılar, adlar, karşıt kavramlar; modelden bağımsız) (alıntı transkriptte bulanık kelime eşleşmesiyle aranır; bulunamazsa zaman damgasındaki ±2 satır) → `build_entail_messages` ile 6'lık gruplar halinde anlam kontrolü (`supported/partial/unsupported`) → `apply_verdict` → `collect` (etikete göre bölümler) → özet yalnızca `SOURCE_PARAPHRASED` maddelerden, sonra özet de kontrol edilir. Terim ve kod birebir eşleşmeyle `SOURCE_EXTRACTED` olur. Tüm çağrılar `PRIORITY_BACKGROUND` + önalımlı.
 
 Hata kodları backend → worker → content zinciri boyunca korunur: `backend_unreachable`, `unauthorized`, `ollama_unavailable`, `model_timeout`, `model_not_found`, `translation_failed`, `client_timeout`, `aborted`.

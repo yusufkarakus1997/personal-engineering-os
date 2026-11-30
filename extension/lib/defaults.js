@@ -22,8 +22,13 @@
     sentenceMerge: true,
     hideNative: true,
     recordLessons: true, // store the timestamped transcript locally (for lecture notes)
+    autoNotes: true, // v0.4.1: when a lesson ends / is left, queue its notes (run only while the GPU is free)
     debug: false,
   });
+
+  // Test builds (tests/e2e) set this to true to replace tab capture with an
+  // <audio> element. Always false in the shipped extension.
+  ULT.TEST_AUDIO = false;
 
   ULT.LIMITS = Object.freeze({
     maxTextChars: 1000,

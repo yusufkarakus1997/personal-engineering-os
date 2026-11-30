@@ -83,14 +83,39 @@ class Handler(BaseHTTPRequestHandler):
         if "study notes" in system:  # v0.4 lecture notes
             lines = re.findall(r"\[s=([0-9.]+)\] (.*)", user)
             content = json.dumps({
-                "summary": ["Bu bölümde: " + lines[0][1][:60]] if lines else [],
-                "key_points": [{"text": "Nokta: " + txt[:50], "t": float(t)} for t, txt in lines[:2]],
+                "key_points": [{"text": "Nokta: " + txt[:50], "quote": txt[:80], "t": float(t)} for t, txt in lines[:2]],
                 "concepts": [], "formulas": [], "algorithms": [], "code": [],
                 "terms": [{"en": "node", "tr": "node", "t": float(t)} for t, txt in lines if "node" in txt.lower()][:1],
-                "objectives": ["Dersi anlamak"], "prerequisites": [],
+                "objectives": [{"text": "Dersi anlamak", "quote": lines[0][1][:80], "t": float(lines[0][0])}] if lines else [],
+                "prerequisites": [], "explanations": [{"topic": "Arka plan", "text": "Model açıklaması (test)."}],
             })
             return self._json(200, {"model": payload.get("model"), "message": {"role": "assistant", "content": content}, "done": True})
-        if system.startswith("Combine the given Turkish summary"):
+        if system.startswith("You write a short quiz"):  # v0.7 quiz grounded in the first transcript lines
+            lines = re.findall(r"\[s=([0-9.]+)\] (.*)", user)
+            items = []
+            for t, txt in lines[:2]:
+                words = txt.split()
+                if len(words) >= 5:
+                    items.append({"type": "mcq", "question": "Derste ne söylendi?", "options": ["A şıkkı", "B şıkkı", "C şıkkı", "D şıkkı"],
+                                  "answer_index": 0, "quote": " ".join(words[:8]), "t": float(t), "explanation": "Test."})
+            if lines:
+                items.append({"type": "open", "question": "Kendi cümlelerinle özetle.", "model_answer": "Örnek cevap.",
+                              "quote": " ".join(lines[0][1].split()[:8]), "t": float(lines[0][0])})
+            content = json.dumps({"items": items})
+            return self._json(200, {"model": payload.get("model"), "message": {"role": "assistant", "content": content}, "done": True})
+        if system.startswith("Turn the learner's question"):  # v0.6 knowledge: keywords
+            content = json.dumps({"keywords": ["publisher", "node"]})
+            return self._json(200, {"model": payload.get("model"), "message": {"role": "assistant", "content": content}, "done": True})
+        if system.startswith("You answer a learner's question"):  # v0.6 knowledge: cite passage 1
+            n = len(re.findall(r'<passage n="', user))
+            content = json.dumps({"course_answer": "Derste publisher node yazılıyor [1]." if n else "", "citations": [1] if n else [],
+                                  "insufficient": not n, "general_knowledge": ""})
+            return self._json(200, {"model": payload.get("model"), "message": {"role": "assistant", "content": content}, "done": True})
+        if system.startswith("You verify Turkish note items"):  # v0.4.1 entailment check: everything supported
+            ids = re.findall(r'<item id="(\d+)">', user)
+            content = json.dumps({"results": [{"id": int(i), "verdict": "supported"} for i in ids]})
+            return self._json(200, {"model": payload.get("model"), "message": {"role": "assistant", "content": content}, "done": True})
+        if system.startswith("Combine the given Turkish"):
             return self._json(200, {"model": payload.get("model"), "message": {"role": "assistant", "content": json.dumps({"summary": "Birleşik özet."})}, "done": True})
         if payload.get("format"):
             items = json.loads(user.split("<items>\n")[1].split("\n</items>")[0])

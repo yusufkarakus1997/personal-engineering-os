@@ -91,9 +91,19 @@
     <label class="toggle"><input type="checkbox" id="sentenceMerge"><span>Cümle birleştirme</span></label>
     <label class="toggle"><input type="checkbox" id="hideNative"><span>Udemy'nin kendi altyazısını gizle</span></label>
     <label class="toggle"><input type="checkbox" id="recordLessons"><span>Ders kaydı (notlar için, yalnızca yerel)</span></label>
+    <label class="toggle"><input type="checkbox" id="autoNotes"><span>Ders bitince notları otomatik üret (GPU boşken)</span></label>
     <div class="buttons">
       <button type="button" id="btn-warmup" class="btn">Modeli ısıt</button>
       <button type="button" id="btn-clear" class="btn danger">Cache temizle</button>
+    </div>
+  </section>
+
+  <section class="group" id="site-box">
+    <h2>Bu site</h2>
+    <p class="hint" id="site-status">…</p>
+    <div class="buttons">
+      <button type="button" id="btn-site" class="btn" hidden>Bu sitede etkinleştir</button>
+      <button type="button" id="btn-player" class="btn">Yerel video aç</button>
     </div>
   </section>
 
@@ -105,6 +115,19 @@
     </div>
     <div class="buttons"><button type="button" id="btn-notes" class="btn">Ders notlarını aç</button></div>
   </section>
+
+  <details class="group" id="asr-box">
+    <summary>Ses tanıma (Whisper) — altyazısız videolar için</summary>
+    <p class="hint">Yalnızca bu sekmenin oynatılan sesi yakalanır ve <b>yalnızca bu bilgisayardaki</b> Whisper'a gönderilir. Mikrofon kullanılmaz. Video sesi kesilmez. Çalışırken sekmede kırmızı "● Whisper" göstergesi ve eklenti simgesinde REC görünür. Normal altyazı varsa ses işlenmez. Gecikme normal altyazı çevirisinden yüksektir (konuşma bitmeden yazıya dökülemez). İlk kullanımda Chrome izin sorar; izin verdikten sonra bu pencere kapanırsa düğmeye bir kez daha basın.</p>
+    <div class="row"><label for="asr-model">Model</label>
+      <select id="asr-model"><option value="base.en">base.en (hızlı)</option><option value="small.en">small.en (daha doğru)</option></select></div>
+    <div class="row"><label for="asr-device">Cihaz</label>
+      <select id="asr-device"><option value="auto">Otomatik (VRAM'e göre)</option><option value="cpu">CPU</option><option value="cuda">GPU</option></select></div>
+    <div class="row"><label for="asr-latency">Gecikme</label>
+      <select id="asr-latency"><option value="balanced">Dengeli (daha doğru)</option><option value="low">Düşük (yarım cümleler, daha çok hata)</option></select></div>
+    <div class="buttons"><button type="button" id="btn-asr" class="btn">Ses tanımayı başlat</button></div>
+    <p class="hint" id="asr-status"></p>
+  </details>
 
   <details class="group" id="test-box">
     <summary>Test çevirisi</summary>

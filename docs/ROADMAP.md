@@ -36,7 +36,7 @@ Denetim, baseline testleri, kaynak ölçümü, teknik borç listesi, geri dönü
 - Eklenecek: popup debug paneli (11 alan), bağımsız test çevirisi düğmesi, overlay yokken yerel altyazıyı gizlememe güvencesi.
 - **Kabul:** otomatik testler yeşil. Gerçek Udemy'de video altı modu kullanıcı tarafından doğrulanırsa `VERIFIED`.
 
-### Phase 2: V0.2.0 Akıllı çeviri motoru
+### Phase 2: V0.2.0 Akıllı çeviri motoru (`IMPLEMENTED`)
 - Çalışma modları:
   - **Fast:** canlı, kısa bağlam, ön çeviri dar.
   - **Balanced:** cümle birleştirme + adaptif ileri bakış.
@@ -50,7 +50,7 @@ Denetim, baseline testleri, kaynak ölçümü, teknik borç listesi, geri dönü
   - Öncelik sınıfları: canlı > ön çeviri > özet/arka plan
 - **Kabul:** v0.1.1 benchmark'ıyla karşılaştırmalı rapor. Canlı p50 gerilemesi ≤ %10. Tüm testler yeşil.
 
-### Phase 3: V0.3.0 Yerel konuşma tanıma (`BLOCKED`: onay)
+### Phase 3: V0.3.0 Yerel konuşma tanıma (`IMPLEMENTED`, 0.4.1 ile teslim; gerçek tabCapture `MANUAL_REQUIRED`)
 - Mimari: sekme sesi (`chrome.tabCapture` + offscreen document, yalnızca kullanıcı jestiyle) → PCM parçaları → backend (WebSocket, loopback) → VAD + kayan pencere → faster-whisper → İngilizce transkript → Qwen3 → overlay.
 - **Onay gerekenler:**
   - `faster-whisper` + `ctranslate2` kurulumu (.venv içine). CUDA için `nvidia-cublas-cu12`/`cudnn` wheel'leri ~1–3 GB disk.
@@ -64,7 +64,7 @@ Denetim, baseline testleri, kaynak ölçümü, teknik borç listesi, geri dönü
 - Önce yerel test sesleriyle (ffmpeg TTS yok → sentetik konuşma için `espeak-ng` var mı kontrol edilecek; yoksa onaylı küçük bir örnek ses).
 - DRM korumalı içerikte ses yakalanamazsa açık hata. Mikrofon kullanılmaz.
 
-### Phase 4: V0.4.0 Otomatik ders notları
+### Phase 4: V0.4.0 Otomatik ders notları (`IMPLEMENTED`; 0.4.1: doğruluk etiketleri, iş yönetimi)
 - Ders oturumu kaydı:
   - zaman damgalı EN/TR transkript (tamamen yerel, SQLite)
   - kullanıcı notları (zaman damgalı)
@@ -75,7 +75,7 @@ Denetim, baseline testleri, kaynak ölçümü, teknik borç listesi, geri dönü
 - Dışa aktarma: Markdown. PDF için sistem Chrome'u headless `--print-to-pdf` ile kullanılır (yeni bağımlılık gerektirmez).
 - Notlardan video zamanına dönüş: eklenti mesajı ile `video.currentTime`.
 
-### Phase 5: V0.5.0 Çoklu platform
+### Phase 5: V0.5.0 Çoklu platform (`IMPLEMENTED` yerel test sayfalarında; gerçek siteler `MANUAL_REQUIRED`)
 - `PlatformAdapter` arayüzü: video/altyazı/transkript keşfi, meta veri, SPA, tam ekran.
 - Platformlar: Udemy, YouTube, Coursera, genel HTML5, yerel dosyalar.
   - Yerel dosyalar dashboard oynatıcısında açılır (`<input type=file>`, dosya sunucuya yüklenmez).

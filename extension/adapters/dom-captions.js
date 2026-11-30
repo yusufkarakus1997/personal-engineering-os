@@ -32,6 +32,8 @@
     { id: 'well-text', sel: '[class*="well--text"]', conf: 2, hide: true },
     { id: 'well-container', sel: '[class*="well--container"]', conf: 2, hide: true },
     { id: 'vjs', sel: '.vjs-text-track-display .vjs-text-track-cue', conf: 2, hide: true },
+    // v0.5.0 YouTube (public player markup; NOT verified on youtube.com here → MANUAL_REQUIRED)
+    { id: 'ytp', sel: '.ytp-caption-window-container .ytp-caption-segment', conf: 2, hide: true },
     { id: 'shaka', sel: '.shaka-text-container', conf: 2, hide: true },
     { id: 'caption-purpose', sel: '[data-purpose*="caption" i]', conf: 1, hide: false, strict: true },
     { id: 'caption-class', sel: '[class*="caption" i][class*="cue" i], [class*="caption" i][class*="text" i], [class*="subtitle" i]', conf: 1, hide: false, strict: true },

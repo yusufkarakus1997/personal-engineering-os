@@ -15,6 +15,8 @@
  *   under-purpose  ASSUMED: [data-purpose="captions-cue-text"] in a box below the video
  *   under-unknown  ASSUMED worst case: hashed classes without any caption hint
  *   both           same cue in the over-video container AND under-video (well)
+ *   none           v0.3: captions switched off and no transcript panel (a lecture
+ *                  without captions; only the user-started Whisper can help)
  * In every under-* mode the over-video display container stays in the DOM but
  * EMPTY, as observed by the user on real Udemy. The under-video markup itself
  * is a guess and is NOT a verified copy of Udemy.
@@ -23,7 +25,7 @@
   'use strict';
   const params = new URLSearchParams(location.search);
   const MODE = params.get('mode') === 'track' ? 'track' : 'dom';
-  const PLACEMENTS = ['over', 'under-well', 'under-purpose', 'under-unknown', 'both'];
+  const PLACEMENTS = ['over', 'under-well', 'under-purpose', 'under-unknown', 'both', 'none'];
   let placement = PLACEMENTS.includes(params.get('captions')) ? params.get('captions') : 'over';
   let player = null;
 
@@ -123,17 +125,17 @@
       if (placement !== renderedPlacement) {
         // Settings change: unmount the under-video box, re-layout the player.
         under.replaceChildren();
-        if (placement !== 'over') under.appendChild(underBox(placement));
+        if (placement !== 'over' && placement !== 'none') under.appendChild(underBox(placement));
         root.dataset.mockPlacement = placement;
         renderedPlacement = placement;
       }
       current = idx;
-      const text = idx >= 0 ? lec.cues[idx][2] : '';
+      const text = idx >= 0 && placement !== 'none' ? lec.cues[idx][2] : '';
       player.shownText = text;
       caps.replaceChildren();
       const box = under.firstElementChild;
       if (box) box.replaceChildren();
-      if (idx >= 0) {
+      if (idx >= 0 && placement !== 'none') {
         if (placement === 'over' || placement === 'both') {
           const el = document.createElement('div');
           el.setAttribute('data-purpose', 'captions-cue-text');

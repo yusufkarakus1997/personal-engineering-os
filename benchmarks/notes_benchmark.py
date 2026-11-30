@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""v0.4.0: lecture-notes generation on the real local qwen3:8b.
+"""v0.4.0/v0.4.1: lecture-notes generation (with accuracy labels) on the real local qwen3:8b.
 
 1. Idle: generate notes for the 40-line robotics corpus (3 s per line).
 2. Worst case: force generation while live captions keep arriving every 2 s,
@@ -97,7 +97,9 @@ async def run() -> dict:
         during: list[float] = []
         stop = asyncio.Event()
         t0 = time.perf_counter()
-        nid2 = (await api.post(f"/api/library/lessons/{lid}/notes", json={"force": True})).json()["notes_id"]
+        # regenerate: v0.4.1 would otherwise return the notes already done for this transcript
+        nid2 = (await api.post(f"/api/library/lessons/{lid}/notes", json={"force": True, "regenerate": True})).json()["notes_id"]
+        assert nid2 != nid, "forced run must be a new job"
         await asyncio.sleep(1.5)  # a notes call is on the GPU now
         task = asyncio.create_task(live_loop(api, lines, stop, during, "during"))
         await asyncio.sleep(40)
@@ -129,6 +131,8 @@ def main():
           f"- transcript {r['segments']} lines · load average {r['load_avg']}",
           f"- idle generation: **{i['seconds']} s**, {i['stats']['chunks']} chunk(s), {i['stats']['model_calls']} call(s), "
           f"dropped unsupported {i['stats']['dropped_unsupported']}",
+          f"- accuracy labels: {i['stats'].get('labels')} · entailment verdicts {i['stats'].get('entailment')} · "
+          f"evidence found by {i['stats'].get('evidence')}",
           f"- items kept: {i['counts']}",
           f"- live latency baseline p50 {l['baseline']['p50']} / p95 {l['baseline']['p95']} / max {l['baseline']['max']} ms",
           f"- live latency during FORCED notes p50 {l['during_forced_notes']['p50']} / p95 {l['during_forced_notes']['p95']} / "
@@ -136,7 +140,7 @@ def main():
           f"notes finished {l['forced_notes_seconds']} s after start ({l['forced_status']})",
           "\n## Generated Markdown (head)\n", "```markdown", r["markdown_head"], "```"]
     (RESULTS / f"notes_{stamp}.md").write_text("\n".join(md) + "\n")
-    print("\n".join(md[:7]))
+    print("\n".join(md[:8]))
 
 
 if __name__ == "__main__":

@@ -27,3 +27,25 @@ ul.plain { list-style:none; padding:0; } ul.plain li { margin:4px 0; }
 .hint { color:var(--muted); }
 .note-form { display:flex; gap:6px; } .note-form input { flex:1; background:var(--panel); border:1px solid var(--line); color:var(--text); border-radius:8px; padding:6px 8px; }
 .verify { color:var(--muted); font-size:12px; border-left:3px solid var(--line); padding-left:8px; }
+/* v0.4.1 accuracy labels */
+.badge { display:inline-block; font:10.5px ui-monospace,monospace; padding:0 5px; border-radius:4px; border:1px solid var(--line); vertical-align:1px; cursor:help; }
+.badge.source_extracted { color:#8ee6a8; border-color:#2f6b43; }
+.badge.source_paraphrased { color:#9cc8ff; border-color:#2f4f7a; }
+.badge.ai_explanation { color:#ffd58a; border-color:#7a5c22; }
+.badge.unverified { color:#ff9e9e; border-color:#7a2f2f; }
+.evidence { color:var(--muted); font-size:12.5px; margin:2px 0 6px 14px; }
+.legend { display:flex; flex-direction:column; gap:2px; color:var(--muted); font-size:12px; border:1px solid var(--line); border-radius:8px; padding:8px 10px; margin-top:8px; }
+.section.ai h3 { color:#ffd58a; } .section.unverified h3 { color:#ff9e9e; }
+.section.unverified li { color:var(--muted); }
+/* v0.6 knowledge base */
+.kbar { display:flex; gap:6px; align-items:center; padding:10px 20px; border-bottom:1px solid var(--line); flex-wrap:wrap; }
+.kbar input[type=search] { flex:1; min-width:260px; background:var(--panel); border:1px solid var(--line); color:var(--text); border-radius:8px; padding:7px 10px; }
+.kgen { color:var(--muted); font-size:12.5px; }
+.kres { padding:6px 24px 14px; border-bottom:1px solid var(--line); max-height:48vh; overflow:auto; }
+.evidence.tr { font-style:italic; }
+/* v0.7 study */
+.card { border:1px solid var(--line); border-radius:8px; padding:10px 12px; margin:8px 0; background:var(--panel); }
+.card-front { font-weight:600; margin-bottom:6px; } .card-back { margin:6px 0; color:#cfe3ff; }
+.btn.opt { display:block; width:100%; text-align:left; margin:4px 0; }
+.btn.right { border-color:#2f6b43; color:#8ee6a8; } .btn.wrong { border-color:#7a2f2f; color:#ff9e9e; }
+#self-rate { background:var(--panel); color:var(--text); border:1px solid var(--line); border-radius:6px; }

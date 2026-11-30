@@ -92,7 +92,27 @@ class Settings(BaseModel):
     max_session_body_bytes: int = Field(512 * 1024, ge=1024)
     notes_idle_s: float = Field(20.0, ge=0)  # live translation must be idle this long
     notes_max_gpu_temp: int = Field(85, ge=50, le=100)
+    notes_poll_s: float = Field(1.0, gt=0, le=30)  # how often a waiting job re-checks
+    notes_retries: int = Field(3, ge=0, le=10)  # model errors per call before the job fails (checkpoint kept)
+    notes_retry_base_s: float = Field(5.0, ge=0)  # backoff 5 s, 15 s, 45 s
+    auto_notes_min_segments: int = Field(8, ge=1)  # lesson-end auto notes need at least this much transcript
     chrome_path: str | None = None  # for PDF export (default: google-chrome on PATH)
+
+    # --- Speech recognition (v0.3.0, optional) ----------------------------
+    asr_model: str = Field("base.en", pattern=r"^[a-z0-9.\-]+$")
+    asr_device: str = Field("auto", pattern=r"^(auto|cpu|cuda)$")
+    asr_cpu_threads: int = Field(4, ge=1, le=64)  # keep CPU free for other workloads
+    asr_compute_cpu: str = "int8"
+    asr_compute_gpu: str = "int8_float16"
+    asr_models_dir: Path = PROJECT_ROOT / "models" / "whisper"
+    asr_vram_margin_mib: int = Field(1024, ge=0, le=8192)
+    asr_max_segment_s: float = Field(8.0, ge=2.0, le=30.0)
+    asr_min_silence_ms: int = Field(500, ge=100, le=3000)
+    asr_beam_size: int = Field(1, ge=1, le=5)
+    asr_timeout_s: float = Field(60.0, gt=0)
+    asr_prompt: str | None = None  # None = built-in technical vocabulary prompt, "" = none
+    max_asr_body_bytes: int = Field(1024 * 1024, ge=1024)
+    max_document_body_bytes: int = Field(4 * 1024 * 1024 + 65536, ge=1024)  # v0.6: documents (PDF as base64)
     log_file: Path | None = None  # rotating log (start.sh sets logs/backend.log)
     log_max_bytes: int = Field(5 * 1024 * 1024, ge=64 * 1024)
     log_backups: int = Field(3, ge=1, le=20)

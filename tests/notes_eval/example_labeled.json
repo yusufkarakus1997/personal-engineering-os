@@ -1,0 +1,28 @@
+{
+ "format": "ult-notes-eval/1",
+ "source": {"kind": "example", "id": "mock-lecture-1001", "title": "ROS 2 publisher (mock lecture 1)", "license": "project test data", "attribution": "written for the test suite"},
+ "note": "FORMAT EXAMPLE ONLY: labels written by the developer for the unit tests. Not a human reference measurement.",
+ "pipeline": {"stats": null},
+ "labeller": "example",
+ "transcript": [
+  {"t": 0.5, "en": "Hi everyone, and welcome back to the course."},
+  {"t": 2.8, "en": "In this lecture we are going to create"},
+  {"t": 5.0, "en": "our first ROS 2 publisher node in Python."},
+  {"t": 12.0, "en": "The forward kinematics maps the joint angles"},
+  {"t": 14.6, "en": "to the end effector pose."},
+  {"t": 24.2, "en": "Now we publish the message on the /chatter topic"},
+  {"t": 26.6, "en": "every 500 milliseconds using a timer callback."}
+ ],
+ "items": [
+  {"id": 0, "category": "key_points", "text": "Python ile ilk ROS 2 publisher node'u oluşturulur.", "t": 5.0, "pipeline_label": "SOURCE_PARAPHRASED", "pipeline_reason": null, "evidence": "our first ROS 2 publisher node in Python.", "human": "supported", "human_t": 5.0},
+  {"id": 1, "category": "key_points", "text": "İleri kinematik eklem açılarından uç işlevci pozunu hesaplar.", "t": 12.0, "pipeline_label": "SOURCE_PARAPHRASED", "pipeline_reason": null, "evidence": "The forward kinematics maps the joint angles", "human": "supported", "human_t": 14.6},
+  {"id": 2, "category": "key_points", "text": "Mesaj her 500 ms'de /chatter topic'ine yayınlanır.", "t": 30.0, "pipeline_label": "SOURCE_PARAPHRASED", "pipeline_reason": null, "evidence": "every 500 milliseconds using a timer callback.", "human": "supported", "human_t": 24.2},
+  {"id": 3, "category": "concepts", "text": "Timer callback: QoS derinliği 10 olan bir kuyruk kullanır.", "t": 26.6, "pipeline_label": "SOURCE_PARAPHRASED", "pipeline_reason": null, "evidence": "every 500 milliseconds using a timer callback.", "human": "unsupported", "human_t": null},
+  {"id": 4, "category": "key_points", "text": "Ters kinematik de aynı derste çözülür.", "t": 14.6, "pipeline_label": "UNVERIFIED", "pipeline_reason": "not_supported", "evidence": "to the end effector pose.", "human": "unsupported", "human_t": null},
+  {"id": 5, "category": "key_points", "text": "Derse hoş geldiniz denir.", "t": 0.5, "pipeline_label": "UNVERIFIED", "pipeline_reason": "model_check_only", "evidence": "Hi everyone, and welcome back to the course.", "human": "supported", "human_t": 0.5},
+  {"id": 6, "category": "terms", "text": "publisher", "t": 5.0, "pipeline_label": "SOURCE_EXTRACTED", "pipeline_reason": null, "evidence": "our first ROS 2 publisher node in Python.", "human": "supported", "human_t": 5.0},
+  {"id": 7, "category": "prerequisites", "text": "Temel Python bilgisi gerekir.", "t": null, "pipeline_label": "AI_EXPLANATION", "pipeline_reason": "not_supported", "evidence": null, "human": "ai_ok", "human_t": null},
+  {"id": 8, "category": "ai_explanation", "text": "rclpy, ROS 2'nin Python istemci kütüphanesidir.", "t": null, "pipeline_label": "AI_EXPLANATION", "pipeline_reason": null, "evidence": null, "human": "ai_ok", "human_t": null},
+  {"id": 9, "category": "key_points", "text": "Bir abonelik (subscriber) yazılır.", "t": 24.2, "pipeline_label": "UNVERIFIED", "pipeline_reason": "partially_supported", "evidence": "Now we publish the message on the /chatter topic", "human": null, "human_t": null}
+ ]
+}

@@ -2,6 +2,7 @@
 # Udemy Local Translator — kurulum (yalnızca proje dizini içinde, sudo gerektirmez).
 #   ./install.sh            backend (.venv) + token
 #   ./install.sh --e2e      + tarayıcı testleri için puppeteer-core (tests/e2e/node_modules)
+#   ./install.sh --asr      + yerel ses tanıma: faster-whisper (.venv) ve Whisper base.en/small.en (models/whisper)
 set -euo pipefail
 cd "$(dirname "$0")"
 ROOT="$(pwd)"
@@ -11,8 +12,8 @@ say()  { printf '\033[1;36m==>\033[0m %s\n' "$*"; }
 warn() { printf '\033[1;33m[uyarı]\033[0m %s\n' "$*"; }
 die()  { printf '\033[1;31m[hata]\033[0m %s\n' "$*" >&2; exit 1; }
 
-WITH_E2E=0
-for a in "$@"; do case "$a" in --e2e) WITH_E2E=1 ;; -h|--help) sed -n '2,5p' "$0"; exit 0 ;; *) die "bilinmeyen seçenek: $a" ;; esac; done
+WITH_E2E=0; WITH_ASR=0
+for a in "$@"; do case "$a" in --e2e) WITH_E2E=1 ;; --asr) WITH_ASR=1 ;; -h|--help) sed -n '2,6p' "$0"; exit 0 ;; *) die "bilinmeyen seçenek: $a" ;; esac; done
 
 say "Python kontrolü"
 command -v python3 >/dev/null || die "python3 bulunamadı"
@@ -54,6 +55,19 @@ if [ "$WITH_E2E" = 1 ]; then
   command -v npm >/dev/null || die "--e2e için Node.js/npm gerekli"
   say "E2E test bağımlılıkları (tests/e2e/node_modules, tarayıcı indirmez)"
   (cd tests/e2e && npm install --ignore-scripts --no-audit --no-fund --silent)
+fi
+
+if [ "$WITH_ASR" = 1 ]; then
+  say "Ses tanıma: faster-whisper (.venv içine, sürümler sabit)"
+  .venv/bin/python -m pip install --quiet -r requirements-asr.txt
+  say "Whisper modelleri (models/whisper, ~605 MB; ~/.cache kullanılmaz)"
+  mkdir -p models/whisper models/.hf
+  HF_HOME="$ROOT/models/.hf" HF_HUB_DISABLE_TELEMETRY=1 HF_HUB_DISABLE_PROGRESS_BARS=1 .venv/bin/python - <<'PY'
+import os
+from faster_whisper.utils import download_model
+for name in ("base.en", "small.en"):
+    print("  ", name, "->", download_model(name, cache_dir=os.path.abspath("models/whisper")))
+PY
 fi
 
 chmod +x start.sh stop.sh status.sh test.sh benchmark.sh doctor.sh backup.sh token.sh 2>/dev/null || true

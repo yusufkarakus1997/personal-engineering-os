@@ -138,3 +138,33 @@ async def test_repeated_subtitle_hits_cache(live):
 async def test_html_payload_is_plain_text(live):
     b = await _tr(live, "<b>Click</b> the <script>alert(1)</script> Run button.")
     assert "<script" not in b["translation"] and "<b>" not in b["translation"]
+
+
+# ------------------------------------------------ v0.6 knowledge (real model)
+KB_LESSON = {
+    "platform": "udemy", "course_slug": "live-control", "lesson_id": "9001", "lesson_title": "PID control basics",
+    "segments": [
+        {"start": 5.0, "end": 9.0, "en": "A PID controller has a proportional, an integral and a derivative term."},
+        {"start": 9.0, "end": 13.0, "en": "The integral term accumulates the error over time and removes the steady-state error."},
+        {"start": 13.0, "end": 17.0, "en": "The derivative term reacts to the rate of change and damps oscillations."},
+        {"start": 60.0, "end": 64.0, "en": "In ROS 2 we publish the command on the cmd_vel topic."},
+    ],
+}
+
+
+async def test_knowledge_answer_is_cited_and_from_the_lesson(live):
+    await live.post("/api/library/session", json=KB_LESSON)
+    r = (await live.post("/api/knowledge/ask", json={"question": "PID denetleyicide integral terimi ne işe yarar?"})).json()
+    _RECORDS.append({"knowledge_question": r["question"], "keywords": r["keywords"], "answer": r["course_answer"],
+                     "citations": r["citations"], "ms": r["ms"]})
+    assert r["found"] and not r["insufficient"], r
+    cited = [s for s in r["sources"] if s["n"] in r["citations"]]
+    assert any(s["t"] in (5.0, 9.0) for s in cited), r  # the integral line (or its neighbour) is cited
+    assert re.search(r"[çğıöşüÇĞİÖŞÜ]|hata|terim", r["course_answer"]), r  # Turkish answer
+
+
+async def test_knowledge_does_not_invent_when_nothing_matches(live):
+    await live.post("/api/library/session", json=KB_LESSON)
+    r = (await live.post("/api/knowledge/ask", json={"question": "Quaternion slerp interpolation in Unity animation?"})).json()
+    _RECORDS.append({"knowledge_question": r["question"], "found": r["found"], "answer": r["course_answer"]})
+    assert r["course_answer"] == "" and r["insufficient"], r

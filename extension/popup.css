@@ -139,3 +139,6 @@ footer { padding: 8px 16px 12px; color: var(--muted); text-align: right; }
 .test-out { margin: 8px 0 0; padding: 8px; border-radius: 8px; background: var(--panel); border: 1px solid var(--line); font-size: 12.5px; }
 .test-out small { display: block; color: var(--muted); margin-top: 4px; }
 #test-text { flex: 1; min-width: 0; background: var(--panel); border: 1px solid var(--line); color: var(--text); border-radius: 8px; padding: 7px 9px; font: inherit; }
+
+select { background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 4px 6px; font: inherit; grid-column: 2 / 4; }
+#btn-asr.rec { border-color: #d93025; color: #ff8a80; }

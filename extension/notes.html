@@ -11,6 +11,14 @@
     <h1>Ders Notları</h1>
     <span class="sub">Tamamen yerel · transkriptten üretilir</span>
   </header>
+  <section class="kbar" id="kbar">
+    <input type="search" id="kq" maxlength="500" placeholder="Derslerimde ve belgelerimde ara ya da soru sor…">
+    <button type="button" id="btn-search" class="btn">Ara</button>
+    <button type="button" id="btn-ask" class="btn primary">Sor</button>
+    <label class="kgen"><input type="checkbox" id="kgen"> modelin genel bilgisi de (ayrı bölümde)</label>
+    <label class="btn">Belge ekle<input type="file" id="kdoc" accept=".md,.txt,.py,.cpp,.hpp,.h,.c,.js,.ts,.launch,.xml,.yaml,.yml,.pdf" hidden></label>
+  </section>
+  <section class="kres" id="kres" hidden></section>
   <main class="layout">
     <aside class="list">
       <h2>Dersler</h2>
@@ -25,6 +33,7 @@
         </div>
         <div class="actions">
           <button id="btn-generate" class="btn primary">Notları üret</button>
+          <button id="btn-cancel" class="btn" hidden>İptal</button>
           <button id="btn-md" class="btn">Markdown</button>
           <button id="btn-pdf" class="btn">PDF</button>
           <button id="btn-delete" class="btn danger">Sil</button>
@@ -32,6 +41,18 @@
       </div>
       <p class="status" id="status"></p>
       <div id="notes"></div>
+      <div class="section study" id="study">
+        <h3>Çalış</h3>
+        <p class="hint" id="study-status"></p>
+        <div class="actions">
+          <button type="button" id="btn-cards" class="btn">Kartları oluştur</button>
+          <button type="button" id="btn-review" class="btn">Tekrar et</button>
+          <button type="button" id="btn-quiz" class="btn">Quiz üret</button>
+          <span class="hint">Bu dersi ne kadar anladım?</span>
+          <select id="self-rate"><option value="">—</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select>
+        </div>
+        <div id="study-area"></div>
+      </div>
       <h3>Kişisel notlarım</h3>
       <ul id="user-notes" class="plain"></ul>
       <h3>Zaman damgalı transkript</h3>

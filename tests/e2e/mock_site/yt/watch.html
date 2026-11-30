@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Mock video - YouTube</title>
+<style>body{font-family:sans-serif;background:#0f0f0f;color:#eee;margin:20px}
+#movie_player{position:relative;width:960px;height:540px;background:#000}
+video{width:960px;height:540px}
+.ytp-caption-window-container{position:absolute;left:0;right:0;bottom:48px;text-align:center;pointer-events:none}
+.ytp-caption-segment{background:rgba(8,8,8,.75);color:#fff;font-size:22px;padding:2px 6px}
+.caption-visual-line{display:block}</style></head>
+<body>
+  <!-- v0.5.0 ASSUMED YouTube caption markup (public player classes as commonly documented:
+       .ytp-caption-window-container > .caption-window > .captions-text > .caption-visual-line
+       > .ytp-caption-segment). NOT verified on youtube.com. -->
+  <div id="movie_player" class="html5-video-player">
+    <div class="html5-video-container"><video class="html5-main-video" src="/media/lecture1.webm" muted playsinline preload="auto"></video></div>
+    <div class="ytp-caption-window-container" id="ytp-caption-window-container"></div>
+  </div>
+  <script src="/cues.js"></script>
+  <script>
+    (function () {
+      const video = document.querySelector('video');
+      const box = document.getElementById('ytp-caption-window-container');
+      const cues = window.MOCK_LECTURES['1001'].cues;
+      let shown = -2;
+      window.__ytShown = '';
+      function lines(text) { // YouTube wraps long captions into several visual lines
+        const words = text.split(' ');
+        if (words.length < 8) return [text];
+        const half = Math.ceil(words.length / 2);
+        return [words.slice(0, half).join(' '), words.slice(half).join(' ')];
+      }
+      function render() {
+        requestAnimationFrame(render);
+        const t = video.currentTime;
+        const idx = cues.findIndex(([a, b]) => t >= a && t < b);
+        if (idx === shown) return;
+        shown = idx;
+        box.replaceChildren();
+        window.__ytShown = idx >= 0 ? cues[idx][2] : '';
+        if (idx < 0) return;
+        const win = document.createElement('div');
+        win.className = 'caption-window ytp-caption-window-bottom';
+        const ct = document.createElement('span');
+        ct.className = 'captions-text';
+        for (const ln of lines(cues[idx][2])) {
+          const vl = document.createElement('span');
+          vl.className = 'caption-visual-line';
+          const seg = document.createElement('span');
+          seg.className = 'ytp-caption-segment';
+          seg.textContent = ln; // text only
+          vl.append(seg);
+          ct.append(vl);
+        }
+        win.append(ct);
+        box.append(win);
+      }
+      requestAnimationFrame(render);
+    })();
+  </script>
+</body>
+</html>
