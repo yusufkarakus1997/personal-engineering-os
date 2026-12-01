@@ -1431,6 +1431,33 @@ S.studio_os_labs = async () => {
   });
 };
 
+S.studio_os_work = async () => {
+  // V1.6–V1.9 pages: mentor, hardware, projects, venture, career, portfolio
+  const p = await backendPost('/api/os/projects/e/project', { title: 'E2E sentetik robot', tags: ['ros2'] });
+  await backendPost('/api/os/projects/e/risk', { title: 'Batarya ısınması', project_id: p.id, likelihood: 4, impact: 5 });
+  await backendPost('/api/os/hardware/e/item', { title: 'Sentetik LiDAR', category: 'lidar', quantity: 1 });
+  const routes = ['mentor/session', 'mentor/challenge', 'mentor/exam', 'mentor/interview', 'mentor/code', 'mentor/stats',
+    'hardware/inventory', 'hardware/calc', 'projects', `projects/${p.id}/dashboard`, `projects/${p.id}/risk`, `projects/${p.id}/fmea`,
+    'venture', 'career/competencies', 'career/posting', 'career/self', 'portfolio'];
+  return studioVisit(routes, async (page) => {
+    await page.evaluate(() => { location.hash = '#/mentor/challenge'; });
+    await page.waitForFunction(() => [...document.querySelectorAll('#view button')].some((b) => b.textContent === 'Yeni görev'), { timeout: 10000, polling: 200 });
+    await clickButton(page, 'Yeni görev');
+    await page.waitForFunction(() => /İstenen:/.test(document.getElementById('view').textContent), { timeout: 10000, polling: 200 });
+    await page.evaluate(() => { location.hash = '#/hardware/calc'; });
+    await page.waitForFunction(() => [...document.querySelectorAll('#view button')].some((b) => b.textContent === 'Hesapla'), { timeout: 10000, polling: 200 });
+    await clickButton(page, 'Hesapla');
+    await page.waitForFunction(() => /Tasarım riski kontrolleri|Formüller/.test(document.getElementById('view').textContent), { timeout: 10000, polling: 200 });
+    // fast navigation must not let a slow page draw over the next one
+    await page.evaluate(() => { location.hash = '#/career/competencies'; location.hash = '#/projects'; });
+    await page.waitForFunction(() => document.getElementById('title').textContent === 'Proje merkezi' && /E2E sentetik robot/.test(document.getElementById('view').textContent), { timeout: 10000, polling: 200 });
+    await new Promise((r) => setTimeout(r, 800));
+    const still = await page.evaluate(() => /E2E sentetik robot/.test(document.getElementById('view').textContent) && !/Kanıt puanı/.test(document.getElementById('view').textContent));
+    expect(still, 'a previous page rendered over the current one');
+    return { fast_nav_ok: still };
+  });
+};
+
 S.ollama_down_and_recovery = async () => {
   if (REAL) return { skipped: 'real model mode' };
   await resetSettings({ displayMode: 'dual' });

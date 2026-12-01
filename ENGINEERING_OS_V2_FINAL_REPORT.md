@@ -1,6 +1,6 @@
 # Personal Engineering OS — V2.0 son raporu (çalışma boyunca güncellenir)
 
-> **Durum:** ÇALIŞMA SÜRÜYOR. Son güncelleme: 2026-12-01, V1.1–V1.5 tamamlandı.
+> **Durum:** ÇALIŞMA SÜRÜYOR. Son güncelleme: 2026-12-01, V1.1–V1.9 tamamlandı.
 > Bu dosya her sürüm sonunda güncellenir. Sayılar yalnızca gerçek çalıştırmalardan alınır.
 
 ## 1. Yönetici özeti
@@ -13,6 +13,10 @@
   - V1.3: Robotik ve simülasyon laboratuvarı
   - V1.4: Bilgi grafiği
   - V1.5: Akademik araştırma
+  - V1.6: Mühendislik mentoru
+  - V1.7: Donanım ve proje merkezi
+  - V1.8: Girişimcilik
+  - V1.9: Kariyer ve portföy
 
 ## 2. Tamamlanan sürümler
 | Sürüm | Durum | Rapor |
@@ -22,6 +26,10 @@
 | V1.3.0 | IMPLEMENTED | `docs/releases/V1_3_0_RELEASE_REPORT.md` |
 | V1.4.0 | IMPLEMENTED | `docs/releases/V1_4_0_RELEASE_REPORT.md` |
 | V1.5.0 | IMPLEMENTED | `docs/releases/V1_5_0_RELEASE_REPORT.md` |
+| V1.6.0 | IMPLEMENTED | `docs/releases/V1_6_0_RELEASE_REPORT.md` |
+| V1.7.0 | IMPLEMENTED | `docs/releases/V1_7_0_RELEASE_REPORT.md` |
+| V1.8.0 | IMPLEMENTED | `docs/releases/V1_8_0_RELEASE_REPORT.md` |
+| V1.9.0 | IMPLEMENTED | `docs/releases/V1_9_0_RELEASE_REPORT.md` |
 
 ## 3. Sistem mimarisi
 Modüler monolit: tek FastAPI süreci (127.0.0.1:17841), tek Studio, ayrı OS veritabanı ve yalıtılmış hesap işçileri. Ayrıntı: `docs/ENGINEERING_OS_ARCHITECTURE.md`.
@@ -35,6 +43,7 @@ Modüler monolit: tek FastAPI süreci (127.0.0.1:17841), tek Studio, ayrı OS ve
 | Phase 0 baseline | 177 | 79 | 16 | 55/55 | 54/54 + 1 atlama |
 | V1.1 | 211 | 79 | (çalıştırılmadı) | seçili 5/5 | — |
 | V1.5 | 291 + 1 atlama (ROS modunda 14/14) | 79 | (çalıştırılmadı) | `studio_os_*` 2/2 | — |
+| V1.9 | 320 + 1 atlama | 79 | (çalıştırılmadı) | `studio_os_*` 3/3 | — |
 
 ## 6. Benchmark sonuçları
 - **Matematik:** 62 problem, referans eşleşmesi 62/62, doğrulanan 62/62; medyan 15,5 ms, p95 260 ms.

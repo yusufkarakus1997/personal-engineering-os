@@ -53,6 +53,11 @@ class R:
         self.d["assumptions"] += list(xs)
 
     def check(self, name, ok: bool, detail: str, kind="cross"):
+        """kind: cross (independent recomputation), physical (sanity of the result itself),
+        risk (design check — a failed risk check is a FINDING about the design, not a wrong calculation)."""
+        if kind == "risk":
+            self.d.setdefault("risk_checks", []).append({"name": name, "ok": bool(ok), "detail": detail})
+            return
         self.d["checks"].append({"name": name, "ok": bool(ok), "detail": detail, "kind": kind})
 
     def warn(self, w):
@@ -71,6 +76,8 @@ class R:
         app = [s for s in steps if s["status"] != "n/a"]
         overall = "failed" if any(s["status"] == "fail" for s in app) else "verified" if all(s["status"] == "ok" for s in app) else "partially_verified"
         self.d["verification"] = {"steps": steps, "overall": overall}
+        risks = self.d.get("risk_checks") or []
+        self.d["risk_status"] = None if not risks else ("ok" if all(x["ok"] for x in risks) else "risk")
         return self.d
 
 

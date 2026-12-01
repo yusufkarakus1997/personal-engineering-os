@@ -927,7 +927,36 @@ def t_numeric(args):
     raise ValueError("unknown numeric kind")
 
 
+def t_answer(args):
+    """Check a learner's answer against a reference (mentor exam). kind: expr | antiderivative | solutions."""
+    b = Builder()
+    kind = args.get("kind", "expr")
+    user = b.build(args["user"])
+    v = Verify()
+    if kind == "solutions":
+        refs = [b.build(r) for r in args["ref"]]
+        users = [b.build(u) for u in args.get("users") or [args["user"]]]
+        ok = len(users) == len(refs) and all(any(zero(u - r) or num_close(sp.N(u), sp.N(r)) for r in refs) for u in users)
+        v.set("substitution", "ok" if ok else "fail", "çözüm kümeleri karşılaştırıldı")
+        return {"correct": bool(ok), "verification": v.result()}
+    ref = b.build(args["ref"])
+    if kind == "antiderivative":
+        x = b.sym(args.get("var") or "x")
+        d = sp.diff(user - ref, x)
+        free = list(d.free_symbols)
+        ok = zero(d) or (sample_equal(d, sp.Integer(0), free, positive=True)[0] if free else num_close(sp.N(d), 0))
+        v.set("symbolic", "ok" if ok else "fail", "cevabınızın türevi integrand'a eşit (sabit fark serbest)")
+        return {"correct": bool(ok), "verification": v.result()}
+    free = list(user.free_symbols | ref.free_symbols)
+    sym = zero(user - ref)
+    num_ok = sample_equal(user, ref, free, positive=bool(args.get("positive")))[0] if free else num_close(sp.N(user), sp.N(ref))
+    v.set("symbolic", "ok" if sym else "skipped", "simplify(cevap − referans) = 0")
+    v.set("numeric", "ok" if num_ok else "fail", "rastgele noktalarda karşılaştırma")
+    return {"correct": bool(num_ok), "verification": v.result()}
+
+
 TASKS = {
+    "answer": t_answer,
     "simplify": t_simplify, "diff": t_diff, "integrate": t_integrate, "limit": t_limit, "series": t_series, "solve": t_solve,
     "ode": t_ode, "ode_check": t_ode_check, "linalg": t_linalg, "laplace": t_laplace, "fourier": t_fourier,
     "multivar": t_multivar, "equivalent": t_equivalent, "steps": t_steps, "stats": t_stats, "numeric": t_numeric,

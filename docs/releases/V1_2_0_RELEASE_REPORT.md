@@ -67,7 +67,7 @@
 - **Eklenen:**
   - `backend/modules/mathlab/` (parser, engine, control, eng, evalcheck, spec, router, module)
   - `studio/modules/mathlab.js`
-  - `tests/backend/eos/test_mathlab.py`, `tests/math_eval/problems.json`
+  - `tests/backend/eos/test_mathlab.py`, `backend/modules/mathlab/problems.json`
   - `benchmarks/math_eval.py`
 - **Değişen:**
   - `backend/core/units.py`: Türkçe hata mesajları

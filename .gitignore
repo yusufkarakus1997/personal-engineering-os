@@ -53,3 +53,4 @@ sim_ws/build/
 sim_ws/install/
 sim_ws/log/
 sim_ws/runs/
+tests/backend/eos/_tmp_*/

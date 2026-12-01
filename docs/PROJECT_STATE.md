@@ -1,10 +1,10 @@
 # PROJECT_STATE — Local Learning Studio → Personal Engineering OS
 
 > Yeni bir oturum bu dosyadan devam etmelidir. Okuma sırası: bu dosya → `CLAUDE.md` → `docs/ENGINEERING_OS_ROADMAP.md` → `docs/ENGINEERING_OS_ARCHITECTURE.md`.
-> Son güncelleme: 2026-12-01 (V2 yönergesi, otonom çalışma). **V1.1–V1.5 tamamlandı** (sürüm 1.5.0); sıradaki iş V1.6 Mühendislik mentoru.
+> Son güncelleme: 2026-12-01 (V2 yönergesi, otonom çalışma). **V1.1–V1.9 tamamlandı** (sürüm 1.9.0); sıradaki iş V2.0 Birleşik OS.
 
 ## Şu anki sürüm
-- **Sürüm:** **1.5.0** (`VERSION`; manifest `version`/`version_name` 1.5.0). V1.0 kısmı hâlâ RC1 düzeyinde: gerçek platform doğrulamaları eksik.
+- **Sürüm:** **1.9.0** (`VERSION`; manifest `version`/`version_name` 1.9.0). V1.0 kısmı hâlâ RC1 düzeyinde: gerçek platform doğrulamaları eksik.
 - **Kullanıcının backend'i:** çalışan süreç eski koddur. Yeni sürüm için:
   1. `./stop.sh && ./start.sh`
   2. eklentiyi yenileyin
@@ -38,7 +38,11 @@
 | V1.3 Robotik ve simülasyon lab (+ `sim_ws/`) | IMPLEMENTED | `releases/V1_3_0_RELEASE_REPORT.md` |
 | V1.4 Bilgi grafiği | IMPLEMENTED | `releases/V1_4_0_RELEASE_REPORT.md` |
 | V1.5 Akademik araştırma | IMPLEMENTED | `releases/V1_5_0_RELEASE_REPORT.md` |
-| V1.6–V2.0 | PLANNED | `ENGINEERING_OS_ROADMAP.md` |
+| V1.6 Mentor | IMPLEMENTED | `releases/V1_6_0_RELEASE_REPORT.md` |
+| V1.7 Donanım ve proje merkezi | IMPLEMENTED | `releases/V1_7_0_RELEASE_REPORT.md` |
+| V1.8 Girişimcilik (`venture`, fork) | IMPLEMENTED | `releases/V1_8_0_RELEASE_REPORT.md` |
+| V1.9 Kariyer ve portföy | IMPLEMENTED | `releases/V1_9_0_RELEASE_REPORT.md` |
+| V2.0 | PLANNED | `ENGINEERING_OS_ROADMAP.md` |
 
 ## Mimari özet (V2)
 - **Çekirdek** (`backend/core/`):
@@ -62,6 +66,7 @@
   - E2E `studio_os_university` ve `studio_os_labs` geçti
   - Tam E2E V2.0'da yeniden çalıştırılacak.
 - **Matematik benchmark:** 62/62 (`benchmarks/math_eval.py`).
+- **V1.9 sonrası:** backend **320 geçti + 1 atlandı**, JS 79; E2E `studio_os_university`, `studio_os_labs` ve `studio_os_work` geçti (3/3).
 
 ## Kritik kurallar (özet; ayrıntı CLAUDE.md)
 - Push yok. Model indirme yok. Token yazdırılmaz.

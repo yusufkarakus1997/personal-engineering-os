@@ -1,4 +1,4 @@
-"""Compare lab answers with hand-written reference answers (tests/math_eval/problems.json).
+"""Compare lab answers with hand-written reference answers (backend/modules/mathlab/problems.json).
 
 Used by tests and benchmarks/math_eval.py only (trusted, repository-owned data):
 the SYSTEM's own output text is read back with sympify; references are parsed

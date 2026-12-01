@@ -15,10 +15,10 @@
 | V1.3 | Robotics and Simulation Lab | IMPLEMENTED | `V1_3_0_RELEASE_REPORT.md` | Gazebo görsel ve fiziksel kontrol; gerçek qwen3 ile alıştırma taslağı |
 | V1.4 | Personal Knowledge Graph | IMPLEMENTED | `V1_4_0_RELEASE_REPORT.md` | Gerçek notlarla çıkarım ve ilişki onayı |
 | V1.5 | Academic Research Studio | IMPLEMENTED | `V1_5_0_RELEASE_REPORT.md` | 20 gerçek makale; OpenAlex anahtarı |
-| V1.6 | Engineering Mentor | PLANNED | | |
-| V1.7 | Hardware and Project Management | PLANNED | | |
-| V1.8 | Engineering Entrepreneurship Lab | PLANNED | | |
-| V1.9 | Career and Engineering Portfolio | PLANNED | | |
+| V1.6 | Engineering Mentor | IMPLEMENTED | `V1_6_0_RELEASE_REPORT.md` | Gerçek qwen3 ile mentor ve mülakat oturumları; kendi kodunuzun analizi |
+| V1.7 | Hardware and Project Management | IMPLEMENTED | `V1_7_0_RELEASE_REPORT.md` | Gerçek envanter (CSV) ve bir proje kaydı; hesapların ölçümle karşılaştırılması |
+| V1.8 | Engineering Entrepreneurship Lab | IMPLEMENTED | `V1_8_0_RELEASE_REPORT.md` | Gerçek problem ve BOM verisi; bağımsız tabloyla karşılaştırma |
+| V1.9 | Career and Engineering Portfolio | IMPLEMENTED | `V1_9_0_RELEASE_REPORT.md` | Profil, portföy, gerçek ilan karşılaştırması |
 | V2.0 | Unified Personal Engineering OS | PLANNED | | |
 
 ## Devam etmek için (yeni oturum)

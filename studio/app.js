@@ -31,8 +31,11 @@
   const loading = () => state('Yükleniyor…');
 
   class ApiError extends Error {}
+  // Requests belong to the page that started them: navigating aborts them, so a slow response
+  // from the previous page can never draw over the new one.
+  let navCtl = new AbortController();
   async function api(path, opts = {}) {
-    const init = { method: opts.method || 'GET', credentials: 'same-origin', headers: { 'X-ULT-Studio': '1' } };
+    const init = { method: opts.method || 'GET', credentials: 'same-origin', headers: { 'X-ULT-Studio': '1' }, signal: navCtl.signal };
     if (opts.body !== undefined) { init.headers['Content-Type'] = 'application/json'; init.body = JSON.stringify(opts.body); }
     const r = await fetch(path, init);
     const ct = r.headers.get('content-type') || '';
@@ -67,7 +70,7 @@
   async function guard(fn) {
     view.replaceChildren(loading());
     try { await fn(); } catch (e) {
-      if (e.status === 401) return;
+      if (e.status === 401 || e.name === 'AbortError') return;
       view.replaceChildren(state(`Hata: ${e.message}`, true));
     }
   }
@@ -610,6 +613,8 @@
     cards: 'Kartlar', quiz: 'Quiz merkezi', analytics: 'Öğrenme analizi', glossary: 'Terim sözlüğü', system: 'Kaynak izleme', jobs: 'İşler ve kuyruk',
     settings: 'Ayarlar', security: 'Güvenlik', debug: 'Teşhis' };
   function route() {
+    navCtl.abort();
+    navCtl = new AbortController();
     clearInterval(sysTimer);
     while (leaveHooks.length) { try { leaveHooks.pop()(); } catch (_) { /* ignore */ } }
     document.body.classList.remove('nav');

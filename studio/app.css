@@ -78,3 +78,11 @@ math { font-size:1.15em; } .mathbox { overflow-x:auto; padding:6px 0; }
 .kg-cycle rect { stroke:var(--bad); stroke-width:2.5; } .kg-sel rect { stroke:var(--accent); stroke-width:3; }
 .kg-edge { stroke:var(--muted); stroke-width:1.6; } .kg-proposed { stroke-dasharray:5 4; } .kg-p-model { stroke:var(--ai); } .kg-p-source { stroke:var(--link); }
 .kg-arrow { fill:var(--muted); }
+/* v1.7 risk heat map */
+.heat { width:auto; display:table; } .heat td, .heat th { width:38px; height:30px; text-align:center; padding:2px; }
+.hm { border:1px solid var(--panel); font-weight:700; } .hm-h { background:color-mix(in srgb, var(--bad) 35%, var(--panel)); }
+.hm-m { background:color-mix(in srgb, var(--warn) 30%, var(--panel)); } .hm-l { background:color-mix(in srgb, var(--ok) 20%, var(--panel)); }
+/* v1.6 mentor chat */
+.chat { display:flex; flex-direction:column; gap:8px; max-height:50vh; overflow:auto; margin:8px 0; }
+.msg { border:1px solid var(--line); border-radius:10px; padding:8px 10px; background:var(--panel2); } .msg.user { background:var(--panel); border-style:dashed; }
+.pre { white-space:pre-wrap; }

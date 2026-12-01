@@ -2,6 +2,47 @@
 
 Biçim: [Keep a Changelog](https://keepachangelog.com/tr-TR/1.1.0/). Sürüm raporları: `docs/releases/`.
 
+## [1.9.0] — 2026-12-01 — Career and Engineering Portfolio
+Rapor: `docs/releases/V1_9_0_RELEASE_REPORT.md`.
+### Eklendi
+- **Yetkinlik kanıtı:** 14 yetkinlik için şeffaf kanıt puanı; AI destekli çalışma ve öz değerlendirme ayrı.
+- **Portföy:** kullanıcı katkısı zorunlu, AI katkısı ayrı.
+- **CV:** ATS uyumlu Markdown ve PDF; yalnızca kullanıcı girişleri.
+- **İş ilanı:** karşılaştırma (modelin uydurduğu gereksinimler atılır) ve öğrenme planı.
+
+## [1.8.0] — 2026-12-01 — Engineering Entrepreneurship Lab
+Rapor: `docs/releases/V1_8_0_RELEASE_REPORT.md`.
+### Eklendi
+- **Problem ve kanıt:** problem, kaynak ve veri noktası kayıtları (doğrulanmış / varsayım / model ayrımı).
+- **Ürün geliştirme:** ürün, BOM ve risk.
+- **Decimal finans motoru:**
+  - birim ekonomisi, başa baş noktası, nakit akışı
+  - ROI, geri ödeme, NPV, IRR, TCO
+  - duyarlılık (tornado), iyi / temel / kötü senaryolar
+- **Para birimi:** karıştırma hatası.
+- **Model:** yalnızca soru önerir.
+
+## [1.7.0] — 2026-12-01 — Hardware and Project Management
+Rapor: `docs/releases/V1_7_0_RELEASE_REPORT.md`.
+### Eklendi
+- **Donanım envanteri:** CSV içe ve dışa aktarma, aranabilir veri sayfaları.
+- **Robot hesaplayıcıları:** tork ve eğim, kayma, devrilme, bant genişliği, depolama, CPU, uyumluluk. Tasarım riski doğrulamadan ayrı raporlanır.
+- **Proje merkezi:**
+  - kayıtlar: gereksinim, mimari, BOM, kilometre taşı, test, risk, FMEA, ADR, teknik borç, ilerleme, sürüm
+  - izlenebilirlik paneli
+### Düzeltildi
+- **Studio:** hızlı sayfa geçişinde önceki sayfanın geç yanıtı yeni sayfanın üzerine çizebiliyordu (V1'den). Artık sayfa değişince bekleyen istekler iptal ediliyor.
+
+## [1.6.0] — 2026-12-01 — Engineering Mentor
+Rapor: `docs/releases/V1_6_0_RELEASE_REPORT.md`.
+### Eklendi
+- **Dört mod:** asistan, mentor, sınav, görev.
+- **Deterministik cevap anahtarları:** görevler ve matematik sınavı.
+- **Rubrik:** 12 rubrik; toplamı model değil formül hesaplar.
+- **Mülakat:** 6 rol.
+- **Kod analizi:** salt okunur, kapsamı sınırlı; gizli değerler gösterilmez.
+- **Başarı ayrımı:** bağımsız ve AI destekli başarı ayrımı.
+
 ## [1.5.0] — 2026-12-01 — Academic Research Studio
 Rapor: `docs/releases/V1_5_0_RELEASE_REPORT.md`.
 ### Eklendi

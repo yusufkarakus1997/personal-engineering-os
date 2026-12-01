@@ -1,12 +1,24 @@
 {
+ "career": {
+  "1": "ab4a067cc1192a37"
+ },
  "core": {
   "1": "88b8c0ed1f0bfad7"
  },
  "graph": {
   "1": "16de6cd921e1a552"
  },
+ "hardware": {
+  "1": "7c53a1e803f903f2"
+ },
  "mathlab": {
   "1": "76ccb3a7bad995d3"
+ },
+ "mentor": {
+  "1": "75f93731d51d7268"
+ },
+ "projects": {
+  "1": "b0dff1eb0164d21d"
  },
  "research": {
   "1": "ba679dc8d90e382a"
@@ -16,5 +28,8 @@
  },
  "university": {
   "1": "c12cd0a3094af7b4"
+ },
+ "venture": {
+  "1": "91ef575c4d5a8930"
  }
 }

@@ -14,7 +14,7 @@ from backend.modules.mathlab.evalcheck import check
 from backend.modules.mathlab.parser import FUNCTIONS, ParseError, parse
 
 pytestmark = pytest.mark.anyio
-PROBLEMS = json.loads((Path(__file__).resolve().parents[2] / "math_eval" / "problems.json").read_text())["problems"]
+PROBLEMS = json.loads((Path(__file__).resolve().parents[3] / "backend" / "modules" / "mathlab" / "problems.json").read_text())["problems"]
 
 
 # ------------------------------------------------------------------- parser

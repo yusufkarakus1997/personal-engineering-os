@@ -19,7 +19,7 @@ from backend.modules.mathlab.router import ComputeIn, build_args  # noqa: E402
 
 
 async def main():
-    probs = json.loads((ROOT / "tests/math_eval/problems.json").read_text())["problems"]
+    probs = json.loads((ROOT / "backend/modules/mathlab/problems.json").read_text())["problems"]
     sb = Sandbox(slots=1, mem_mib=2048, default_timeout=60)
     rows = []
     t_start = time.perf_counter()
@@ -51,7 +51,7 @@ async def main():
         t[1] += r["match"]
         t[2] += r["verification"] == "verified"
     out = {"summary": summary, "by_topic": {k: {"n": v[0], "match": v[1], "verified": v[2]} for k, v in by_topic.items()}, "rows": rows,
-           "note": "Referanslar elle yazıldı (tests/math_eval/problems.json); eşleşme bağımsız karşılaştırmadır."}
+           "note": "Referanslar elle yazıldı (backend/modules/mathlab/problems.json); eşleşme bağımsız karşılaştırmadır."}
     (ROOT / "benchmarks/results").mkdir(exist_ok=True)
     path = ROOT / f"benchmarks/results/math_eval_{time.strftime('%Y%m%d_%H%M%S')}.json"
     path.write_text(json.dumps(out, ensure_ascii=False, indent=1))
