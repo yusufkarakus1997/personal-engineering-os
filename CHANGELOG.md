@@ -2,6 +2,50 @@
 
 Biçim: [Keep a Changelog](https://keepachangelog.com/tr-TR/1.1.0/). Sürüm raporları: `docs/releases/`.
 
+## [1.5.0] — 2026-12-01 — Academic Research Studio
+Rapor: `docs/releases/V1_5_0_RELEASE_REPORT.md`.
+### Eklendi
+- **Makale içe aktarma:** sayfa referanslı PDF; metadata, bölümler, kaynakça, formül/tablo/şekil; tekrar kontrolü.
+- **Soru-cevap ve özet:** kaynaklı soru-cevap (sayfa bulunamazsa model çağrılmaz); sayfa referanslı bölüm özeti (model).
+- **Araştırma yönetimi:** projeler, notlar, karşılaştırma tablosu, arama günlüğü; boşluk iddiası kanıt kuralları.
+- **Dışa aktarma:** BibTeX ve Markdown kaynakça; TÜBİTAK tarzı başvuru ve teknik rapor taslakları ("resmî form değildir" notuyla).
+- **Metadata adaptörleri** (Crossref, arXiv, OpenAlex): varsayılan kapalı; önizleme ve onay; sağlayıcı oran sınırlarının altında; e-posta ve kişisel veri gönderilmez.
+
+## [1.4.0] — 2026-12-01 — Personal Knowledge Graph
+Rapor: `docs/releases/V1_4_0_RELEASE_REPORT.md`.
+### Eklendi
+- **Kavramlar ve ilişkiler:** kanıtlı kavramlar; 9 ilişki türü; köken (`source`/`model`/`imported`/`user`) ve onay durumu (`proposed`/`confirmed`/`rejected`) ayrı tutulur.
+- **Çıkarım:** V1 notlarının yalnızca doğrulanmış maddelerinden kavram çıkarımı.
+- **Analiz:** ön koşul döngüsü tespiti, kişisel öğrenme yolu.
+- **Model ve başlangıç paketi:** model ilişki önerileri (onay bekler), başlangıç paketi.
+- **Studio:** SVG grafik görünümü.
+
+## [1.3.0] — 2026-12-01 — Robotics and Simulation Lab
+Rapor: `docs/releases/V1_3_0_RELEASE_REPORT.md`.
+### Eklendi
+- **Simülasyon motoru (numpy, tohumlu):**
+  - kinematik (diferansiyel sürüş, Ackermann, 2 eklemli kol FK/IK), odometri
+  - KF/EKF, füzyon, LiDAR, haritalama
+  - A*, Dijkstra, RRT, Pure Pursuit, PID, keşif, Q-learning
+- **Senaryolar ve metrikler:** 9 senaryo; RMSE, yanal hata, çarpışma ve diğer metrikler.
+- **Alıştırmalar:** 6 alıştırma; kullanıcının kodu tek kullanımlık, kısıtlı sandbox'ta çalışır.
+- **İzole ROS 2 çalışma alanı** (`sim_ws/`):
+  - ayrı `ROS_DOMAIN_ID`, keşif yalnızca localhost
+  - kullanıcı başlatınca derleme, çalıştırma ve Gazebo duman testi
+
+## [1.2.0] — 2026-12-01 — Mathematics and Engineering Lab
+Rapor: `docs/releases/V1_2_0_RELEASE_REPORT.md`.
+### Eklendi
+- **Güvenli ifade ayrıştırıcı:** eval, sympify ve parse_expr yok.
+- **Hesaplar** (SymPy/SciPy, yalıtılmış işçide, 6 aşamalı doğrulama):
+  - türev, integral, limit, seri, denklem
+  - ODE türleri ve başlangıç değer problemleri
+  - lineer cebir, Laplace, Fourier, istatistik, sayısal yöntemler, optimizasyon
+- **Kontrol sistemleri:** TF, Bode, Nyquist, PID, durum uzayı, Kalman, EKF.
+- **Mühendislik hesapları:** birim ve boyut kontrollü.
+- **Çözüm kontrolü:** kullanıcı çözümünün adım adım kontrolü; deneme modu kaydı.
+- **Ölçüm:** 62 problemlik elle referanslı set: 62/62 eşleşme ve doğrulama.
+
 ## [1.1.0] — 2026-12-01 — University Intelligence + Engineering OS çekirdeği
 Otomatik testli; gerçek dönem verisiyle kullanım MANUAL_REQUIRED (`docs/releases/V1_1_0_RELEASE_REPORT.md`).
 ### Eklendi

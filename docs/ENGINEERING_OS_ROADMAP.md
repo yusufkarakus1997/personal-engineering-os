@@ -11,10 +11,10 @@
 |---|---|---|---|---|
 | Phase 0 | Baseline (381 test), yedek, V2 mimarisi | DONE | `V1_1_0` §5 | — |
 | V1.1 | University Intelligence + OS çekirdeği | IMPLEMENTED | `V1_1_0_RELEASE_REPORT.md` | Gerçek program, not tablosu ve transkript |
-| V1.2 | Mathematics and Engineering Lab | PLANNED | | |
-| V1.3 | Robotics and Simulation Lab | PLANNED | | |
-| V1.4 | Personal Knowledge Graph | PLANNED | | |
-| V1.5 | Academic Research Studio | PLANNED | | |
+| V1.2 | Mathematics and Engineering Lab | IMPLEMENTED | `V1_2_0_RELEASE_REPORT.md` | Kendi ödev ve sınav problemleriniz |
+| V1.3 | Robotics and Simulation Lab | IMPLEMENTED | `V1_3_0_RELEASE_REPORT.md` | Gazebo görsel ve fiziksel kontrol; gerçek qwen3 ile alıştırma taslağı |
+| V1.4 | Personal Knowledge Graph | IMPLEMENTED | `V1_4_0_RELEASE_REPORT.md` | Gerçek notlarla çıkarım ve ilişki onayı |
+| V1.5 | Academic Research Studio | IMPLEMENTED | `V1_5_0_RELEASE_REPORT.md` | 20 gerçek makale; OpenAlex anahtarı |
 | V1.6 | Engineering Mentor | PLANNED | | |
 | V1.7 | Hardware and Project Management | PLANNED | | |
 | V1.8 | Engineering Entrepreneurship Lab | PLANNED | | |

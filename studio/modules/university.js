@@ -30,12 +30,12 @@
           progs.map((p) => h('option', { value: p.id, text: p.title, selected: p.id === pid ? 'selected' : null })))));
     }
     if (!pid) {
-      view.replaceChildren(notice('Üniversite kuralları sisteme gömülü değildir: not tablosu, geçme koşulları, kredi sınırları ve mezuniyet koşulları sizin girdiğiniz kayıtlardır. Her kurala kaynak belge ve madde ekleyin; kaynağı olmayan kural "kaynağı yok" olarak gösterilir.'),
+      S.fill(view, notice('Üniversite kuralları sisteme gömülü değildir: not tablosu, geçme koşulları, kredi sınırları ve mezuniyet koşulları sizin girdiğiniz kayıtlardır. Her kurala kaynak belge ve madde ekleyin; kaynağı olmayan kural "kaynağı yok" olarak gösterilir.'),
         h('div', { id: 'progbox' }));
       await S.crud(document.getElementById('progbox'), { module: M, kind: 'program', title: 'Program ekleyin', emptyText: 'Henüz program yok. Bölümünüzü ekleyerek başlayın.' });
       return;
     }
-    view.replaceChildren(head, S.tabsBar(`university/${pid}`, TABS, tab), h('div', { id: 'ubody' }));
+    S.fill(view, head, S.tabsBar(`university/${pid}`, TABS, tab), h('div', { id: 'ubody' }));
     const body = document.getElementById('ubody');
     await (TAB_FN[tab] || TAB_FN.overview)(body, pid);
   }));
@@ -44,7 +44,7 @@
   TAB_FN.overview = async (body, pid) => {
     const [g, m, prog] = await Promise.all([api(`/api/os/${M}/programs/${pid}/gpa`), api(`/api/os/${M}/programs/${pid}/missing`), api(`/api/os/${M}/e/program/${pid}`)]);
     const sat = m.items.filter((i) => i.satisfied).length;
-    body.append(
+    S.add(body, 
       h('div', { class: 'grid' },
         h('div', { class: 'card' }, h('h3', { text: 'GNO (hesaplandı)' }), h('div', { class: 'big', text: g.cgpa == null ? '—' : num(g.cgpa) }),
           h('div', { class: 'muted small', text: g.scheme ? `Not sistemi: ${g.scheme.title}${g.scheme.has_source ? '' : ' (kaynağı yok)'}` : 'Not sistemi tanımlı değil' })),
@@ -72,10 +72,10 @@
 
   TAB_FN.catalog = async (body, pid) => {
     for (const [kind, title] of [['course', 'Dersler'], ['term', 'Dönemler'], ['grading', 'Not sistemi (harf tablosu)'], ['requirement', 'Mezuniyet koşulları']]) {
-      const box = h('div', {}); body.append(box);
+      const box = h('div', {}); S.add(body, box);
       await S.crud(box, { module: M, kind, title, filters: { program_id: pid }, hidden: { program_id: pid } });
     }
-    const pbox = h('div', {}); body.append(pbox);
+    const pbox = h('div', {}); S.add(body, pbox);
     await S.crud(pbox, { module: M, kind: 'program', title: 'Program kayıtları' });
   };
 
@@ -83,7 +83,7 @@
     const g = await api(`/api/os/${M}/programs/${pid}/gpa`);
     const attBox = h('div', {});
     const pick = await coursePicker(pid, async (cid) => {
-      attBox.replaceChildren();
+      S.fill(attBox, );
       if (cid) await S.crud(attBox, { module: M, kind: 'attempt', title: 'Ders kayıtları ve notlar', filters: { course_id: cid }, hidden: { course_id: cid } });
     });
     // course score + required final calculators (deterministic backend)
@@ -101,10 +101,10 @@
           parts.push(h('p', {}, h('b', { text: `Gerekli final: ${num(r.needed_final)}` }), ` — ${r.achievable ? 'ulaşılabilir' : '100 üzeri: ulaşılamaz'} · bağlayıcı: ${r.binding}`),
             h('p', { class: 'muted small', text: r.formula }), table(['Final', 'Ders puanı', 'Hedef'], r.table.map((x) => [String(x.final), num(x.course_score), x.meets_target ? '✓' : '—'])));
         }
-        out.replaceChildren(...parts);
-      } catch (e) { out.replaceChildren(state(`Hata: ${e.message}`, true)); }
+        S.fill(out, ...parts);
+      } catch (e) { S.fill(out, state(`Hata: ${e.message}`, true)); }
     } }, 'Hesapla');
-    body.append(h('h2', { text: 'Not ve GNO' }),
+    S.add(body, h('h2', { text: 'Not ve GNO' }),
       g.terms.length ? table(['Dönem', 'Dönem ort.', 'GNO'], g.terms.map((t) => [t.term, num(t.gpa), num(t.cgpa)])) : state('Notlu kayıt yok.'),
       (g.conditional || []).length ? h('div', {}, h('h3', { text: 'Koşullu harf notları' }), table(['Ders', 'Harf', 'Dönem', 'Ölçüt', 'Değer', 'Geçer mi'], g.conditional.map((c) => [c.code, c.letter, c.term, c.basis, num(c.value), c.passes ? 'evet' : 'hayır']))) : null,
       h('h2', { text: 'Gerekli final / ders puanı hesaplayıcı' }),
@@ -123,17 +123,17 @@
     const limit = h('input', { type: 'text', placeholder: 'program varsayılanı' });
     const summer = h('input', { type: 'checkbox' });
     const run = h('button', { class: 'btn primary', onclick: async () => {
-      out.replaceChildren(S.loading());
+      S.fill(out, S.loading());
       try {
         const res = await api(`/api/os/${M}/plan`, { method: 'POST', body: { program_id: pid, start_year: Number(year.value), start_season: season.value, credit_limit: limit.value ? Number(limit.value) : null, allow_summer: summer.checked } });
-        out.replaceChildren(h('div', { class: 'notice', text: res.label }),
+        S.fill(out, h('div', { class: 'notice', text: res.label }),
           table(['Senaryo', 'Dönem sayısı', 'Mezuniyet dönemi', 'Planlanamayan', 'En yüksek yük', 'Azami süre'], res.scenarios.map((s) => [s.name, String(s.terms_used), s.graduation_term || '—', String(s.unscheduled), num(s.max_load),
             s.exceeds_max_years == null ? '—' : s.exceeds_max_years ? h('span', { class: 'err-text', text: `aşıyor (${s.years_from_start} yıl)` }) : `${s.years_from_start} yıl`])),
           h('h3', { text: 'Temel plan' }), table(['Dönem', 'Dersler', 'Yük'], res.scenarios[0].plan.terms.map((t) => [t.label, t.courses.map((c) => c.code).join(', ') || '—', `${num(t.load)} / ${num(t.limit)}`])),
           res.scenarios[0].plan.unscheduled.length ? table(['Planlanamayan', 'Neden'], res.scenarios[0].plan.unscheduled.map((u) => [u.code, u.reason])) : null);
-      } catch (e) { out.replaceChildren(state(`Hata: ${e.message}`, true)); }
+      } catch (e) { S.fill(out, state(`Hata: ${e.message}`, true)); }
     } }, 'Planla');
-    body.append(h('h2', { text: 'Eksikler' }), reqTable(m),
+    S.add(body, h('h2', { text: 'Eksikler' }), reqTable(m),
       h('h2', { text: 'Ön koşul grafiği' }),
       gr.cycles.length ? h('div', { class: 'notice', text: `Ön koşul döngüsü: ${gr.cycles.map((c) => c.join(' ↔ ')).join('; ')} — katalog verisini düzeltin.` }) : null,
       gr.unknown.length ? h('div', { class: 'notice', text: `Katalogda olmayan ön koşullar: ${gr.unknown.map((u) => `${u.course}→${u.missing}`).join(', ')}` }) : null,
@@ -149,7 +149,7 @@
     const text = h('textarea', { rows: '6', placeholder: 'veya transkript metnini yapıştırın' });
     const out = h('div', {});
     const parse = h('button', { class: 'btn primary', onclick: async () => {
-      out.replaceChildren(S.loading());
+      S.fill(out, S.loading());
       try {
         let req = { text: text.value };
         const f = file.files[0];
@@ -166,21 +166,21 @@
           try { const c = await api(`/api/os/${M}/transcript/commit`, { method: 'POST', body: { program_id: pid, rows } }); out.prepend(h('div', { class: 'notice', text: `${c.created.attempts} kayıt, ${c.created.courses} yeni ders, ${c.created.terms} yeni dönem eklendi. ${c.note}` })); }
           catch (e) { alert(e.message); }
         } }, 'Seçilenleri kaydet (doğrulanmadı olarak)');
-        out.replaceChildren(h('div', { class: 'notice', text: res.note }),
+        S.fill(out, h('div', { class: 'notice', text: res.note }),
           table(['', 'Kod', 'Ders', 'Kredi', 'AKTS', 'Harf', 'Durum', 'Dönem', 'Güven', 'Uyarılar'], res.rows.map((r, i) => [checks[i], r.code, r.title, num(r.credits), num(r.ects), r.letter, r.status,
             r.term ? r.term.title : '—', `%${Math.round(r.confidence * 100)}`, r.issues.join('; ')])),
           res.unparsed_lines.length ? h('details', {}, h('summary', { text: `Ayrıştırılamayan ${res.unparsed_lines.length} satır` }), h('pre', { text: res.unparsed_lines.join('\n') })) : null,
           h('div', { class: 'row' }, commit));
-      } catch (e) { out.replaceChildren(state(`Hata: ${e.message}`, true)); }
+      } catch (e) { S.fill(out, state(`Hata: ${e.message}`, true)); }
     } }, 'Ayrıştır (taslak)');
-    body.append(h('p', { class: 'muted', text: 'PDF transkript yerelde pdftotext ile okunur; hiçbir yere gönderilmez. Sonuç bir taslaktır: onayladığınız satırlar "içe aktarıldı / doğrulanmadı" olarak kaydedilir.' }),
+    S.add(body, h('p', { class: 'muted', text: 'PDF transkript yerelde pdftotext ile okunur; hiçbir yere gönderilmez. Sonuç bir taslaktır: onayladığınız satırlar "içe aktarıldı / doğrulanmadı" olarak kaydedilir.' }),
       h('div', { class: 'row' }, file), text, h('div', { class: 'row' }, parse), out);
   };
 
   TAB_FN.rules = async (body, pid) => {
-    body.append(h('div', { class: 'notice', text: 'Kaynağı (belge adı ve madde) girilmeyen kurallar kesin bilgi olarak gösterilmez. Yönetmelik metinlerini "Belge" olarak ekleyebilirsiniz; içerik yalnızca bu bilgisayarda saklanır.' }));
+    S.add(body, h('div', { class: 'notice', text: 'Kaynağı (belge adı ve madde) girilmeyen kurallar kesin bilgi olarak gösterilmez. Yönetmelik metinlerini "Belge" olarak ekleyebilirsiniz; içerik yalnızca bu bilgisayarda saklanır.' }));
     for (const [kind, title] of [['rule', 'Yönetmelik kuralları'], ['document', 'Belgeler'], ['scenario', 'Kayıtlı senaryolar']]) {
-      const box = h('div', {}); body.append(box);
+      const box = h('div', {}); S.add(body, box);
       await S.crud(box, { module: M, kind, title, filters: { program_id: pid }, hidden: { program_id: pid } });
     }
   };
@@ -191,14 +191,14 @@
     const hist = await api(`/api/os/${M}/study/history`);
     const box = h('div', {});
     const pick = await coursePicker(null, async (cid) => {
-      box.replaceChildren();
+      S.fill(box, );
       if (!cid) return;
       for (const [kind, title] of [['exam', 'Sınavlar'], ['topic', 'Konular'], ['study', 'Çalışma kayıtları']]) {
-        const b = h('div', {}); box.append(b);
+        const b = h('div', {}); S.add(box, b);
         await S.crud(b, { module: M, kind, title, filters: { course_id: cid }, hidden: { course_id: cid } });
       }
     });
-    view.replaceChildren(
+    S.fill(view, 
       h('h2', { text: 'Yaklaşan sınavlar' }),
       plan.upcoming.length ? table(['Sınav', 'Ders', 'Tarih', 'Kalan gün', 'Hazırlık', 'Zayıf konular', 'Kart / yanlış'], plan.upcoming.map((u) => [u.title, u.course || '—', u.date, String(u.days_left),
         u.readiness == null ? 'konu yok' : `%${Math.round(u.readiness * 100)}`, (u.weak_topics || []).join(', ') || '—', `${u.due_cards ?? '—'} / ${u.wrong_answers ?? '—'}`]))

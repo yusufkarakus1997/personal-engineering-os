@@ -1,10 +1,10 @@
 # PROJECT_STATE — Local Learning Studio → Personal Engineering OS
 
 > Yeni bir oturum bu dosyadan devam etmelidir. Okuma sırası: bu dosya → `CLAUDE.md` → `docs/ENGINEERING_OS_ROADMAP.md` → `docs/ENGINEERING_OS_ARCHITECTURE.md`.
-> Son güncelleme: 2026-12-01 (V2 yönergesi, otonom çalışma). **V1.1.0 tamamlandı**; sıradaki iş V1.2 Matematik laboratuvarı.
+> Son güncelleme: 2026-12-01 (V2 yönergesi, otonom çalışma). **V1.1–V1.5 tamamlandı** (sürüm 1.5.0); sıradaki iş V1.6 Mühendislik mentoru.
 
 ## Şu anki sürüm
-- **Sürüm:** **1.1.0** (`VERSION`; manifest `version`/`version_name` 1.1.0). V1.0 kısmı hâlâ RC1 düzeyinde: gerçek platform doğrulamaları eksik.
+- **Sürüm:** **1.5.0** (`VERSION`; manifest `version`/`version_name` 1.5.0). V1.0 kısmı hâlâ RC1 düzeyinde: gerçek platform doğrulamaları eksik.
 - **Kullanıcının backend'i:** çalışan süreç eski koddur. Yeni sürüm için:
   1. `./stop.sh && ./start.sh`
   2. eklentiyi yenileyin
@@ -34,7 +34,11 @@
 | V0.1–V1.0 (Local Learning Studio) | 1.0.0-rc1; gerçek platform doğrulamaları MANUAL_REQUIRED | `releases/V1_0_0_RC1…`, `MORNING_REPORT.md` |
 | Phase 0 (V2): baseline 381, yedek, mimari | DONE | `ENGINEERING_OS_ARCHITECTURE.md` |
 | V1.1 University + OS çekirdeği | IMPLEMENTED | `releases/V1_1_0_RELEASE_REPORT.md` |
-| V1.2–V2.0 | PLANNED | `ENGINEERING_OS_ROADMAP.md` |
+| V1.2 Matematik ve mühendislik lab | IMPLEMENTED | `releases/V1_2_0_RELEASE_REPORT.md` |
+| V1.3 Robotik ve simülasyon lab (+ `sim_ws/`) | IMPLEMENTED | `releases/V1_3_0_RELEASE_REPORT.md` |
+| V1.4 Bilgi grafiği | IMPLEMENTED | `releases/V1_4_0_RELEASE_REPORT.md` |
+| V1.5 Akademik araştırma | IMPLEMENTED | `releases/V1_5_0_RELEASE_REPORT.md` |
+| V1.6–V2.0 | PLANNED | `ENGINEERING_OS_ROADMAP.md` |
 
 ## Mimari özet (V2)
 - **Çekirdek** (`backend/core/`):
@@ -51,7 +55,13 @@
 
 ## Test sayıları (son doğrulanan, gerçek çalıştırma)
 - **Phase 0 baseline:** backend 177, JS 79, canlı 16, E2E sahte 55/55, E2E gerçek 54/54 + 1 atlama = 381.
-- **V1.1 sonrası:** backend **211**, JS 79. E2E seçili 5/5 (`studio_os_university` dahil). Tam E2E V2.0'da yeniden çalıştırılacak.
+- **V1.1 sonrası:** backend 211, JS 79. E2E seçili 5/5.
+- **V1.5 sonrası:**
+  - backend **291 geçti + 1 atlandı** (ROS testi yalnızca `ULT_ROS_TESTS=1` ile; o modda 14/14 geçti)
+  - JS 79
+  - E2E `studio_os_university` ve `studio_os_labs` geçti
+  - Tam E2E V2.0'da yeniden çalıştırılacak.
+- **Matematik benchmark:** 62/62 (`benchmarks/math_eval.py`).
 
 ## Kritik kurallar (özet; ayrıntı CLAUDE.md)
 - Push yok. Model indirme yok. Token yazdırılmaz.
@@ -62,6 +72,22 @@
 - Kullanıcı kodu yalnızca açık eylemle ve tek kullanımlık sandbox'ta çalışır. LLM kodu otomatik çalıştırılmaz.
 
 ## Sıradaki adımlar
+0. **Yapılanlar (V1.2–V1.5):**
+   - matematik lab (`mathlab`), robotik lab (`robotics`, fork tarafından yazıldı)
+   - bilgi grafiği (`graph`), araştırma (`research`, ağ adaptörleri varsayılan kapalı)
+   - Studio API'sinde `Studio.fill/add` (null güvenli) ve `window.StudioMath.mathNode` (MathML)
+1. **V1.6 Mentor:**
+   - 4 mod: assistant, mentor, exam, challenge
+   - rubrik değerlendirme, salt okunur kod analizi, mülakat
+   - AI yardımı ile bağımsız başarı ayrımı (mathlab `attempt.mode` kullanılır)
+2. **V1.7 Donanım ve proje:**
+   - envanter ve robot hesaplayıcıları (`mathlab/eng.py` altyapısı)
+   - proje yönetimi: BOM, FMEA, risk, ADR
+3. **V1.8 Girişimcilik:** Decimal finans motoru, senaryolar.
+4. **V1.9 Kariyer:** kanıtlı yetkinlik, portföy, CV (Markdown + PDF), ilan karşılaştırma.
+5. **V2.0:** Bugün, AI asistan (izinli araçlar), günlük görevler, raporlar, 22 bölümlü menü; güvenlik denetimi; tam test ve kaynak ölçümü; son rapor.
+
+### Eski plan notları (V1.2–V1.3 tasarımı; tamamlandı)
 1. **V1.2 Matematik ve mühendislik laboratuvarı:**
    - güvenli ifade ayrıştırıcı (`mathlab/parser.py`; eval, sympify ve parse_expr yok) ve AST → SymPy (işçide)
    - ODE sınıflandırma ve çözüm, `checkodesol`, sayısal karşılaştırma

@@ -69,3 +69,12 @@ textarea { width:100%; font:13px/1.45 ui-monospace,monospace; }
 .cols2 { display:grid; gap:14px; grid-template-columns:repeat(auto-fit, minmax(320px, 1fr)); }
 .tablewrap { overflow-x:auto; max-width:100%; }
 math { font-size:1.15em; } .mathbox { overflow-x:auto; padding:6px 0; }
+/* v1.4 knowledge graph */
+.kgwrap { overflow:auto; border:1px solid var(--line); border-radius:10px; background:var(--panel); margin:10px 0; max-height:70vh; }
+.kg { min-width:100%; height:auto; display:block; }
+.kg-node rect { fill:var(--panel2); stroke:var(--line); stroke-width:1.5; } .kg-node text { fill:var(--text); font-size:12px; }
+.kg-node { cursor:pointer; } .kg-node:hover rect, .kg-node:focus rect { stroke:var(--link); }
+.kg-m-known rect { fill:color-mix(in srgb, var(--ok) 22%, var(--panel)); } .kg-m-learning rect { fill:color-mix(in srgb, var(--warn) 22%, var(--panel)); }
+.kg-cycle rect { stroke:var(--bad); stroke-width:2.5; } .kg-sel rect { stroke:var(--accent); stroke-width:3; }
+.kg-edge { stroke:var(--muted); stroke-width:1.6; } .kg-proposed { stroke-dasharray:5 4; } .kg-p-model { stroke:var(--ai); } .kg-p-source { stroke:var(--link); }
+.kg-arrow { fill:var(--muted); }

@@ -1,18 +1,27 @@
 # Personal Engineering OS — V2.0 son raporu (çalışma boyunca güncellenir)
 
-> **Durum:** ÇALIŞMA SÜRÜYOR. Son güncelleme: 2026-12-01, V1.1 tamamlandı.
+> **Durum:** ÇALIŞMA SÜRÜYOR. Son güncelleme: 2026-12-01, V1.1–V1.5 tamamlandı.
 > Bu dosya her sürüm sonunda güncellenir. Sayılar yalnızca gerçek çalıştırmalardan alınır.
 
 ## 1. Yönetici özeti
 - **Başlangıç:** v1.0.0-rc1 (Local Learning Studio). Phase 0 baseline 381 test olarak doğrulandı:
   - backend 177, JS 79, canlı qwen3 16
   - E2E sahte model 55/55; E2E gerçek model 54/54 + 1 bilinçli atlama
-- **V1.1 tamamlandı:** Engineering OS ortak çekirdeği ve Üniversite modülü.
+- **Tamamlanan sürümler:**
+  - V1.1: ortak çekirdek ve Üniversite
+  - V1.2: Matematik ve mühendislik laboratuvarı
+  - V1.3: Robotik ve simülasyon laboratuvarı
+  - V1.4: Bilgi grafiği
+  - V1.5: Akademik araştırma
 
 ## 2. Tamamlanan sürümler
 | Sürüm | Durum | Rapor |
 |---|---|---|
 | V1.1.0 | IMPLEMENTED | `docs/releases/V1_1_0_RELEASE_REPORT.md` |
+| V1.2.0 | IMPLEMENTED | `docs/releases/V1_2_0_RELEASE_REPORT.md` |
+| V1.3.0 | IMPLEMENTED | `docs/releases/V1_3_0_RELEASE_REPORT.md` |
+| V1.4.0 | IMPLEMENTED | `docs/releases/V1_4_0_RELEASE_REPORT.md` |
+| V1.5.0 | IMPLEMENTED | `docs/releases/V1_5_0_RELEASE_REPORT.md` |
 
 ## 3. Sistem mimarisi
 Modüler monolit: tek FastAPI süreci (127.0.0.1:17841), tek Studio, ayrı OS veritabanı ve yalıtılmış hesap işçileri. Ayrıntı: `docs/ENGINEERING_OS_ARCHITECTURE.md`.
@@ -25,9 +34,15 @@ Modüler monolit: tek FastAPI süreci (127.0.0.1:17841), tek Studio, ayrı OS ve
 |---|---|---|---|---|---|
 | Phase 0 baseline | 177 | 79 | 16 | 55/55 | 54/54 + 1 atlama |
 | V1.1 | 211 | 79 | (çalıştırılmadı) | seçili 5/5 | — |
+| V1.5 | 291 + 1 atlama (ROS modunda 14/14) | 79 | (çalıştırılmadı) | `studio_os_*` 2/2 | — |
 
 ## 6. Benchmark sonuçları
-(V2.0 final adımında.)
+- **Matematik:** 62 problem, referans eşleşmesi 62/62, doğrulanan 62/62; medyan 15,5 ms, p95 260 ms.
+- **Robotik:**
+  - Süreler: 9 senaryo × 2 deneme 4,3 sn; `colcon build` 2,2–2,7 sn; Gazebo başsız 2000 iterasyon yaklaşık 4,4 sn.
+  - ROS 2 çalıştırması (20 sn): yanal hata ortalama 0,022 m.
+- **Araştırma ağı:** Crossref DOI sorgusu 0,51 sn, arXiv 0,25 sn (tek seferlik).
+- **Tam kaynak ölçümü:** V2.0 final adımında.
 
 ## 7. Bilinen hatalar
 - Yok (V1.1).

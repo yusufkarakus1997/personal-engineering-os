@@ -1,0 +1,94 @@
+<?xml version="1.0"?>
+<!-- Personal Engineering OS robotics lab world (rough). Simulation only; for manual use with
+     `gz sim -s -r <file>` in the isolated workspace (GZ_IP=127.0.0.1, own GZ_PARTITION). -->
+<sdf version="1.9">
+  <world name="ult_rough">
+    <physics name="1ms" type="ignored"><max_step_size>0.001</max_step_size><real_time_factor>1.0</real_time_factor></physics>
+    <plugin filename="gz-sim-physics-system" name="gz::sim::systems::Physics"/>
+    <plugin filename="gz-sim-user-commands-system" name="gz::sim::systems::UserCommands"/>
+    <plugin filename="gz-sim-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster"/>
+    <light type="directional" name="sun"><cast_shadows>false</cast_shadows><pose>0 0 10 0 0 0</pose><direction>-0.5 0.1 -0.9</direction></light>
+    <model name="ground"><static>true</static><link name="link">
+      <collision name="c"><geometry><plane><normal>0 0 1</normal><size>60 60</size></plane></geometry></collision>
+      <visual name="v"><geometry><plane><normal>0 0 1</normal><size>60 60</size></plane></geometry></visual></link></model>
+    <model name="bump0"><static>true</static><pose>12.82 -0.01 0.02 0 0 0</pose><link name="link">
+      <collision name="c"><geometry><box><size>0.4 0.4 0.04</size></box></geometry></collision>
+      <visual name="v"><geometry><box><size>0.4 0.4 0.04</size></box></geometry></visual></link></model>
+    <model name="bump1"><static>true</static><pose>2.88 -1.54 0.02 0 0 0</pose><link name="link">
+      <collision name="c"><geometry><box><size>0.4 0.4 0.04</size></box></geometry></collision>
+      <visual name="v"><geometry><box><size>0.4 0.4 0.04</size></box></geometry></visual></link></model>
+    <model name="bump2"><static>true</static><pose>14.38 2.87 0.02 0 0 0</pose><link name="link">
+      <collision name="c"><geometry><box><size>0.4 0.4 0.04</size></box></geometry></collision>
+      <visual name="v"><geometry><box><size>0.4 0.4 0.04</size></box></geometry></visual></link></model>
+    <model name="bump3"><static>true</static><pose>4.33 0.7 0.02 0 0 0</pose><link name="link">
+      <collision name="c"><geometry><box><size>0.4 0.4 0.04</size></box></geometry></collision>
+      <visual name="v"><geometry><box><size>0.4 0.4 0.04</size></box></geometry></visual></link></model>
+    <model name="bump4"><static>true</static><pose>4.3 2.48 0.02 0 0 0</pose><link name="link">
+      <collision name="c"><geometry><box><size>0.4 0.4 0.04</size></box></geometry></collision>
+      <visual name="v"><geometry><box><size>0.4 0.4 0.04</size></box></geometry></visual></link></model>
+    <model name="bump5"><static>true</static><pose>9.72 -2.46 0.02 0 0 0</pose><link name="link">
+      <collision name="c"><geometry><box><size>0.4 0.4 0.04</size></box></geometry></collision>
+      <visual name="v"><geometry><box><size>0.4 0.4 0.04</size></box></geometry></visual></link></model>
+    <model name="bump6"><static>true</static><pose>12.11 2.8 0.02 0 0 0</pose><link name="link">
+      <collision name="c"><geometry><box><size>0.4 0.4 0.04</size></box></geometry></collision>
+      <visual name="v"><geometry><box><size>0.4 0.4 0.04</size></box></geometry></visual></link></model>
+    <model name="bump7"><static>true</static><pose>5.53 -2.74 0.02 0 0 0</pose><link name="link">
+      <collision name="c"><geometry><box><size>0.4 0.4 0.04</size></box></geometry></collision>
+      <visual name="v"><geometry><box><size>0.4 0.4 0.04</size></box></geometry></visual></link></model>
+    <model name="bump8"><static>true</static><pose>4.17 0.48 0.02 0 0 0</pose><link name="link">
+      <collision name="c"><geometry><box><size>0.4 0.4 0.04</size></box></geometry></collision>
+      <visual name="v"><geometry><box><size>0.4 0.4 0.04</size></box></geometry></visual></link></model>
+    <model name="bump9"><static>true</static><pose>7.48 -1.65 0.02 0 0 0</pose><link name="link">
+      <collision name="c"><geometry><box><size>0.4 0.4 0.04</size></box></geometry></collision>
+      <visual name="v"><geometry><box><size>0.4 0.4 0.04</size></box></geometry></visual></link></model>
+    <model name="bump10"><static>true</static><pose>9.0 -1.15 0.02 0 0 0</pose><link name="link">
+      <collision name="c"><geometry><box><size>0.4 0.4 0.04</size></box></geometry></collision>
+      <visual name="v"><geometry><box><size>0.4 0.4 0.04</size></box></geometry></visual></link></model>
+    <model name="bump11"><static>true</static><pose>7.33 -0.03 0.02 0 0 0</pose><link name="link">
+      <collision name="c"><geometry><box><size>0.4 0.4 0.04</size></box></geometry></collision>
+      <visual name="v"><geometry><box><size>0.4 0.4 0.04</size></box></geometry></visual></link></model>
+    <model name="bump12"><static>true</static><pose>7.64 2.57 0.02 0 0 0</pose><link name="link">
+      <collision name="c"><geometry><box><size>0.4 0.4 0.04</size></box></geometry></collision>
+      <visual name="v"><geometry><box><size>0.4 0.4 0.04</size></box></geometry></visual></link></model>
+    <model name="bump13"><static>true</static><pose>4.63 -0.33 0.02 0 0 0</pose><link name="link">
+      <collision name="c"><geometry><box><size>0.4 0.4 0.04</size></box></geometry></collision>
+      <visual name="v"><geometry><box><size>0.4 0.4 0.04</size></box></geometry></visual></link></model>
+    <model name="bump14"><static>true</static><pose>2.5 -0.14 0.02 0 0 0</pose><link name="link">
+      <collision name="c"><geometry><box><size>0.4 0.4 0.04</size></box></geometry></collision>
+      <visual name="v"><geometry><box><size>0.4 0.4 0.04</size></box></geometry></visual></link></model>
+    <model name="bump15"><static>true</static><pose>14.51 -0.51 0.02 0 0 0</pose><link name="link">
+      <collision name="c"><geometry><box><size>0.4 0.4 0.04</size></box></geometry></collision>
+      <visual name="v"><geometry><box><size>0.4 0.4 0.04</size></box></geometry></visual></link></model>
+    <model name="bump16"><static>true</static><pose>6.06 -2.58 0.02 0 0 0</pose><link name="link">
+      <collision name="c"><geometry><box><size>0.4 0.4 0.04</size></box></geometry></collision>
+      <visual name="v"><geometry><box><size>0.4 0.4 0.04</size></box></geometry></visual></link></model>
+    <model name="bump17"><static>true</static><pose>8.31 -2.55 0.02 0 0 0</pose><link name="link">
+      <collision name="c"><geometry><box><size>0.4 0.4 0.04</size></box></geometry></collision>
+      <visual name="v"><geometry><box><size>0.4 0.4 0.04</size></box></geometry></visual></link></model>
+    <model name="bump18"><static>true</static><pose>3.54 1.45 0.02 0 0 0</pose><link name="link">
+      <collision name="c"><geometry><box><size>0.4 0.4 0.04</size></box></geometry></collision>
+      <visual name="v"><geometry><box><size>0.4 0.4 0.04</size></box></geometry></visual></link></model>
+    <model name="bump19"><static>true</static><pose>10.48 1.11 0.02 0 0 0</pose><link name="link">
+      <collision name="c"><geometry><box><size>0.4 0.4 0.04</size></box></geometry></collision>
+      <visual name="v"><geometry><box><size>0.4 0.4 0.04</size></box></geometry></visual></link></model>
+    <model name="bump20"><static>true</static><pose>13.68 2.46 0.02 0 0 0</pose><link name="link">
+      <collision name="c"><geometry><box><size>0.4 0.4 0.04</size></box></geometry></collision>
+      <visual name="v"><geometry><box><size>0.4 0.4 0.04</size></box></geometry></visual></link></model>
+    <model name="bump21"><static>true</static><pose>3.31 -1.06 0.02 0 0 0</pose><link name="link">
+      <collision name="c"><geometry><box><size>0.4 0.4 0.04</size></box></geometry></collision>
+      <visual name="v"><geometry><box><size>0.4 0.4 0.04</size></box></geometry></visual></link></model>
+    <model name="bump22"><static>true</static><pose>14.41 -2.56 0.02 0 0 0</pose><link name="link">
+      <collision name="c"><geometry><box><size>0.4 0.4 0.04</size></box></geometry></collision>
+      <visual name="v"><geometry><box><size>0.4 0.4 0.04</size></box></geometry></visual></link></model>
+    <model name="bump23"><static>true</static><pose>13.95 -1.32 0.02 0 0 0</pose><link name="link">
+      <collision name="c"><geometry><box><size>0.4 0.4 0.04</size></box></geometry></collision>
+      <visual name="v"><geometry><box><size>0.4 0.4 0.04</size></box></geometry></visual></link></model>
+    <model name="bump24"><static>true</static><pose>10.97 2.16 0.02 0 0 0</pose><link name="link">
+      <collision name="c"><geometry><box><size>0.4 0.4 0.04</size></box></geometry></collision>
+      <visual name="v"><geometry><box><size>0.4 0.4 0.04</size></box></geometry></visual></link></model>
+    <model name="probe"><pose>0 0 0.6 0 0 0</pose><link name="body">
+      <inertial><mass>5</mass></inertial>
+      <collision name="c"><geometry><box><size>0.5 0.4 0.2</size></box></geometry></collision>
+      <visual name="v"><geometry><box><size>0.5 0.4 0.2</size></box></geometry></visual></link></model>
+  </world>
+</sdf>

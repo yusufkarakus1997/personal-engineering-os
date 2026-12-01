@@ -594,8 +594,12 @@
   }
   const num = (x, d = 2) => (x == null || Number.isNaN(Number(x)) ? '—' : Number(x).toLocaleString('tr-TR', { maximumFractionDigits: d }));
   const TITLES_EXTRA = {};
+  // replaceChildren/append that skip null/false (conditional parts) and flatten arrays
+  const clean = (kids) => kids.flat(Infinity).filter((k) => k != null && k !== false);
+  const fill = (el, ...kids) => { el.replaceChildren(...clean(kids)); return el; };
+  const add = (el, ...kids) => { el.append(...clean(kids)); return el; };
   window.Studio = Object.freeze({
-    h, api, table, guard, state, loading, download, fmt, date, pct, badge, provBadge, PROV, view, TZ, num,
+    fill, add, h, api, table, guard, state, loading, download, fmt, date, pct, badge, provBadge, PROV, view, TZ, num,
     crud, entityForm, schemaOf, lineChart, tabsBar, lessonsSelect, lessonLink, cellText,
     register(name, title, fn) { pages[name] = fn; TITLES_EXTRA[name] = title; },
     onLeave(fn) { leaveHooks.push(fn); },

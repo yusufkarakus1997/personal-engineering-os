@@ -2,6 +2,18 @@
  "core": {
   "1": "88b8c0ed1f0bfad7"
  },
+ "graph": {
+  "1": "16de6cd921e1a552"
+ },
+ "mathlab": {
+  "1": "76ccb3a7bad995d3"
+ },
+ "research": {
+  "1": "ba679dc8d90e382a"
+ },
+ "robotics": {
+  "1": "ffa7e4837a154345"
+ },
  "university": {
   "1": "c12cd0a3094af7b4"
  }

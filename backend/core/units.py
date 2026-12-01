@@ -115,10 +115,10 @@ class Q:
     def to(self, unit: str) -> float:
         u = parse_unit(unit)
         if u.dims != self.dims:
-            raise DimensionError(f"cannot express {dim_str(self.dims, self.currency)} in {unit} "
-                                 f"({dim_str(u.dims, u.currency)})")
+            raise DimensionError(f"birim uyuşmazlığı: {dim_str(self.dims, self.currency)} boyutundaki değer {unit} "
+                                 f"({dim_str(u.dims, u.currency)}) birimine çevrilemez")
         if (u.currency or self.currency) and u.currency != self.currency and self.dims[-1] != 0:
-            raise DimensionError(f"currency mismatch: {self.currency} vs {u.currency}")
+            raise DimensionError(f"para birimi uyuşmazlığı: {self.currency} / {u.currency}")
         return self.si / u.factor
 
     def require(self, unit: str, what: str = "value") -> "Q":
@@ -128,9 +128,9 @@ class Q:
     # arithmetic
     def _same(self, o: "Q", op: str) -> None:
         if self.dims != o.dims:
-            raise DimensionError(f"cannot {op} {dim_str(self.dims, self.currency)} and {dim_str(o.dims, o.currency)}")
+            raise DimensionError(f"boyut uyuşmazlığı ({op}): {dim_str(self.dims, self.currency)} ile {dim_str(o.dims, o.currency)}")
         if self.dims[-1] != 0 and self.currency != o.currency:
-            raise DimensionError(f"cannot {op} {self.currency} and {o.currency}")
+            raise DimensionError(f"para birimi uyuşmazlığı ({op}): {self.currency} ile {o.currency}")
 
     def __add__(self, o):
         o = _q(o)

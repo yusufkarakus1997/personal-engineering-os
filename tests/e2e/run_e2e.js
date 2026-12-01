@@ -1397,6 +1397,40 @@ S.studio_os_university = async () => {
   });
 };
 
+S.studio_os_labs = async () => {
+  // V1.2–V1.5 pages: math (MathML + verification), robotics, knowledge graph (SVG), research
+  const routes = ['math/calc', 'math/ode', 'math/linalg', 'math/stats', 'math/control', 'math/eng', 'math/practice', 'math/saved',
+    'robotics/overview', 'robotics/kinematics', 'robotics/planning', 'robotics/estimation', 'robotics/control', 'robotics/scenarios',
+    'robotics/exercises', 'robotics/ros', 'graph', 'research/papers', 'research/ask', 'research/projects', 'research/net', 'research/export'];
+  await backendPost('/api/os/graph/seed', {});
+  return studioVisit(routes, async (page) => {
+    await page.evaluate(() => { location.hash = '#/math/calc'; });
+    await page.waitForFunction(() => [...document.querySelectorAll('#view button')].some((b) => b.textContent === 'Hesapla'), { timeout: 10000, polling: 200 });
+    await page.evaluate(() => {
+      const sel = document.querySelector('#view select'); sel.value = 'diff';
+      document.querySelector('#view input.wide').value = 'x^3*sin(x)';
+    });
+    await clickButton(page, 'Hesapla');
+    await page.waitForFunction(() => /Doğrulandı/.test(document.getElementById('view').textContent), { timeout: 30000, polling: 250 });
+    const mathml = await page.evaluate(() => document.querySelectorAll('#view math').length);
+    expect(mathml >= 1, 'MathML result not rendered', { mathml });
+    await page.evaluate(() => { location.hash = '#/math/control'; });
+    await page.waitForFunction(() => [...document.querySelectorAll('#view button')].some((b) => /^Analiz/.test(b.textContent)), { timeout: 10000, polling: 200 });
+    await page.evaluate(() => [...document.querySelectorAll('#view button')].find((b) => /^Analiz/.test(b.textContent)).click());
+    await page.waitForFunction(() => document.querySelectorAll('#view svg.chart path.series').length >= 3, { timeout: 30000, polling: 250 });
+    await page.evaluate(() => { location.hash = '#/graph'; });
+    await page.waitForFunction(() => document.querySelectorAll('#view svg.kg g.kg-node').length >= 6, { timeout: 10000, polling: 200 });
+    const nodes = await page.evaluate(() => document.querySelectorAll('#view svg.kg g.kg-node').length);
+    await page.evaluate(() => document.querySelector('#view svg.kg g.kg-node').dispatchEvent(new MouseEvent('click', { bubbles: true })));
+    await page.waitForFunction(() => /Kaynak kanıtları/.test(document.getElementById('view').textContent), { timeout: 10000, polling: 200 });
+    await page.setViewport({ width: 390, height: 800 });
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth <= 392);
+    await page.setViewport({ width: 1280, height: 860 });
+    expect(overflow, 'mobile horizontal overflow on graph page');
+    return { mathml, nodes, mobile_ok: overflow };
+  });
+};
+
 S.ollama_down_and_recovery = async () => {
   if (REAL) return { skipped: 'real model mode' };
   await resetSettings({ displayMode: 'dual' });

@@ -215,7 +215,7 @@ def install(app: FastAPI, ctx: OsContext) -> None:
         lib = []
         if include_library and getattr(ctx.app_state, "knowledge", None) is not None:
             try:
-                lib = [{"module": "library", "kind": h.get("source_kind", "segment"), "title": h.get("source_title"),
+                lib = [{"module": "library", "kind": h.get("kind", "lesson"), "title": h.get("source_title"),
                         "snippet": h.get("text", "")[:240], "t_label": h.get("t_label"), "lesson_id": h.get("lesson_id"),
                         "document_id": h.get("document_id"), "source": "library"}
                        for h in ctx.app_state.knowledge.search(q, min(limit, 10))]
