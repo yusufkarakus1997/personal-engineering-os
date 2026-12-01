@@ -1,0 +1,8 @@
+# Engineering OS (v1.1+) — deterministic math/engineering stack. Installed into .venv only.
+# Exact pins, each released at least two weeks before adoption (2026-12-01).
+numpy==2.5.5
+scipy==1.18.1
+sympy==1.14.0
+mpmath==1.3.0
+# Tests (property-based)
+hypothesis==6.170.15

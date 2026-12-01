@@ -28,6 +28,14 @@ STUDIO_CSP = (b"default-src 'none'; script-src 'self'; style-src 'self'; img-src
               b"base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
 
 
+def _is_import_path(path: str) -> bool:
+    """Engineering OS uploads (module import, transcript/paper PDFs, code analysis)."""
+    return path.startswith("/api/os/") and (path.endswith("/import") or path in IMPORT_PATHS)
+
+
+IMPORT_PATHS = {"/api/os/university/transcript/parse", "/api/os/research/papers", "/api/os/hardware/datasheets"}
+
+
 async def _send_json(send, status: int, code: str, message: str) -> None:
     body = json.dumps({"error": {"code": code, "message": message}}).encode()
     await send({
@@ -100,6 +108,7 @@ class SecurityMiddleware:
                  else self.settings.max_session_body_bytes if path == "/api/library/session"
                  else self.settings.max_asr_body_bytes if path.startswith("/api/asr/sessions/")
                 else self.settings.max_document_body_bytes if path == "/api/knowledge/documents"
+                 else self.settings.max_import_body_bytes if _is_import_path(path)
                  else self.settings.max_body_bytes)
         declared = headers.get(b"content-length")
         if declared is not None:

@@ -14,6 +14,7 @@ requests anyway (CSRF). Host/Origin checks of SecurityMiddleware still apply.
 from __future__ import annotations
 
 import hashlib
+import re
 import secrets
 import threading
 import time
@@ -100,9 +101,25 @@ RATE_RULES = [
     ("/api/studio/code", "POST", "login"),
     ("/studio/login", "GET", "login"),
     ("/api/translate", "POST", "translate"),
+    # Engineering OS (v1.1+)
+    ("/api/os/mathlab/", "POST", "compute"),
+    ("/api/os/robotics/", "POST", "compute"),
+    ("/api/os/hardware/calc", "POST", "compute"),
+    ("/api/os/venture/calc", "POST", "compute"),
+    ("/api/os/assistant/", "POST", "model_heavy"),
+    ("/api/os/mentor/", "POST", "model_heavy"),
+    ("/api/os/research/net/", "POST", "network"),
+    ("/api/os/research/papers/", "POST", "model_heavy"),
+]
+# regex rules checked before the prefix rules
+RATE_PATTERNS = [
+    (re.compile(r"^/api/os/[a-z]+/import$"), "POST", "import"),
+    (re.compile(r"^/api/os/university/transcript/parse$"), "POST", "import"),
+    (re.compile(r"^/api/os/research/papers$"), "POST", "import"),
 ]
 RATE_LIMITS = {  # requests per 60 s window (all clients are local processes)
     "model_heavy": 60, "documents": 30, "asr": 3000, "login": 20, "translate": 1200, "auth_fail": 30,
+    "compute": 240, "network": 20, "import": 20,
 }
 
 
@@ -120,6 +137,9 @@ class RateLimiter:
 
     @staticmethod
     def category(path: str, method: str) -> str | None:
+        for rx, m, cat in RATE_PATTERNS:
+            if method == m and rx.match(path):
+                return cat
         for prefix, m, cat in RATE_RULES:
             if method == m and path.startswith(prefix):
                 return cat

@@ -29,6 +29,8 @@ fi
 say "Python bağımlılıkları kuruluyor (.venv içine)"
 .venv/bin/python -m pip install --quiet --upgrade pip
 .venv/bin/python -m pip install --quiet -r requirements.txt
+say "Engineering OS hesap kütüphaneleri (SymPy, SciPy; .venv içine)"
+.venv/bin/python -m pip install --quiet -r requirements-lab.txt
 
 mkdir -p data logs run
 say "API token"

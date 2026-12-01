@@ -1,71 +1,71 @@
-# PROJECT_STATE — Local Learning Studio
+# PROJECT_STATE — Local Learning Studio → Personal Engineering OS
 
-> Yeni bir oturum bu dosyadan devam etmelidir. Önce bunu, sonra `CLAUDE.md` ve `docs/ROADMAP.md` dosyalarını okuyun.
-> Son güncelleme: 2026-12-01 sabah (gece otonom çalışma: **v1.0.0-rc1**, Phase 3–10 uygulandı; final için manuel doğrulamalar bekleniyor). Önce `MORNING_REPORT.md`.
+> Yeni bir oturum bu dosyadan devam etmelidir. Okuma sırası: bu dosya → `CLAUDE.md` → `docs/ENGINEERING_OS_ROADMAP.md` → `docs/ENGINEERING_OS_ARCHITECTURE.md`.
+> Son güncelleme: 2026-12-01 (V2 yönergesi, otonom çalışma). **V1.1.0 tamamlandı**; sıradaki iş V1.2 Matematik laboratuvarı.
 
 ## Şu anki sürüm
-- Sürüm: **1.0.0-rc1** (`VERSION`; manifest `version` 1.0.0 + `version_name` 1.0.0-rc1).
-- Kullanıcının çalışan backend'i eski koddur. Yeni sürüm için:
+- **Sürüm:** **1.1.0** (`VERSION`; manifest `version`/`version_name` 1.1.0). V1.0 kısmı hâlâ RC1 düzeyinde: gerçek platform doğrulamaları eksik.
+- **Kullanıcının backend'i:** çalışan süreç eski koddur. Yeni sürüm için:
   1. `./stop.sh && ./start.sh`
-  2. Eklentiyi yenileyin (chrome://extensions).
-  3. Token rotasyonu yapıldığı için eklentiyi yeniden eşleştirin: `docs/TOKEN_ROTATION.md`.
-- Çalışan backend: kullanıcının kendi `./start.sh` süreci, 127.0.0.1:17841. **Dokunmayın.**
-- Git: kullanıcı gece modunda yerel commit'e izin verdi. Gece commit'leri: `git log --oneline f9a1058..HEAD`. Push yok.
-- Yedekler: `./backup.sh --list` (en yenisi: v0.7.0).
+  2. eklentiyi yenileyin
+  3. token rotasyonu yapıldıysa yeniden eşleyin
+- **Dokunulmayacaklar:** kullanıcının backend süreci, `~/aether_lab`, Farmerbot, diğer VS Code ve Claude oturumları.
+- **Git:** yerel commit serbest (yönerge). Push yok. Geçmiş yeniden yazılmaz.
+- **Yedekler:**
+  - `./backup.sh --list`. Phase 0: `backups/20261201_110551_v2-phase0-baseline.tar.gz`
+  - OS veritabanı: `./os_db.sh status|backup|rollback`
+
+## V2 yönergesi (2026-12-01): Personal Engineering OS V1.1 → V2.0
+- **Kapsam:** V1.1 Üniversite, V1.2 Matematik/Mühendislik lab, V1.3 Robotik ve simülasyon lab, V1.4 Bilgi grafiği, V1.5 Akademik araştırma, V1.6 Mentor, V1.7 Donanım ve proje, V1.8 Girişimcilik, V1.9 Kariyer ve portföy, V2.0 Birleşik OS.
+  - V2.0 içeriği: Bugün, AI asistan, günlük görevler, raporlar, 22 bölümlü Studio.
+- **Kurallar:**
+  - Soru sorulmaz. Ölçülmeyen başarı yazılmaz. Manuel gereken işler MANUAL_REQUIRED.
+  - Yasak: sudo, push, ücretli API, robotlara komut, büyük model indirme.
+  - Gerçek doğrulama eksikse son sürüm **V2.0.0-RC1** olur.
+- **Her sürümde güncellenecekler:**
+  - `docs/releases/V1_x_0_RELEASE_REPORT.md`
+  - `CHANGELOG.md`, `README.md`
+  - `docs/ENGINEERING_OS_ROADMAP.md`, bu dosya
+  - `ENGINEERING_OS_V2_FINAL_REPORT.md` (15 bölüm; çalışma boyunca güncel)
 
 ## Aşama durumları
-| Aşama | Sürüm | Durum | Rapor |
-|---|---|---|---|
-| Phase 0: Baseline | — | IMPLEMENTED | `releases/PHASE_0_BASELINE_AUDIT.md` |
-| Phase 1: Udemy uyumluluğu | 0.1.1 | IMPLEMENTED; video altı DOM **MANUAL_REQUIRED** | `V0_1_1` |
-| Phase 2: Çeviri motoru | 0.2.0 | IMPLEMENTED (gerçek Udemy MANUAL_REQUIRED) | `V0_2_0` |
-| Phase 3: Whisper | 0.3.0 → 0.4.1 | IMPLEMENTED; gerçek tabCapture **MANUAL_REQUIRED** | `V0_3_0` |
-| Phase 4: Ders notları | 0.4.0, 0.4.1 | IMPLEMENTED: etiketler, iş yönetimi, kararlılık. İnsan etiketli doğruluk ölçümü **MANUAL_REQUIRED** | `V0_4_0`, `V0_4_1` |
-| Phase 5: Çoklu platform | 0.5.0 | IMPLEMENTED (yerel test sayfaları); gerçek YouTube/Coursera **MANUAL_REQUIRED** | `V0_5_0` |
-| Phase 6: Bilgi motoru | 0.6.0 | IMPLEMENTED (FTS5/BM25, kaynaklı cevap) | `V0_6_0` |
-| Phase 7: Öğrenme zekâsı | 0.7.0 | IMPLEMENTED (FSRS, kart, quiz, öğrenme durumu) | `V0_7_0` |
-| Phase 8: Studio (V1.0) | 1.0.0-rc1 | IMPLEMENTED (E2E: 18 sayfa, CSP, tema, mobil) | `V1_0_0_RC1` |
-| Phase 9: Güvenlik denetimi | 1.0.0-rc1 | IMPLEMENTED (`docs/SECURITY_AUDIT.md`; SEC-1 HIGH düzeltildi, hız sınırlama) | `SECURITY_AUDIT` |
-| Phase 10: Final | 1.0.0-rc1 | **RC1**: otomatik testler tamam; gerçek platform doğrulamaları MANUAL_REQUIRED | `V1_0_0_RC1` |
+| Aşama | Durum | Rapor |
+|---|---|---|
+| V0.1–V1.0 (Local Learning Studio) | 1.0.0-rc1; gerçek platform doğrulamaları MANUAL_REQUIRED | `releases/V1_0_0_RC1…`, `MORNING_REPORT.md` |
+| Phase 0 (V2): baseline 381, yedek, mimari | DONE | `ENGINEERING_OS_ARCHITECTURE.md` |
+| V1.1 University + OS çekirdeği | IMPLEMENTED | `releases/V1_1_0_RELEASE_REPORT.md` |
+| V1.2–V2.0 | PLANNED | `ENGINEERING_OS_ROADMAP.md` |
 
-## Önemli tasarım kararları (ölçüme dayalı)
-- **Whisper:**
-  - Model base.en, cihaz "Otomatik": GPU (int8_float16, ≈+470 MiB VRAM), yetmezse CPU int8.
-  - Bölütleme varsayılanı ≤8 sn; popup'ta "Düşük gecikme" ≤4 sn.
-  - Gecikme hedefi ilk kelimeden ölçüldüğünde karşılanmıyor (p95 11,2 / 6,8 sn); bölüt sonundan p95 3,6 / 3,1 sn.
-  - small.en önerilmez.
-- **Kaynak seçimi:** `extension/lib/source-state.js`, 8 durumlu, histerezisli. Whisper yalnızca kullanıcı başlatınca ve gerçek altyazı yokken çalışır.
-- **Not etiketleri:** `SOURCE_PARAPHRASED` = alıntı konumu + deterministik çapa + Qwen3 "supported". Modelin kendi kararı yetmez.
-- **Not işleri:** checkpoint, retry, duraklatmada üretim, ders sonunda otomatik, tek iş/ders, yeniden başlatmada devam.
-- **Diğer siteler:** yalnızca site site isteğe bağlı izin. Kurulumda geniş izin yok.
-- **Bilgi motoru:** FTS5/BM25, embedding yok. Kaynak doğrulanır; bulunamazsa model çağrılmaz.
-- **Çalışma:** kartlar yalnızca doğrulanmış maddelerden. Açık uçlu sorular öz değerlendirmeli. İzleme süresi öğrenme sayılmaz.
+## Mimari özet (V2)
+- **Çekirdek** (`backend/core/`):
+  - `db.py`: OsDb, modül başına migration (up/down/checksum), rollback, yedek
+  - `entities.py`: genel CRUD, export/import, provenance
+  - `platform.py`: audit, hata raporları, olay yolu, bildirim, FTS arama, ayar
+  - `sandbox*.py`: yalıtılmış hesap işçisi ve kullanıcı kodu
+  - `units.py`, `llm.py`, `models.py`
+  - `registry.py`, `bootstrap.py`: `/api/os/*` platform yolları ve modül router'ları
+- **Modüller:** `backend/modules/<ad>/` (spec, service ya da motorlar, router, module). Liste `backend/modules/catalog.py` içinde açıkça yazılı.
+- **Studio:** `studio/app.js` içindeki `window.Studio` API'si (crud, entityForm, lineChart, tabsBar, register) ve `studio/modules/<ad>.js`.
+  - Yeni betik `index.html`'e eklenir; sunucu dosya adlarını başlangıçta izin listesine alır.
+- **Veri:** `data/engineering_os.sqlite3` (V1 `library.sqlite3` ayrı ve değişmez).
 
-## Test sayıları (son doğrulanan)
-- Ölçülen (2026-12-01 ~04:50):
-  - backend (sahte model) 177, JS 79, canlı qwen3:8b 16
-  - E2E sahte 55/55, E2E gerçek 54/54 + 1 atlama
-  - 60 dk kararlılık PASS
-- Ara sonuçlar ve düzeltmeler: `MORNING_REPORT.md` §5–6, §9.
+## Test sayıları (son doğrulanan, gerçek çalıştırma)
+- **Phase 0 baseline:** backend 177, JS 79, canlı 16, E2E sahte 55/55, E2E gerçek 54/54 + 1 atlama = 381.
+- **V1.1 sonrası:** backend **211**, JS 79. E2E seçili 5/5 (`studio_os_university` dahil). Tam E2E V2.0'da yeniden çalıştırılacak.
 
 ## Kritik kurallar (özet; ayrıntı CLAUDE.md)
-- Push yok. Commit yalnızca onayla.
-- Model indirme yok (onaysız). qwen3:8b'yi silmeyin veya değiştirmeyin.
-- Token'ı asla yazdırmayın.
-- Mock testleri `VERIFIED` değildir. Gerçek platform doğrulaması eksik olan `MANUAL_REQUIRED`'dır.
-- Kullanıcının backend'ini ve diğer GPU/CPU süreçlerini (ör. AETHER) durdurmayın.
-- Testlerde `env -u PYTHONPATH` kullanın (ROS).
-- Ölçüm sürerken test çalıştırmayın: ölçümleri bozar.
-- Test sesi (MIT OCW, CC BY-NC-SA 4.0) depoya girmez: `tests/audio/fixtures/` gitignore'da; manifest ve atıflar depoda.
+- Push yok. Model indirme yok. Token yazdırılmaz.
+- Mock testleri `VERIFIED` değildir.
+- Testlerde `env -u PYTHONPATH` ve `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1` kullanılır.
+- Yayınlanmış migration değiştirilmez; yeni sürüm eklenir. Checksum: `tests/backend/eos/migration_checksums.json`.
+- Sayısal sonuçlar deterministik koddan gelir. LLM çıktısı `provenance=model` olur. Resmi olmayan sonuçlar `scenario` olur.
+- Kullanıcı kodu yalnızca açık eylemle ve tek kullanımlık sandbox'ta çalışır. LLM kodu otomatik çalıştırılmaz.
 
 ## Sıradaki adımlar
-1. **Kullanıcı:** `MORNING_REPORT.md` §17–18'deki manuel doğrulamalar (Udemy video altı, Whisper tabCapture, YouTube/Coursera, insan etiketli notlar, Studio).
-2. Manuel bulgulara göre düzeltmeler → **v1.0.0 final**.
-3. Whisper ara (kısmi) sonuç gösterimi (ilk kelimeden gecikme).
-4. V1.1+: yalnızca `docs/V1_1_PLUS_ARCHITECTURE.md` taslağı. Kod geliştirmesine başlanmadı.
-
-## Test ipuçları
-- Tam paket: `./test.sh --real-e2e` (~25 dk). Alt küme: `node tests/e2e/run_e2e.js --only=a,b`.
-- Kararlılık: `node tests/e2e/stability.js --minutes=60 --real-model`.
-- Whisper: `python tools/fetch_test_audio.py`, `benchmarks/asr_benchmark.py`, `benchmarks/asr_long.py`.
-- Notlar: `benchmarks/notes_accuracy.py`, `benchmarks/notes_benchmark.py`, `tools/notes_eval.py`.
+1. **V1.2 Matematik ve mühendislik laboratuvarı:**
+   - güvenli ifade ayrıştırıcı (`mathlab/parser.py`; eval, sympify ve parse_expr yok) ve AST → SymPy (işçide)
+   - ODE sınıflandırma ve çözüm, `checkodesol`, sayısal karşılaştırma
+   - lineer cebir, kalkülüs, Laplace/Fourier, istatistik, optimizasyon
+   - kontrol: TF, Bode, Nyquist, step, state-space, PID, Kalman/EKF; adım adım kullanıcı çözümü değerlendirme
+2. **V1.3 Robotik:** `sim` motoru (numpy) ve senaryolar, metrikler; `sim_ws/` ROS 2 izole çalışma alanı (ayrı `ROS_DOMAIN_ID`, keşif yalnızca localhost).
+3. Ardından V1.4 → V2.0.

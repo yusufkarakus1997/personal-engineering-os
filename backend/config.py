@@ -113,6 +113,15 @@ class Settings(BaseModel):
     asr_prompt: str | None = None  # None = built-in technical vocabulary prompt, "" = none
     max_asr_body_bytes: int = Field(1024 * 1024, ge=1024)
     max_document_body_bytes: int = Field(4 * 1024 * 1024 + 65536, ge=1024)  # v0.6: documents (PDF as base64)
+    # --- Engineering OS (v1.1+) ---------------------------------------------
+    os_db_path: Path | None = None  # None = next to library_path: engineering_os.sqlite3
+    compute_slots: int = Field(1, ge=1, le=4)  # parallel sandboxed computations (CPU)
+    compute_mem_mib: int = Field(2048, ge=256, le=16384)  # address-space limit per compute worker
+    compute_timeout_s: float = Field(20.0, gt=0, le=600)
+    max_import_body_bytes: int = Field(8 * 1024 * 1024, ge=1024)  # module imports, transcripts, papers
+    os_network_adapters: bool = True  # master switch; adapters are still OFF until enabled in the Studio
+    ros_setup: Path = Path("/opt/ros/jazzy/setup.bash")
+    sim_workspace: Path = PROJECT_ROOT / "sim_ws"  # isolated ROS 2 workspace (never a robot workspace)
     log_file: Path | None = None  # rotating log (start.sh sets logs/backend.log)
     log_max_bytes: int = Field(5 * 1024 * 1024, ge=64 * 1024)
     log_backups: int = Field(3, ge=1, le=20)

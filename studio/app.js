@@ -39,7 +39,7 @@
     const data = ct.includes('json') ? await r.json().catch(() => null) : await r.text();
     if (!r.ok) {
       const e = new ApiError((data && data.error && data.error.message) || `HTTP ${r.status}`);
-      e.status = r.status; e.code = data && data.error && data.error.code;
+      e.status = r.status; e.code = data && data.error && data.error.code; e.details = data && data.error && data.error.details;
       if (r.status === 401) showLogin();
       throw e;
     }
@@ -61,8 +61,8 @@
   const LABEL_CLASS = { SOURCE_EXTRACTED: 'b-src_ex', SOURCE_PARAPHRASED: 'b-src_pa', AI_EXPLANATION: 'b-ai', UNVERIFIED: 'b-unv' };
   const badge = (l) => (l ? h('span', { class: `badge ${LABEL_CLASS[l] || ''}`, title: l, text: l }) : null);
   function table(cols, rows) {
-    return h('table', {}, h('thead', {}, h('tr', {}, cols.map((c) => h('th', { text: c })))),
-      h('tbody', {}, rows.map((r) => h('tr', {}, r.map((c) => h('td', {}, c))))));
+    return h('div', { class: 'tablewrap' }, h('table', {}, h('thead', {}, h('tr', {}, cols.map((c) => h('th', { text: c })))),
+      h('tbody', {}, rows.map((r) => h('tr', {}, r.map((c) => h('td', {}, c)))))));
   }
   async function guard(fn) {
     view.replaceChildren(loading());
@@ -468,17 +468,152 @@
       h('p', { class: 'muted small', text: 'Eklenti tarafı teşhis: popup → Teşhis paneli. Udemy DOM teşhisi: tools/udemy_caption_probe.js.' }));
   });
 
+  // ------------------------------------------------ v1.1+: module API (window.Studio)
+  // Module pages live in /studio/modules/*.js and register themselves here.
+  const leaveHooks = [];
+  const PROV = { user: 'Kullanıcı', source: 'Kaynaklı', imported: 'İçe aktarıldı', model: 'Model (doğrulanmadı)', computed: 'Hesaplandı', scenario: 'Senaryo' };
+  const PROV_CLASS = { user: '', source: 'b-src_ex', imported: 'b-unv', model: 'b-ai', computed: 'b-src_pa', scenario: 'b-ai' };
+  const provBadge = (p) => (p ? h('span', { class: `badge ${PROV_CLASS[p] || ''}`, title: PROV[p] || p, text: PROV[p] || p }) : null);
+  const schemaCache = {};
+  async function schemaOf(module) {
+    if (!schemaCache[module]) schemaCache[module] = await api(`/api/os/${module}/schema`);
+    return schemaCache[module];
+  }
+  function resolveRef(schema, prop) {
+    if (prop && prop.$ref) return schema.$defs[prop.$ref.split('/').pop()];
+    if (prop && prop.anyOf) { const nn = prop.anyOf.filter((x) => x.type !== 'null'); if (nn.length === 1) return { ...resolveRef(schema, nn[0]), nullable: true, title: prop.title, default: prop.default }; }
+    return prop;
+  }
+  // A form generated from the entity's JSON schema. Complex values (lists of objects, dicts) are edited as JSON.
+  function entityForm(module, kind, info, initial, onSaved, hidden = {}) {
+    const schema = info.schema;
+    const props = schema.properties || {};
+    const required = new Set(schema.required || []);
+    const inputs = {};
+    const rows = [];
+    for (const [name, raw] of Object.entries(props)) {
+      if (name in hidden) continue;
+      const p = resolveRef(schema, raw) || {};
+      const v = initial ? initial[name] : (raw.default !== undefined ? raw.default : p.default);
+      let el;
+      const label = h('label', { class: 'small muted', text: `${name}${required.has(name) ? ' *' : ''}` });
+      if (p.enum) {
+        el = h('select', {}, (p.nullable ? [h('option', { value: '', text: '—' })] : []).concat(p.enum.map((x) => h('option', { value: x, text: x, selected: x === v ? 'selected' : null }))));
+        el._get = () => (el.value === '' ? null : el.value);
+      } else if (p.type === 'boolean') {
+        el = h('input', { type: 'checkbox' }); el.checked = !!v; el._get = () => el.checked;
+      } else if (p.type === 'integer' || p.type === 'number') {
+        el = h('input', { type: 'text', inputmode: 'decimal', value: v == null ? '' : String(v) });
+        el._get = () => { const t = el.value.trim().replace(',', '.'); if (t === '') return null; const n = Number(t); return Number.isNaN(n) ? t : n; };
+      } else if (p.type === 'array' && p.items && (resolveRef(schema, p.items) || {}).type === 'string' && !(resolveRef(schema, p.items) || {}).enum) {
+        el = h('input', { type: 'text', value: Array.isArray(v) ? v.join(', ') : '', placeholder: 'virgülle ayırın' });
+        el._get = () => el.value.split(',').map((x) => x.trim()).filter(Boolean);
+      } else if (p.type === 'array' || p.type === 'object') {
+        el = h('textarea', { rows: '4' }); el.value = v == null ? (p.type === 'array' ? '[]' : '{}') : JSON.stringify(v, null, 1);
+        el._get = () => { try { return JSON.parse(el.value || 'null'); } catch (_) { return el.value; } };
+      } else if ((p.maxLength || 0) > 300 || ['text', 'notes', 'description', 'assumptions', 'body'].includes(name)) {
+        el = h('textarea', { rows: '3' }); el.value = v == null ? '' : String(v); el._get = () => el.value;
+      } else {
+        el = h('input', { type: 'text', value: v == null ? '' : String(v) });
+        el._get = () => (el.value === '' && p.nullable ? null : el.value);
+      }
+      inputs[name] = el;
+      rows.push(h('div', { class: 'field' }, label, el));
+    }
+    const msg = h('div', { class: 'small' });
+    const save = h('button', { class: 'btn primary', type: 'button', onclick: async () => {
+      const body = { ...hidden };
+      for (const [k, el] of Object.entries(inputs)) { const val = el._get(); if (!(val === null && !initial && !required.has(k))) body[k] = val; }
+      save.disabled = true; msg.textContent = 'Kaydediliyor…'; msg.className = 'small muted';
+      try {
+        const res = initial ? await api(`/api/os/${module}/e/${kind}/${initial.id}`, { method: 'PUT', body })
+          : await api(`/api/os/${module}/e/${kind}`, { method: 'POST', body });
+        msg.textContent = 'Kaydedildi.'; onSaved && onSaved(res);
+      } catch (e) { msg.textContent = `Hata: ${e.message}${e.details ? ' — ' + e.details.map((d) => `${d.loc.join('.')}: ${d.msg}`).join('; ') : ''}`; msg.className = 'small err-text'; }
+      save.disabled = false;
+    } }, initial ? 'Güncelle' : 'Ekle');
+    return h('div', { class: 'form card' }, h('div', { class: 'fgrid' }, rows), h('div', { class: 'row' }, save, msg));
+  }
+  const cellText = (v) => (v == null ? '—' : Array.isArray(v) ? v.map((x) => (typeof x === 'object' ? JSON.stringify(x) : x)).join(', ') : typeof v === 'object' ? JSON.stringify(v) : String(v));
+  // Generic list + create/edit/delete for one entity kind.
+  async function crud(container, { module, kind, filters = {}, hidden = {}, columns, title, onOpen, emptyText }) {
+    const sc = await schemaOf(module);
+    const info = sc.kinds[kind];
+    const cols = columns || info.list_columns || [];
+    const formBox = h('div', {});
+    const listBox = h('div', {});
+    const qs = new URLSearchParams(Object.entries(filters).filter(([, v]) => v != null)).toString();
+    async function load() {
+      const { items } = await api(`/api/os/${module}/e/${kind}${qs ? '?' + qs : ''}`);
+      listBox.replaceChildren(items.length ? table(['Ad', ...cols, 'Kaynak', ''], items.map((it) => [
+        onOpen ? h('button', { class: 'linkbtn', onclick: () => onOpen(it), text: it.title }) : it.title,
+        ...cols.map((c) => cellText(it[c])), provBadge(it.provenance),
+        h('span', { class: 'row nowrap' },
+          h('button', { class: 'btn small', onclick: () => { formBox.replaceChildren(entityForm(module, kind, info, it, () => { formBox.replaceChildren(); load(); }, hidden)); formBox.scrollIntoView({ block: 'nearest' }); } }, 'Düzenle'),
+          h('button', { class: 'btn small danger', onclick: async () => { if (confirm(`"${it.title}" silinsin mi? Bağlı alt kayıtlar da silinir.`)) { try { await api(`/api/os/${module}/e/${kind}/${it.id}`, { method: 'DELETE' }); load(); } catch (e) { alert(e.message); } } } }, 'Sil'))]))
+        : state(emptyText || `Henüz ${info.label || kind} yok.`));
+    }
+    container.append(h('div', { class: 'row' }, title ? h('h2', { text: title }) : null,
+      h('button', { class: 'btn', onclick: () => formBox.replaceChildren(entityForm(module, kind, info, null, () => { formBox.replaceChildren(); load(); }, hidden)) }, `+ ${info.label || kind}`)),
+    formBox, listBox);
+    await load();
+    return { reload: load };
+  }
+  // Minimal SVG line chart (no external library; CSP-safe).
+  function lineChart(series, { width = 640, height = 220, xLabel = '', yLabel = '', logX = false } = {}) {
+    const NS = 'http://www.w3.org/2000/svg';
+    const el = (t, a) => { const e = document.createElementNS(NS, t); for (const [k, v] of Object.entries(a || {})) e.setAttribute(k, v); return e; };
+    const pts = series.flatMap((s) => s.points).filter((p) => Number.isFinite(p[0]) && Number.isFinite(p[1]) && (!logX || p[0] > 0));
+    const svg = el('svg', { viewBox: `0 0 ${width} ${height}`, class: 'chart', role: 'img' });
+    if (!pts.length) return svg;
+    const fx = (x) => (logX ? Math.log10(x) : x);
+    let [x0, x1] = [Math.min(...pts.map((p) => fx(p[0]))), Math.max(...pts.map((p) => fx(p[0])))];
+    let [y0, y1] = [Math.min(...pts.map((p) => p[1])), Math.max(...pts.map((p) => p[1]))];
+    if (x0 === x1) x1 = x0 + 1; if (y0 === y1) { y0 -= 1; y1 += 1; }
+    const m = { l: 52, r: 10, t: 10, b: 30 };
+    const sx = (x) => m.l + (fx(x) - x0) / (x1 - x0) * (width - m.l - m.r);
+    const sy = (y) => height - m.b - (y - y0) / (y1 - y0) * (height - m.t - m.b);
+    svg.append(el('line', { x1: m.l, y1: height - m.b, x2: width - m.r, y2: height - m.b, class: 'axis' }), el('line', { x1: m.l, y1: m.t, x2: m.l, y2: height - m.b, class: 'axis' }));
+    const tick = (v) => (Math.abs(v) >= 1000 || (Math.abs(v) < 0.01 && v !== 0) ? v.toExponential(1) : String(Math.round(v * 100) / 100));
+    for (let i = 0; i <= 4; i++) {
+      const yv = y0 + (y1 - y0) * i / 4, xv = x0 + (x1 - x0) * i / 4;
+      const ty = el('text', { x: m.l - 4, y: sy(yv) + 4, class: 'tick', 'text-anchor': 'end' }); ty.textContent = tick(yv); svg.append(ty);
+      const tx = el('text', { x: m.l + (xv - x0) / (x1 - x0) * (width - m.l - m.r), y: height - m.b + 14, class: 'tick', 'text-anchor': 'middle' }); tx.textContent = tick(logX ? 10 ** xv : xv); svg.append(tx);
+    }
+    series.forEach((s, i) => {
+      const d = s.points.filter((p) => Number.isFinite(p[0]) && Number.isFinite(p[1]) && (!logX || p[0] > 0)).map((p, j) => `${j ? 'L' : 'M'}${sx(p[0]).toFixed(1)},${sy(p[1]).toFixed(1)}`).join('');
+      svg.append(el('path', { d, class: `series s${i % 4}`, fill: 'none' }));
+    });
+    if (xLabel) { const t = el('text', { x: width - m.r, y: height - 2, class: 'tick', 'text-anchor': 'end' }); t.textContent = xLabel; svg.append(t); }
+    if (yLabel) { const t = el('text', { x: 4, y: 10, class: 'tick' }); t.textContent = yLabel; svg.append(t); }
+    const legend = h('div', { class: 'legend small' }, series.map((s, i) => h('span', { class: `lg s${i % 4}`, text: s.name || '' })));
+    return h('div', { class: 'chartbox' }, svg, series.length > 1 ? legend : null);
+  }
+  function tabsBar(base, items, current) {
+    return h('div', { class: 'tabs' }, items.map(([k, label]) => h('a', { href: `#/${base}/${k}`, class: k === current ? 'on' : '', text: label })));
+  }
+  const num = (x, d = 2) => (x == null || Number.isNaN(Number(x)) ? '—' : Number(x).toLocaleString('tr-TR', { maximumFractionDigits: d }));
+  const TITLES_EXTRA = {};
+  window.Studio = Object.freeze({
+    h, api, table, guard, state, loading, download, fmt, date, pct, badge, provBadge, PROV, view, TZ, num,
+    crud, entityForm, schemaOf, lineChart, tabsBar, lessonsSelect, lessonLink, cellText,
+    register(name, title, fn) { pages[name] = fn; TITLES_EXTRA[name] = title; },
+    onLeave(fn) { leaveHooks.push(fn); },
+  });
+
   // ------------------------------------------------------------- router
   const TITLES = { overview: 'Ana panel', library: 'Kurs kütüphanesi', lesson: 'Ders', ask: 'Soru-cevap', documents: 'Belgeler', review: 'Günlük tekrar',
     cards: 'Kartlar', quiz: 'Quiz merkezi', analytics: 'Öğrenme analizi', glossary: 'Terim sözlüğü', system: 'Kaynak izleme', jobs: 'İşler ve kuyruk',
     settings: 'Ayarlar', security: 'Güvenlik', debug: 'Teşhis' };
   function route() {
     clearInterval(sysTimer);
+    while (leaveHooks.length) { try { leaveHooks.pop()(); } catch (_) { /* ignore */ } }
     document.body.classList.remove('nav');
     const [name, a, b] = (location.hash.replace(/^#\//, '') || 'overview').split('/');
     const page = pages[name] ? name : 'overview';
-    document.getElementById('title').textContent = TITLES[page];
+    document.getElementById('title').textContent = TITLES[page] || TITLES_EXTRA[page] || page;
     document.querySelectorAll('.side a').forEach((x) => x.classList.toggle('on', x.dataset.r === (page === 'lesson' ? 'library' : page)));
+    window.scrollTo(0, 0);
     pages[page](a, b);
     view.focus();
   }
@@ -499,5 +634,6 @@
     c.className = 'chip ' + (d.status === 'ok' ? 'ok' : 'bad');
     document.getElementById('ver').textContent = d.version ? `v${d.version}` : '';
   }).catch(() => { const c = document.getElementById('health'); c.textContent = 'backend yok'; c.className = 'chip bad'; });
-  route();
+  // module scripts (loaded after this file) register their pages before the first route
+  document.addEventListener('DOMContentLoaded', route);
 })();

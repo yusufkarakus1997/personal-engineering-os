@@ -120,6 +120,13 @@ async function backendApi(p) {
   return r.json();
 }
 
+async function backendPost(p, body, method = 'POST') {
+  const r = await fetch(`http://127.0.0.1:${PORTS.backend}${p}`, { method, headers: { 'X-ULT-Token': ctx.token, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const data = await r.json();
+  if (!r.ok) throw new Error(`${p} -> HTTP ${r.status}: ${JSON.stringify(data).slice(0, 200)}`);
+  return data;
+}
+
 function prepareExtension() {
   const dst = path.join(ctx.tmp, 'extension');
   fs.cpSync(path.join(ROOT, 'extension'), dst, { recursive: true });
@@ -1316,6 +1323,78 @@ S.studio_dashboard_pages = async () => {
     await page.close().catch(() => {});
     await ctx.page.bringToFront().catch(() => {});
   }
+};
+
+// v1.1+: open the Studio through the extension and visit Engineering OS pages.
+// Fails on any console error, CSP violation, HTTP >= 400 response or error state on a page.
+async function studioVisit(routes, actions) {
+  await openLecture(1001);
+  const tab = await lectureTabId();
+  const r = await withPopup(`?tab=${tab}`, (popup) => popup.evaluate(() => chrome.runtime.sendMessage({ type: 'openStudio' })));
+  expect(r && r.ok, 'openStudio failed', r);
+  const target = await ctx.browser.waitForTarget((t) => t.url().includes(`127.0.0.1:${PORTS.backend}/studio`), { timeout: 10000 });
+  const page = await target.page();
+  await page.bringToFront();
+  const problems = [];
+  page.on('console', (m) => { if (m.type() === 'error' || /Refused to/.test(m.text())) problems.push(m.text().slice(0, 200)); });
+  page.on('pageerror', (e) => problems.push(`pageerror: ${e.message}`));
+  page.on('response', (res) => { if (res.status() >= 400) problems.push(`HTTP ${res.status()} ${res.url().replace(/\?.*/, '')}`); });
+  try {
+    await page.waitForFunction(() => location.pathname === '/studio' && document.querySelector('#view .card, #view table, #view .state'), { timeout: 10000 });
+    const seen = {};
+    for (const rt of routes) {
+      await page.evaluate((x) => { location.hash = `#/${x}`; }, rt);
+      let timeout = false;
+      await page.waitForFunction(() => !/Yükleniyor…/.test(document.getElementById('view').textContent) && document.getElementById('view').children.length, { timeout: 20000, polling: 200 })
+        .catch(() => { timeout = true; });
+      seen[rt] = await page.evaluate(() => ({ err: !!document.querySelector('#view .state.err'), text: document.getElementById('view').textContent.slice(0, 160),
+        title: document.getElementById('title').textContent }));
+      if (timeout) seen[rt].err = `timeout: ${seen[rt].text}`;
+    }
+    const extra = actions ? await actions(page) : {};
+    const errs = Object.entries(seen).filter(([, v]) => v.err).map(([k, v]) => `${k}: ${v.err === true ? v.text : v.err}`);
+    const details = { pages: Object.keys(seen).length, errorPages: errs, problems: problems.slice(0, 6), ...extra };
+    expect(errs.length === 0 && problems.length === 0, 'Studio module page error / CSP violation', details);
+    return details;
+  } finally {
+    await page.close().catch(() => {});
+    await ctx.page.bringToFront().catch(() => {});
+  }
+}
+
+async function clickButton(page, text) {
+  await page.evaluate((t) => { const b = [...document.querySelectorAll('#view button')].find((x) => x.textContent.trim() === t); if (!b) throw new Error(`no button ${t}`); b.click(); }, text);
+}
+
+S.studio_os_university = async () => {
+  const u = '/api/os/university/e';
+  const prog = await backendPost(`${u}/program`, { title: 'E2E Mekatronik (sentetik)', start_year: 2024, total_ects_required: 18 });
+  await backendPost(`${u}/grading`, { title: 'Sentetik tablo', program_id: prog.id, source: 'sentetik', letters: [
+    { letter: 'AA', min_score: 90, points: 4 }, { letter: 'BB', min_score: 80, points: 3 }, { letter: 'CC', min_score: 65, points: 2 }, { letter: 'FF', min_score: 0, points: 0, passing: false }] });
+  const term = await backendPost(`${u}/term`, { title: '2024-2025 Güz', program_id: prog.id, year: 2024, season: 'fall', status: 'completed' });
+  const c1 = await backendPost(`${u}/course`, { title: 'Matematik I', program_id: prog.id, code: 'MAT101', ects: 6 });
+  await backendPost(`${u}/course`, { title: 'Matematik II', program_id: prog.id, code: 'MAT102', ects: 6, prerequisites: ['MAT101'] });
+  await backendPost(`${u}/attempt`, { title: 'MAT101', course_id: c1.id, term_id: term.id, status: 'passed', letter: 'BB', verified: true });
+  const soon = new Date(Date.now() + 3 * 864e5).toISOString().slice(0, 10);
+  await backendPost(`${u}/exam`, { title: 'MAT101 Final', course_id: c1.id, kind: 'final', date: soon, weight: 60 });
+  await backendPost(`${u}/topic`, { title: 'İntegral', course_id: c1.id, status: 'learning' });
+  const p = prog.id;
+  return studioVisit(['university', `university/${p}/overview`, `university/${p}/catalog`, `university/${p}/grades`, `university/${p}/plan`,
+    `university/${p}/import`, `university/${p}/rules`, 'exams'], async (page) => {
+    await page.evaluate((x) => { location.hash = `#/university/${x}/plan`; }, p);
+    await page.waitForFunction(() => [...document.querySelectorAll('#view button')].some((b) => b.textContent === 'Planla'), { timeout: 10000, polling: 200 });
+    await clickButton(page, 'Planla');
+    await page.waitForFunction(() => /Temel plan/.test(document.getElementById('view').textContent), { timeout: 15000, polling: 200 });
+    const planText = await page.$eval('#view', (e) => e.textContent);
+    expect(/MAT102/.test(planText) && /SENARYO/.test(planText), 'plan output missing', planText.slice(0, 300));
+    await page.evaluate((x) => { location.hash = `#/university/${x}/overview`; }, p);
+    await page.waitForFunction(() => /GNO/.test(document.getElementById('view').textContent), { timeout: 10000, polling: 200 });
+    const gpa = await page.$eval('#view .big', (e) => e.textContent);
+    expect(gpa === '3', 'GPA card shows the computed CGPA', gpa);
+    await page.evaluate(() => { location.hash = '#/exams'; });
+    await page.waitForFunction(() => /Yaklaşan sınavlar/.test(document.getElementById('view').textContent) && /MAT101 Final/.test(document.getElementById('view').textContent), { timeout: 10000, polling: 200 });
+    return { gpa, planned: true };
+  });
 };
 
 S.ollama_down_and_recovery = async () => {

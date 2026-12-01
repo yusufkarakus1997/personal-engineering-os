@@ -44,3 +44,12 @@ tests/notes_eval/datasets/
 
 # Whisper benchmark JSON contains excerpts of MIT OCW transcripts (CC BY-NC-SA): local only
 benchmarks/results/asr_2*.json
+
+# --- Engineering OS (v1.1+) ----------------------------------------------------
+# personal database backups (university records, projects, research notes …)
+data/os_backups/
+# isolated ROS 2 simulation workspace build outputs
+sim_ws/build/
+sim_ws/install/
+sim_ws/log/
+sim_ws/runs/

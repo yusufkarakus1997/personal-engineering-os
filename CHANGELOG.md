@@ -2,6 +2,25 @@
 
 Biçim: [Keep a Changelog](https://keepachangelog.com/tr-TR/1.1.0/). Sürüm raporları: `docs/releases/`.
 
+## [1.1.0] — 2026-12-01 — University Intelligence + Engineering OS çekirdeği
+Otomatik testli; gerçek dönem verisiyle kullanım MANUAL_REQUIRED (`docs/releases/V1_1_0_RELEASE_REPORT.md`).
+### Eklendi
+- **Engineering OS çekirdeği** (`backend/core/`):
+  - ayrı OS veritabanı; modül başına sürümlü migration (up/down, checksum), rollback, migration öncesi yedek
+  - varlık motoru (CRUD, export/import, kaynak etiketi)
+  - audit log, hata raporları, olay yolu, bildirimler, birleşik arama
+  - yalıtılmış hesap işçisi (rlimit, zaman aşımı), birim/boyut kütüphanesi, LLM yardımcısı
+- **Üniversite modülü:**
+  - akademik kayıt; kullanıcı tanımlı not sistemi ve yönetmelik kuralları (kaynaklı)
+  - deterministik not/GNO/gerekli final/what-if
+  - ön koşul grafiği, eksik analizi, dönem planı ve senaryolar (yaz okulu, yük, muafiyet)
+  - PDF transkript taslağı (onaylı içe aktarma)
+- **Sınav merkezi:** takvim, hazırlık, gerekçeli 14 günlük plan, FSRS ve quiz sinyalleri, çalışma geçmişi.
+- **Studio:** modül API'si, şemadan CRUD formları, SVG grafik; Üniversite ve Sınav merkezi sayfaları.
+- **Araçlar:** `os_db.sh`, `requirements-lab.txt` (SymPy 1.14.0, SciPy 1.18.1, hypothesis 6.170.15; yalnızca `.venv`).
+### Değişmedi
+- V1 kütüphanesi, çeviri, Whisper, notlar ve eklenti davranışı.
+
 ## [1.0.0-rc1] — 2026-12-01 — Local Learning Studio (sürüm adayı)
 Final değil: gerçek platform doğrulamaları **MANUAL_REQUIRED** (bkz. `docs/releases/V1_0_0_RC1_RELEASE_REPORT.md`).
 ### Eklendi

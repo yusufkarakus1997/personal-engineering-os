@@ -1,4 +1,4 @@
-# Udemy Local Translator / Local Learning Studio v1.0.0-rc1
+# Udemy Local Translator / Local Learning Studio → Personal Engineering OS v1.1.0
 
 Udemy'de İngilizce altyazılı dersleri izlerken altyazıları **bilgisayarınızda çalışan Qwen3 8B (Ollama)** ile gerçek zamanlı olarak Türkçeye çeviren ve video üzerinde senkron gösteren kişisel bir Chrome eklentisi + yerel backend.
 
@@ -7,6 +7,17 @@ Udemy'de İngilizce altyazılı dersleri izlerken altyazıları **bilgisayarın�
 - **Teknik içerik odaklı:** ROS 2, robotik, kontrol, elektronik, Python/C++, Linux, yapay zekâ, SLAM, RL ve bilgisayarlı görü için düzenlenebilir sözlük. Kod, komut, dosya yolu ve değişken adları korunur.
 
 > Bu sürüm yerel bir **mock oynatıcı** üzerinde uçtan uca test edildi. Gerçek Udemy sayfasında doğrulama sizin tarafınızdan yapılmalıdır, bkz. [Udemy'de ilk kontrol](#udemyde-ilk-kontrol).
+
+## Personal Engineering OS (v1.1+, geliştirme sürüyor)
+Studio'ya eğitim dışı kişisel mühendislik modülleri ekleniyor. Hepsi yerel çalışır ve aynı backend'i (127.0.0.1:17841) kullanır.
+- **Modüller:** üniversite ve mezuniyet planı, sınav merkezi, ileride matematik ve robotik laboratuvarı, bilgi grafiği, araştırma, mentor, donanım ve projeler, girişimcilik, kariyer.
+- **Veri:** `data/engineering_os.sqlite3` dosyasında, V1 kütüphanesinden ayrı tutulur. Yönetim: `./os_db.sh status|backup|rollback`.
+- **Hesaplar:** sayısal sonuçların tek otoritesi deterministik koddur. Model yalnızca açıklama yazar ve çıktısı etiketlenir. Resmi olmayan sonuçlar "senaryo" olarak gösterilir.
+- **Belgeler:**
+  - mimari: `docs/ENGINEERING_OS_ARCHITECTURE.md`
+  - durum: `docs/ENGINEERING_OS_ROADMAP.md`
+  - sürüm raporları: `docs/releases/V1_1_0_…`
+  - son rapor: `ENGINEERING_OS_V2_FINAL_REPORT.md`
 
 ---
 

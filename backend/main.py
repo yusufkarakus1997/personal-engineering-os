@@ -51,6 +51,8 @@ from .schemas import (
     UserNoteIn,
 )
 from .security import SecurityMiddleware
+from .core import bootstrap as os_boot
+from .modules.catalog import MODULES as OS_MODULES
 from .translator import TranslationFailed, Translator
 
 log = logging.getLogger("ult")
@@ -102,6 +104,7 @@ def create_app(settings: Settings | None = None, *, token: str | None = None,
                ollama_transport: httpx.AsyncBaseTransport | None = None) -> FastAPI:
     settings = settings or load_settings()
     token = token or load_or_create_token(settings.token_path)
+    os_ctx = os_boot.create_context(settings, OS_MODULES)  # Engineering OS (v1.1+), started in lifespan
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
@@ -121,6 +124,9 @@ def create_app(settings: Settings | None = None, *, token: str | None = None,
         app.state.knowledge = Knowledge(library, client, translator)
         app.state.study = Study(library, client, translator)
         app.state.client = client
+        app.state.translator = translator
+        await os_boot.start(os_ctx, app.state)
+        app.state.os = os_ctx
         app.state.cache = cache
         app.state.glossary = glossary
         app.state.translator = translator
@@ -140,6 +146,7 @@ def create_app(settings: Settings | None = None, *, token: str | None = None,
                 t.cancel()
             if app.state.notes.tasks:
                 await asyncio.gather(*app.state.notes.tasks.values(), return_exceptions=True)
+            await os_boot.stop(os_ctx)
             await client.aclose()
             cache.close()
             library.close()
@@ -152,6 +159,9 @@ def create_app(settings: Settings | None = None, *, token: str | None = None,
     app.add_middleware(SecurityMiddleware, settings=settings, token=token, studio_auth=studio_auth, limiter=limiter)
     studio_dir = Path(__file__).resolve().parents[1] / "studio"
     STUDIO_FILES = {"app.js": "text/javascript; charset=utf-8", "app.css": "text/css; charset=utf-8"}  # explicit allow-list
+    # v1.1+: module pages. Allow-list built once from the directory (names only, no path components).
+    STUDIO_MODULE_FILES = {p.name for p in (studio_dir / "modules").glob("*.js")
+                           if p.is_file() and not p.is_symlink() and p.name.replace("_", "").replace(".js", "").isalnum()}
 
     # ---------------------------------------------- v1.0 Local Learning Studio
     @app.get("/studio")
@@ -174,6 +184,12 @@ def create_app(settings: Settings | None = None, *, token: str | None = None,
         if name not in STUDIO_FILES:  # no path traversal: only these two names exist
             raise StarletteHTTPException(404, "not found")
         return Response((studio_dir / name).read_bytes(), media_type=STUDIO_FILES[name])
+
+    @app.get("/studio/modules/{name}")
+    async def studio_module_file(name: str):
+        if name not in STUDIO_MODULE_FILES:
+            raise StarletteHTTPException(404, "not found")
+        return Response((studio_dir / "modules" / name).read_bytes(), media_type="text/javascript; charset=utf-8")
 
     @app.post("/api/studio/code")
     async def studio_code(request: Request):
@@ -271,9 +287,13 @@ def create_app(settings: Settings | None = None, *, token: str | None = None,
     async def _failed(_: Request, exc: TranslationFailed):
         return _error(502, exc.code, str(exc))
 
+    os_boot.install(app, os_ctx)
+
     @app.exception_handler(Exception)
-    async def _unexpected(_: Request, exc: Exception):
+    async def _unexpected(request: Request, exc: Exception):
         log.exception("unhandled error")
+        if os_ctx.audit is not None:
+            os_ctx.audit.report_error(request.url.path, exc)
         return _error(500, "internal_error", "Internal server error")
 
     # ------------------------------------------------------------ routes
