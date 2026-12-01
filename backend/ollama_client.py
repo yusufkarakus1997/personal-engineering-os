@@ -9,6 +9,7 @@
 from __future__ import annotations
 
 import asyncio
+import json
 import logging
 import random
 import time
@@ -124,6 +125,44 @@ class OllamaClient:
             attempts=attempts,
             raw=data,
         )
+
+    async def stream_chat(self, messages: list[dict], *, fmt: dict | str | None = None, num_predict: int | None = None,
+                          num_predict_cap: int | None = None, timeout_s: float | None = None):
+        """Streaming chat (v2.0.1): yields ("token", text) per chunk and finally ("done", stats).
+        Closing the generator early (consumer stops or is cancelled) closes the HTTP stream,
+        which makes Ollama stop generating — used for cooperative preemption with resume."""
+        payload = self.build_payload(messages, fmt=fmt, num_predict=num_predict, num_predict_cap=num_predict_cap)
+        payload["stream"] = True
+        t = timeout_s or self.s.request_timeout_s
+        try:
+            async with self._client.stream("POST", "/api/chat", json=payload,
+                                           timeout=httpx.Timeout(t, connect=self.s.connect_timeout_s)) as r:
+                if r.status_code >= 400:
+                    body = (await r.aread()).decode("utf-8", "replace")[:300]
+                    raise OllamaResponseError(f"Ollama HTTP {r.status_code}: {body}", status=r.status_code)
+                async for line in r.aiter_lines():
+                    if not line.strip():
+                        continue
+                    try:
+                        d = json.loads(line)
+                    except ValueError:
+                        continue
+                    if d.get("error"):
+                        raise OllamaResponseError(str(d["error"])[:300])
+                    piece = (d.get("message") or {}).get("content") or ""
+                    if piece:
+                        yield ("token", piece)
+                    if d.get("done"):
+                        ns = 1e6
+                        yield ("done", {"prompt_tokens": d.get("prompt_eval_count", 0) or 0,
+                                        "prompt_eval_ms": d.get("prompt_eval_duration", 0) / ns,
+                                        "gen_tokens": d.get("eval_count", 0) or 0, "gen_ms": d.get("eval_duration", 0) / ns,
+                                        "load_ms": (d.get("load_duration", 0) or 0) / ns, "done_reason": d.get("done_reason")})
+                        return
+        except (httpx.TimeoutException, TimeoutError):
+            raise OllamaTimeout(f"Ollama stream stalled for {t:.0f}s") from None
+        except (httpx.ConnectError, httpx.RemoteProtocolError, httpx.ReadError, httpx.WriteError, httpx.NetworkError) as e:
+            raise OllamaUnavailable(f"cannot reach Ollama at {self.s.ollama_url}: {type(e).__name__}") from None
 
     async def _post_with_retry(self, path: str, payload: dict, deadline_s: float | None,
                                timeout_s: float | None = None):

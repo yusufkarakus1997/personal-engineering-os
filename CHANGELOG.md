@@ -2,6 +2,52 @@
 
 Biçim: [Keep a Changelog](https://keepachangelog.com/tr-TR/1.1.0/). Sürüm raporları: `docs/releases/`.
 
+## [2.0.1-rc1] — 2026-12-01 — Hardening (kararlılık, güvenlik, kullanılabilirlik)
+Yeni büyük özellik yok. Rapor: `docs/releases/V2_0_1_RELEASE_REPORT.md`. Final değil: gerçek ortam doğrulamaları MANUAL_REQUIRED.
+### Değişti
+- **Asistan ve mentor canlı altyazı sırasında da cevap veriyor** (`backend/core/llm.py`):
+  - OS model çağrıları akışlı. Canlı altyazı çağrıyı keser ama üretilen metin korunur; çağrı kaldığı yerden sürer (prefill, JSON nesnesi kapanınca durur).
+  - İlerleme yapamayan iş kısa korumalı dilim alır (yaşlandırma, ≤ 24 token).
+  - İş ilerlemesi ve iptal: `GET /api/os/llm/jobs`, `POST /api/os/llm/jobs/{id}/cancel`.
+  - Gerçek qwen3 ölçümü, 2 sn altyazı aralığı, aynı makine yükü:
+    - asistan, mentor ve açıklama işlerinin tamamı bitti (V2.0.0-RC1: altyazı sürerken 0)
+    - canlı p95 1205 ms (RC1: 1171 ms)
+- **Kod çalıştırma çekirdek düzeyinde yalıtıldı** (sudo gerekmez):
+  - seccomp-bpf + Landlock ABI 4: soket, exec ve fork yok; yalnızca geçici dizine yazılır.
+  - Yalıtım doğrulanmazsa kod çalışmaz (503 `isolation_unavailable`).
+  - "AI destekli" kod açık onay ister.
+  - Belge: `docs/SANDBOX_ISOLATION.md`.
+- **OS çağrısı süresi:** sonsuz bekleme yok; 300 sn sonra 503 `model_busy` (önceden 90 sn bekleyip vazgeçiyordu).
+### Eklendi
+- **İçe aktarma şablonları:** `templates/import/` (ÖRNEK verilerle).
+  - üniversite dersleri, transkript, donanım envanteri
+  - proje gereksinimleri, risk kaydı, BOM
+  - yetkinlikler, araştırma kayıtları
+- **Genel CSV içe aktarma** `POST /api/os/{modül}/import-csv`: şemadan tür dönüşümü, önce tüm satırlar doğrulanır, yedek, tek işlem.
+- **Demo verisi gerçek veriyle karışmaz:** `tools/load_demo_data.py` yalnızca adında "demo" geçen ayrı veritabanına yazar; Studio'da DEMO rozeti.
+- **Studio:**
+  - üst çubukta genel arama
+  - uzun model işleri için ilerleme paneli ve İptal düğmesi
+  - alan düzeyinde hata mesajları (`aria-invalid`)
+  - kaydedilmemiş form uyarısı
+  - anlaşılır HTTP hata metinleri
+  - "İçeriğe geç" bağlantısı
+  - tüm form denetimlerine erişilebilir ad
+  - mobil düzen düzeltmeleri
+- **Benchmark'lar:**
+  - `benchmarks/llm_starvation_benchmark.py`: canlı altyazı ile asistan; gate ve model çağrısı zaman çizelgesi
+  - `benchmarks/notes_latency_benchmark.py`: E2E dersiyle not süresi, farklı yükler
+- **E2E:**
+  - `studio_usability`: 22 bölüm, 390 px, adsız denetim, taşma, form doğrulama, veri kaybı uyarısı, arama
+  - `auto_notes_on_lesson_leave`
+### Düzeltildi
+- **Kararsız E2E `notes_generation_and_jump_to_time`** (21–61 sn).
+  - **Kök neden:** önceki senaryoların ders 1001'den çıkarken başlattığı otomatik not işi arka planda dakikalarca önalınıyordu; düğme bu yarım işe katılıyordu.
+  - **Düzeltme:** testte autoNotes varsayılan kapalı; test ölçtüğü işin kendi başlattığı taze iş olduğunu ve başka iş olmadığını doğruluyor.
+  - **Zaman aşımı değiştirilmedi** (60 sn).
+### Bilinen
+- **Ollama 0.32.9 istek başı ~0,3 sn sabit gider** (model yüklüyken bile `load_duration`). Her canlı altyazı bu kadar gecikir; zaman zaman 1,7–15 sn takılma da görüldü. Ollama sürümü ya da ayarı değişikliği kullanıcı kararıdır.
+
 ## [2.0.0-rc1] — 2026-12-01 — Unified Personal Engineering OS (sürüm adayı)
 Final değil: gerçek ortam doğrulamaları MANUAL_REQUIRED. Raporlar: `docs/releases/V2_0_0_RELEASE_REPORT.md`, `ENGINEERING_OS_V2_FINAL_REPORT.md`.
 ### Eklendi

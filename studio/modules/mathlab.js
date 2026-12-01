@@ -95,7 +95,7 @@
 
   const T = {};
   T.calc = async (body) => {
-    const op = h('select', {}, [['simplify', 'Sadeleştir'], ['diff', 'Türev'], ['integrate', 'İntegral'], ['limit', 'Limit'], ['series', 'Taylor serisi'],
+    const op = h('select', { 'aria-label': 'İşlem' }, [['simplify', 'Sadeleştir'], ['diff', 'Türev'], ['integrate', 'İntegral'], ['limit', 'Limit'], ['series', 'Taylor serisi'],
       ['solve', 'Denklem çöz'], ['multivar', 'Çok değişkenli (gradyan, Hessian, kritik nokta)'], ['laplace', 'Laplace'], ['ilaplace', 'Ters Laplace'], ['fourier', 'Fourier']]
       .map(([v, t]) => h('option', { value: v, text: t })));
     const expr = inp('ifade, ör. x^2*sin(x)  (denklem çözmek için: x^2-5x+6=0; birden çok denklem için ; ile ayırın)', '', true);
@@ -134,7 +134,7 @@
     const eq = inp("ör. y'' + 3y' + 2y = 0   ya da   y' = x*y", '', true);
     const fn = inp('fonksiyon (y)', 'y'); const vv = inp('değişken (x)', 'x');
     const ics = h('div', {});
-    const addIc = () => { const k = h('select', {}, [0, 1, 2, 3].map((i) => h('option', { value: i, text: i ? `${"y" + "'".repeat(i)}` : 'y' }))); const at = inp('nokta', '0'); const val = inp('değer');
+    const addIc = () => { const k = h('select', { 'aria-label': 'Başlangıç koşulu türevi' }, [0, 1, 2, 3].map((i) => h('option', { value: i, text: i ? `${"y" + "'".repeat(i)}` : 'y' }))); const at = inp('nokta', '0'); const val = inp('değer');
       ics.append(h('div', { class: 'row ic' }, k, h('span', { text: '(' }), at, h('span', { text: ') =' }), val)); };
     const out = h('div', {});
     const collect = () => [...ics.querySelectorAll('.ic')].map((r) => { const [k, at, val] = r.querySelectorAll('select, input'); return { k: Number(k.value), at: at.value || '0', value: val.value }; }).filter((x) => x.value !== '');
@@ -164,7 +164,7 @@
   };
 
   T.linalg = async (body) => {
-    const mat = h('textarea', { rows: '4' }); mat.value = '2 1\n1 2';
+    const mat = h('textarea', { rows: '4', 'aria-label': 'Matris (her satır bir satır, boşlukla ayrılmış)' }); mat.value = '2 1\n1 2';
     const bvec = inp('b vektörü (isteğe bağlı), ör. 3 5');
     const opsBox = h('div', { class: 'row' }, ['det', 'rank', 'inv', 'eigen', 'rref', 'nullspace', 'trace', 'svd'].map((o) => h('label', {}, h('input', { type: 'checkbox', value: o, checked: ['det', 'rank', 'inv', 'eigen'].includes(o) ? 'checked' : null }), ` ${o}`)));
     const out = h('div', {});
@@ -276,7 +276,7 @@
   };
   T.eng = async (body) => {
     const { calculators, note } = await api(`/api/os/${M}/eng`);
-    const sel = h('select', {}, Object.entries(calculators).map(([k, t]) => h('option', { value: k, text: t })));
+    const sel = h('select', { 'aria-label': 'Hesaplayıcı' }, Object.entries(calculators).map(([k, t]) => h('option', { value: k, text: t })));
     const form = h('div', { class: 'fgrid' });
     const out = h('div', {});
     const build = () => form.replaceChildren(...(ENG_FIELDS[sel.value] || []).map(([name, unit, def]) => h('div', { class: 'field' },
@@ -310,7 +310,7 @@
   T.practice = async (body) => {
     const steps = h('textarea', { rows: '6', placeholder: 'Her satıra bir adım:\n(x+1)^2\nx^2+2x+1' });
     const expected = inp('beklenen sonuç (isteğe bağlı)');
-    const mode = h('select', {}, [['independent', 'Kendi başıma çözdüm'], ['hints', 'İpucu aldım'], ['after_solution', 'Çözümü gördükten sonra']].map(([v, t]) => h('option', { value: v, text: t })));
+    const mode = h('select', { 'aria-label': 'Çözüm şekli' }, [['independent', 'Kendi başıma çözdüm'], ['hints', 'İpucu aldım'], ['after_solution', 'Çözümü gördükten sonra']].map(([v, t]) => h('option', { value: v, text: t })));
     const out = h('div', {});
     const go = h('button', { class: 'btn primary', onclick: async () => {
       S.fill(out, S.loading());

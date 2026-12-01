@@ -226,7 +226,7 @@ def router(ctx) -> APIRouter:
     async def explain(body: ExplainIn):
         user = (f"mode={body.mode}\nop={body.op}\n" + as_data("problem", body.problem, 2000) + "\n"
                 + as_data("result", body.result, 3000) + f"\nverification={body.verification}")
-        out = await ctx.llm.json(EXPLAIN_SYSTEM, user, EXPLAIN_SCHEMA, num_predict=700)
+        out = await ctx.llm.json(EXPLAIN_SYSTEM, user, EXPLAIN_SCHEMA, num_predict=700, title="Matematik açıklaması")
         steps = [str(s)[:400] for s in out.get("steps") or []][:10]
         return {"mode": body.mode, "steps": steps, "concerns": [str(c)[:200] for c in out.get("concerns") or []][:3],
                 "provenance": "model", "disclaimer": MODEL_DISCLAIMER + " Sonuç deterministik hesaptan gelir; açıklama onu değiştirmez.",

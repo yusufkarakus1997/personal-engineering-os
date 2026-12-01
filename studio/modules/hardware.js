@@ -27,12 +27,13 @@
   }
   async function calcForm(base, fields, defaults) {
     const { calculators, note } = await api(`${base}`);
-    const sel = h('select', {}, Object.entries(calculators).map(([k, t]) => h('option', { value: k, text: t })));
+    const sel = h('select', { 'aria-label': 'Hesaplayıcı' }, Object.entries(calculators).map(([k, t]) => h('option', { value: k, text: t })));
     const form = h('div', { class: 'fgrid' });
     const out = h('div', {});
     const build = () => S.fill(form, (fields[sel.value] || []).map(([name, unit, def]) => h('div', { class: 'field' },
       h('label', { class: 'small muted', text: `${name}${unit && !['json', '1'].includes(unit) ? ` (${unit})` : ''}` }),
-      unit === 'json' ? Object.assign(h('textarea', { rows: '3', 'data-k': name, 'data-u': unit }), { value: def }) : h('input', { type: 'text', value: def, 'data-k': name, 'data-u': unit }))));
+      unit === 'json' ? Object.assign(h('textarea', { rows: '3', 'data-k': name, 'data-u': unit, 'aria-label': name }), { value: def })
+        : h('input', { type: 'text', value: def, 'data-k': name, 'data-u': unit, 'aria-label': `${name}${unit && unit !== '1' ? ` (${unit})` : ''}` }))));
     sel.addEventListener('change', build); build();
     const go = h('button', { class: 'btn primary', onclick: async () => {
       const inputs = {};
@@ -62,9 +63,9 @@
     if (tab === 'calc') { S.add(body, await calcForm(`/api/os/${HW}/calc`, CALC_FIELDS)); return; }
     const ov = await api(`/api/os/${HW}/overview`);
     const msg = h('div', {});
-    const csvIn = h('input', { type: 'file', accept: '.csv,text/csv' });
-    const dsItem = h('select', {}, (await api(`/api/os/${HW}/e/item`)).items.map((i) => h('option', { value: i.id, text: i.title })));
-    const dsFile = h('input', { type: 'file', accept: 'application/pdf,.pdf' });
+    const csvIn = h('input', { type: 'file', accept: '.csv,text/csv', 'aria-label': 'Envanter CSV dosyası' });
+    const dsItem = h('select', { 'aria-label': 'Veri sayfasının bileşeni' }, (await api(`/api/os/${HW}/e/item`)).items.map((i) => h('option', { value: i.id, text: i.title })));
+    const dsFile = h('input', { type: 'file', accept: 'application/pdf,.pdf', 'aria-label': 'Veri sayfası PDF dosyası' });
     S.add(body,
       h('div', { class: 'grid' }, h('div', { class: 'card' }, h('h3', { text: 'Malzeme' }), h('div', { class: 'big', text: String(ov.items) })),
         h('div', { class: 'card' }, h('h3', { text: 'Envanter değeri' }), h('div', { text: Object.entries(ov.inventory_value).map(([k, v]) => `${num(v)} ${k}`).join(' · ') || '—' }), h('div', { class: 'muted small', text: ov.note })),

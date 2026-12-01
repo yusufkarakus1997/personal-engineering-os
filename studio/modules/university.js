@@ -14,7 +14,7 @@
   async function coursePicker(pid, onPick) {
     const qs = pid ? `?program_id=${pid}` : '';
     const { items } = await api(`/api/os/${M}/e/course${qs}`);
-    const sel = h('select', { onchange: () => onPick(Number(sel.value) || null) },
+    const sel = h('select', { 'aria-label': 'Ders', onchange: () => onPick(Number(sel.value) || null) },
       h('option', { value: '', text: items.length ? 'Ders seçin…' : 'Önce ders ekleyin' }),
       items.map((c) => h('option', { value: c.id, text: `${c.code} — ${c.title}` })));
     return sel;
@@ -26,7 +26,7 @@
     const head = h('div', {});
     if (progs.length > 1) {
       head.append(h('div', { class: 'row' }, h('span', { class: 'muted', text: 'Program:' }),
-        h('select', { onchange: (e) => { location.hash = `#/university/${e.target.value}/${tab}`; } },
+        h('select', { 'aria-label': 'Program', onchange: (e) => { location.hash = `#/university/${e.target.value}/${tab}`; } },
           progs.map((p) => h('option', { value: p.id, text: p.title, selected: p.id === pid ? 'selected' : null })))));
     }
     if (!pid) {
@@ -87,7 +87,7 @@
       if (cid) await S.crud(attBox, { module: M, kind: 'attempt', title: 'Ders kayıtları ve notlar', filters: { course_id: cid }, hidden: { course_id: cid } });
     });
     // course score + required final calculators (deterministic backend)
-    const comp = h('textarea', { rows: '3' }); comp.value = '[{"name":"Vize","weight":40,"score":55},{"name":"Final","weight":60,"score":null}]';
+    const comp = h('textarea', { rows: '3', 'aria-label': 'Not bileşenleri (JSON)' }); comp.value = '[{"name":"Vize","weight":40,"score":55},{"name":"Final","weight":60,"score":null}]';
     const tgt = h('input', { type: 'text', value: '50' }); const fmin = h('input', { type: 'text', value: '', placeholder: 'ör. 50 (yönetmeliğinize göre)' });
     const out = h('div', {});
     const calc = h('button', { class: 'btn primary', onclick: async () => {
@@ -118,8 +118,8 @@
     const levels = {};
     gr.nodes.forEach((n) => { (levels[n.level] = levels[n.level] || []).push(n); });
     const out = h('div', {});
-    const year = h('input', { type: 'text', value: String(new Date().getMonth() >= 7 ? new Date().getFullYear() : new Date().getFullYear() - 1) });
-    const season = h('select', {}, ['fall', 'spring'].map((s) => h('option', { value: s, text: SEASON[s] })));
+    const year = h('input', { type: 'text', 'aria-label': 'Başlangıç yılı', inputmode: 'numeric', value: String(new Date().getMonth() >= 7 ? new Date().getFullYear() : new Date().getFullYear() - 1) });
+    const season = h('select', { 'aria-label': 'Başlangıç dönemi' }, ['fall', 'spring'].map((s) => h('option', { value: s, text: SEASON[s] })));
     const limit = h('input', { type: 'text', placeholder: 'program varsayılanı' });
     const summer = h('input', { type: 'checkbox' });
     const run = h('button', { class: 'btn primary', onclick: async () => {
@@ -145,7 +145,7 @@
   };
 
   TAB_FN.import = async (body, pid) => {
-    const file = h('input', { type: 'file', accept: 'application/pdf,.pdf,.txt' });
+    const file = h('input', { type: 'file', accept: 'application/pdf,.pdf,.txt', 'aria-label': 'Transkript dosyası (PDF ya da metin)' });
     const text = h('textarea', { rows: '6', placeholder: 'veya transkript metnini yapıştırın' });
     const out = h('div', {});
     const parse = h('button', { class: 'btn primary', onclick: async () => {
@@ -159,7 +159,7 @@
           else req = { text: new TextDecoder().decode(buf) };
         }
         const res = await api(`/api/os/${M}/transcript/parse`, { method: 'POST', body: req });
-        const checks = res.rows.map(() => h('input', { type: 'checkbox', checked: 'checked' }));
+        const checks = res.rows.map((r) => h('input', { type: 'checkbox', checked: 'checked', 'aria-label': `İçe aktar: ${r.code || r.title || 'satır'}` }));
         const commit = h('button', { class: 'btn primary', onclick: async () => {
           const rows = res.rows.filter((_, i) => checks[i].checked).map((r) => ({ code: r.code, title: r.title, ects: r.ects, credits: r.credits, letter: r.letter, status: r.status,
             term_year: r.term ? r.term.year : null, term_season: r.term ? r.term.season : null }));

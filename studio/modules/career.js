@@ -46,7 +46,7 @@
   S.register('portfolio', 'Portföy', () => guard(async () => {
     const projects = ('projects' in (await api('/api/os/modules')).modules.reduce((a, m) => ({ ...a, [m.name]: 1 }), {}))
       ? (await api('/api/os/projects/e/project')).items : [];
-    const psel = h('select', {}, projects.map((p) => h('option', { value: p.id, text: p.title })));
+    const psel = h('select', { 'aria-label': 'Proje' }, projects.map((p) => h('option', { value: p.id, text: p.title })));
     const msg = h('div', {});
     const dl = async (path, name, type) => { const r = await fetch(path, { credentials: 'same-origin', headers: { 'X-ULT-Studio': '1' } });
       if (!r.ok) { const j = await r.json().catch(() => ({})); S.fill(msg, state(`Hata: ${(j.error && j.error.message) || r.status}`, true)); return; }

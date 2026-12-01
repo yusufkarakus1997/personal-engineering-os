@@ -1,0 +1,5 @@
+title,qty,unit_cost,currency,supplier,status
+ÖRNEK DC motor (redüktörlü),4,600,TRY,Örnek Tedarikçi,have
+ÖRNEK Motor sürücü,2,700,TRY,Örnek Tedarikçi,have
+ÖRNEK 2B LiDAR,1,3500,TRY,Örnek Tedarikçi,to_buy
+ÖRNEK Tek kartlı bilgisayar,1,150,USD,Örnek Tedarikçi,ordered

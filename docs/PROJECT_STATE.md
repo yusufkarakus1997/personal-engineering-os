@@ -1,10 +1,10 @@
 # PROJECT_STATE — Personal Engineering OS
 
 > Yeni bir oturum bu dosyadan devam etmelidir. Okuma sırası: bu dosya → `CLAUDE.md` → `ENGINEERING_OS_V2_FINAL_REPORT.md` → `docs/ENGINEERING_OS_ROADMAP.md`.
-> Son güncelleme: 2026-12-01 13:00. V2 yönergesinin tüm aşamaları uygulandı. **Sürüm: 2.0.0-rc1 (sürüm adayı; final değil).**
+> Son güncelleme: 2026-12-01. V2.0.1 hardening yönergesi uygulandı. **Sürüm: 2.0.1-rc1 (sürüm adayı; final değil).**
 
 ## Şu anki sürüm
-- **Sürüm:** `VERSION` = 2.0.0-rc1. Manifest: `version` 2.0.0, `version_name` 2.0.0-rc1.
+- **Sürüm:** `VERSION` = 2.0.1-rc1. Manifest: `version` 2.0.1, `version_name` 2.0.1-rc1.
 - **Kullanıcının çalışan backend'i:** eski kod (pid 825228, 127.0.0.1:17841); dokunulmadı. Yeni sürüme geçiş:
   1. `./stop.sh && ./start.sh`
   2. Eklentiyi yenileyin.
@@ -13,7 +13,7 @@
 - **Git:** yerel commit'ler (push yok). Geçmiş: `git log --oneline 22c0215..HEAD`.
 - **Yedekler:**
   - Phase 0: `backups/20261201_110551_v2-phase0-baseline.tar.gz`
-  - Son yedek: `backups/20261201_130853_v2.0.0-rc1.tar.gz`
+  - Son yedek: `backups/20261201_160312_v2.0.1-rc1.tar.gz` (v2.0.1 başlangıcı: `backups/20261201_134456_v2.0.1-start.tar.gz`)
   - OS DB: `./os_db.sh status`
 
 ## Aşama durumları
@@ -31,6 +31,7 @@
 | V1.8 Girişimcilik (fork) | IMPLEMENTED | `V1_8_0` |
 | V1.9 Kariyer ve portföy | IMPLEMENTED | `V1_9_0` |
 | V2.0 Birleşik OS | **RC1** | `V2_0_0`, `ENGINEERING_OS_V2_FINAL_REPORT.md` |
+| V2.0.1 Hardening | **RC1** | `releases/V2_0_1_RELEASE_REPORT.md` |
 
 ## Mimari (kısa)
 - **Çekirdek ve modüller:**
@@ -42,12 +43,13 @@
 
 ## Test sayıları (son doğrulanan, gerçek çalıştırma)
 - **Phase 0 baseline:** backend 177, JS 79, canlı 16, E2E sahte 55/55, E2E gerçek 54/54 + 1 atlama = 381.
-- **V2.0.0-RC1 son tam çalıştırma** (2026-12-01 12:44– ; E2E sonuçları `ENGINEERING_OS_V2_FINAL_REPORT.md` §5):
-  - backend **329 geçti + 1 atlandı** (atlanan ROS testi ayrıca çalıştırıldı: 1/1)
-  - JS 79, canlı qwen3 **20**
-  - E2E sahte **59/59**; E2E gerçek **57/58 + 1 atlama**
-  - Başarısız senaryo `notes_generation_and_jump_to_time` 60 sn sınırını yük 16 altında aştı; aynı yükte tekrar çalıştırmada 26,8 sn'de geçti (zamanlama kaynaklı).
-- **Gerçek veri kopyası migration testi:** 13 migration kaydı uygulandı, bütünlük sağlam; V1 kütüphanesi bayt düzeyinde değişmedi.
+- **2.0.0-rc1, v2.0.1 öncesi yeniden çalıştırma** (worktree): 546 geçti, 1 atlama, 0 başarısız. Not senaryosu 59 982 ms.
+- **2.0.1-rc1 tam çalıştırma** (2026-12-01 15:12–15:37):
+  - backend **340 + 1 atlama** (ROS testi ayrıca 1/1)
+  - JS 79, canlı qwen3 20, ROS 1
+  - E2E sahte **61/61**; E2E gerçek **60/60 + 1 atlama** (`ollama_down_and_recovery`, bilinçli)
+  - toplam **561 geçti, 0 başarısız**
+  - sonradan 2 test yarışı düzeltildi; ayrıntı raporun §8 bölümünde.
 
 ## Kritik kurallar (özet; ayrıntı CLAUDE.md)
 - **Yasaklar:** push, sudo, model indirme. Token yazdırılmaz.
@@ -56,13 +58,34 @@
 - **Hesap ve kod:** sayılar deterministik koddan gelir. Kullanıcı kodu yalnızca açık eylemle sandbox'ta çalışır; LLM kodu otomatik çalışmaz.
 - **Ölçüm:** benchmark çalışırken başka test çalıştırılmaz. E2E portları 17842–17844'tür.
 
+## V2.0.1 hardening (2026-12-01; rapor `docs/releases/V2_0_1_RELEASE_REPORT.md`)
+- **Asistan açlığı:** `core/llm.py` akışlı, kaldığı yerden sürüyor; yaşlandırma ilerlemeye göre.
+  - Gerçek qwen3, 2 sn altyazı: canlı p95 1205 ms, asistan, mentor ve açıklama altyazı sürerken bitti (RC1: 0).
+  - 1 sn altyazıda canlı p95 2,2 sn: GPU doygun; nedenleri raporda.
+- **Ollama 0.32.9:** istek başı ~0,3 sn `load_duration` (ölçüldü; çözüm kullanıcı kararı).
+- **Sandbox:** seccomp + Landlock (`core/isolation.py`), sonda ile doğrulama, kapalı başarısızlık. Belge: `docs/SANDBOX_ISOLATION.md`.
+- **Kararsız not E2E'si:**
+  - **Kök neden:** autoNotes'un bıraktığı arka plan işi.
+  - **Düzeltme:** E2E'de autoNotes varsayılan kapalı; iş yalıtımı doğrulanıyor; zaman aşımı aynı (60 sn).
+- **Kullanılabilirlik:**
+  - E2E `studio_usability` (22 bölüm, 390 px)
+  - ~50 denetime erişilebilir ad
+  - ilerleme paneli ve iptal
+  - kaydedilmemiş form uyarısı
+  - genel arama
+- **Şablonlar:** `templates/import/` + `POST /api/os/{modül}/import-csv` + `tools/load_demo_data.py` (yalnızca demo DB).
+- **Yol haritası:** `docs/V3_ROADMAP.md` (yalnızca plan; V2.1+ kodu başlamadı).
+- **Baseline worktree:** `.worktrees/baseline` ölçüm için kullanıldı; sürüm sonunda kaldırıldı.
+
 ## Açık işler (kullanıcı)
 1. **Geçiş:** yeni sürüme geçin (yukarıda).
 2. **MANUAL_REQUIRED:**
    - V1.0'dan kalanlar: `MORNING_REPORT.md` §17–18
    - modül raporlarının §9 bölümleri
    - 1 hafta gerçek kullanım
-3. **BLOCKED (sudo):** sandbox ağ yalıtımı (bwrap/firejail ya da AppArmor profili).
+3. **BLOCKED (sudo):**
+   - sandbox ağ ad alanı ve cgroup (seccomp + Landlock bugün uygulanıyor)
+   - Ollama sürümü ve ayarı (istek başı gider)
 
 ## Sonraki geliştirme önerileri (onay gerektirir)
 - **V1 kalanı:** Whisper ara sonuç gösterimi (ilk kelimeden gecikme).

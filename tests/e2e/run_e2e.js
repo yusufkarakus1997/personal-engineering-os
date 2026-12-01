@@ -156,8 +156,11 @@ async function setSettings(patch) {
 
 async function resetSettings(extra = {}) {
   expectedProfile = extra.mode || 'balanced';
+  // v2.0.1: autoNotes OFF unless a scenario turns it on. With it on, every scenario that leaves lecture 1001
+  // queued a background notes job that later scenarios preempted for minutes; notes_generation_and_jump_to_time
+  // then joined that leftover job and its run time depended on the suite's history (21-61 s measured).
   await ctx.worker.evaluate(async (p) => chrome.storage.local.set({ settings: p }),
-    Object.assign({}, globalThis.ULT.DEFAULT_SETTINGS, extra));
+    Object.assign({}, globalThis.ULT.DEFAULT_SETTINGS, { autoNotes: false }, extra));
   await sleep(150);
 }
 
@@ -1142,13 +1145,22 @@ S.notes_generation_and_jump_to_time = async () => {
   try {
     await notesPage.goto(`chrome-extension://${EXT_ID}/notes.html?lesson=${lesson.id}`);
     await notesPage.waitForSelector('#detail:not([hidden])', { timeout: 10000 });
+    // v2.0.1: measure THIS scenario's job only: no other notes job may hold or wait for the GPU
+    const ACTIVE = ['queued', 'running', 'paused'];
+    const before = (await backendApi('/api/library/notes-jobs?limit=50')).jobs;
+    const leftovers = before.filter((j) => ACTIVE.includes(j.status));
+    expect(!leftovers.length, 'another notes job is active before generating (test isolation)', leftovers);
+    const known = new Set(before.map((j) => j.id));
     await notesPage.$eval('#btn-generate', (b) => b.click());
     const tGen = Date.now();
     const trace = [];
     const tracer = setInterval(async () => {
       const l = await backendApi(`/api/library/lessons/${lesson.id}`).catch(() => null);
       const st = await backendApi('/api/status').catch(() => null);
-      if (l && l.notes) trace.push([Date.now() - tGen, l.notes.status, st && st.background && st.background.live_idle_s]);
+      // v2.0.1 diagnostics: [ms, status, live idle s, gate busy/waiting live/waiting prefetch, translation model calls, notes phase:calls]
+      if (l && l.notes) trace.push([Date.now() - tGen, l.notes.status, st && st.background && st.background.live_idle_s,
+        st && st.queue && `${st.queue.busy_slots}/${st.queue.waiting_live}/${st.queue.waiting_prefetch}`,
+        st && st.translation && st.translation.model_calls, l.notes.progress && `${l.notes.progress.phase}:${l.notes.progress.calls || 0}`]);
     }, 1000);
     try {
       await notesPage.waitForFunction(() => /^Üretildi/.test(document.getElementById('status').textContent), { timeout: 60000 });
@@ -1181,7 +1193,14 @@ S.notes_generation_and_jump_to_time = async () => {
     expect(!view.keyPointsHaveUnverified, 'unverified or AI items shown among the key points', view);
     if (!REAL) expect(view.sections.some((x) => x.startsWith('Yapay zekâ açıklamaları')) && view.badges.AI_EXPLANATION >= 1, 'AI explanation section missing', view);
     expect(Math.abs(t - want) < 1.0, 'timestamp click did not seek the lecture video', { target, t });
-    return Object.assign(view, { jumpedTo: t, genMs, trace: trace.slice(0, 12) });
+    const done = await backendApi(`/api/library/lessons/${lesson.id}`).catch(() => null);
+    const ns = (done && done.notes && done.notes.stats) || {};
+    const mine = (await backendApi('/api/library/notes-jobs?limit=50')).jobs.filter((j) => !known.has(j.id));
+    expect(mine.length === 1 && mine[0].origin === 'user' && mine[0].lesson_id === lesson.id && done.notes.id === mine[0].id,
+      'the measured notes job is not a fresh job started by the button', mine);
+    const notesStats = { seconds: ns.seconds, model_calls: ns.model_calls, preempted: ns.preempted, truncated: ns.truncated_calls,
+      segments: done && done.segments && done.segments.length };
+    return Object.assign(view, { jumpedTo: t, genMs, notesStats, trace });
   } finally {
     await notesPage.close().catch(() => {});
     await ctx.page.bringToFront().catch(() => {});
@@ -1327,7 +1346,7 @@ S.studio_dashboard_pages = async () => {
 
 // v1.1+: open the Studio through the extension and visit Engineering OS pages.
 // Fails on any console error, CSP violation, HTTP >= 400 response or error state on a page.
-async function studioVisit(routes, actions) {
+async function studioVisit(routes, actions, { allow = [] } = {}) {
   await openLecture(1001);
   const tab = await lectureTabId();
   const r = await withPopup(`?tab=${tab}`, (popup) => popup.evaluate(() => chrome.runtime.sendMessage({ type: 'openStudio' })));
@@ -1353,7 +1372,9 @@ async function studioVisit(routes, actions) {
     }
     const extra = actions ? await actions(page) : {};
     const errs = Object.entries(seen).filter(([, v]) => v.err).map(([k, v]) => `${k}: ${v.err === true ? v.text : v.err}`);
-    const details = { pages: Object.keys(seen).length, errorPages: errs, problems: problems.slice(0, 6), ...extra };
+    const allowed = problems.filter((p) => allow.some((re) => re.test(p))); // expected by the scenario (e.g. a validation 422)
+    problems.splice(0, problems.length, ...problems.filter((p) => !allowed.includes(p)));
+    const details = { pages: Object.keys(seen).length, errorPages: errs, problems: problems.slice(0, 6), allowedProblems: allowed.length, ...extra };
     expect(errs.length === 0 && problems.length === 0, 'Studio module page error / CSP violation', details);
     return details;
   } finally {
@@ -1484,6 +1505,69 @@ S.studio_os_v2 = async () => {
     const bell = await page.$eval('#bell', (e) => e.textContent);
     return { nav, xss, bell };
   });
+};
+
+S.studio_usability = async () => {
+  // v2.0.1: all 22 sections — accessible names, no horizontal overflow on a phone, unsaved-form guard,
+  // field-level validation messages, global search
+  return studioVisit(['today'], async (page) => {
+    const sections = await page.evaluate(() => [...document.querySelectorAll('.side a:not(.sub)')].map((a) => a.getAttribute('href').slice(2)));
+    expect(sections.length === 22, 'expected 22 sections', sections);
+    const issues = [];
+    await page.setViewport({ width: 390, height: 800 });
+    for (const sec of sections) {
+      await page.evaluate((x) => { location.hash = `#/${x}`; }, sec);
+      await page.waitForFunction(() => !/Yükleniyor…/.test(document.getElementById('view').textContent) && document.getElementById('view').children.length, { timeout: 20000, polling: 200 }).catch(() => issues.push(`${sec}: timeout`));
+      const r = await page.evaluate(() => {
+        const named = (el) => el.getAttribute('aria-label') || el.getAttribute('title') || (el.id && document.querySelector(`label[for="${el.id}"]`)) || el.closest('label');
+        const ctrls = [...document.querySelectorAll('#view input:not([type=hidden]), #view select, #view textarea, header input')].filter((el) => !named(el));
+        const btns = [...document.querySelectorAll('#view button, header button')].filter((b) => !(b.textContent.trim() || b.getAttribute('aria-label')));
+        const wide = document.documentElement.scrollWidth > 392
+          ? [...document.querySelectorAll('#view *')].filter((e) => e.getBoundingClientRect().right > 392 && !e.closest('.tablewrap, pre'))
+            .slice(-1).map((e) => `${e.tagName.toLowerCase()}.${e.className} ${Math.round(e.getBoundingClientRect().right)}px "${(e.textContent || '').slice(0, 40)}"`)[0] : null;
+        return { unnamed: ctrls.map((c) => c.outerHTML.slice(0, 80)), emptyButtons: btns.length, overflow: wide,
+          err: !!document.querySelector('#view .state.err') };
+      });
+      if (r.unnamed.length) issues.push(`${sec}: unnamed controls ${r.unnamed.slice(0, 2).join(' | ')}`);
+      if (r.emptyButtons) issues.push(`${sec}: ${r.emptyButtons} buttons without a name`);
+      if (r.overflow) issues.push(`${sec}: horizontal overflow at 390px (${r.overflow})`);
+      if (r.err) issues.push(`${sec}: error state`);
+    }
+    await page.setViewport({ width: 1280, height: 860 });
+    // field-level validation + unsaved-form guard on the university program form
+    // empty university -> "+ Program"; with a program (earlier scenarios) -> its catalog tab ("+ Ders")
+    const addBtn = () => [...document.querySelectorAll('#view button')].some((b) => /^\+ /.test(b.textContent));
+    await page.evaluate(() => { location.hash = '#/university'; });
+    await page.waitForFunction(() => [...document.querySelectorAll('#view button')].some((b) => /^\+ /.test(b.textContent))
+      || document.querySelector('#view .tabs a[href$="/catalog"]'), { timeout: 10000, polling: 200 }); // no eval: Studio CSP
+    if (!(await page.evaluate(addBtn))) {
+      await page.evaluate(() => { location.hash = document.querySelector('#view .tabs a[href$="/catalog"]').getAttribute('href'); });
+      await page.waitForFunction(addBtn, { timeout: 10000, polling: 200 });
+    }
+    const formHash = await page.evaluate(() => location.hash);
+    await page.evaluate(() => [...document.querySelectorAll('#view button')].find((b) => /^\+ /.test(b.textContent)).click());
+    await page.waitForSelector('#view .form');
+    await page.evaluate(() => [...document.querySelectorAll('#view .form button')].find((b) => b.textContent === 'Ekle').click());
+    await page.waitForFunction(() => [...document.querySelectorAll('#view .field-err')].some((e) => e.textContent.trim()), { timeout: 10000, polling: 200 });
+    const fieldErr = await page.evaluate(() => { const e = [...document.querySelectorAll('#view .field-err')].find((x) => x.textContent.trim()); return { text: e.textContent, invalid: !!document.querySelector('#view [aria-invalid="true"]') }; });
+    await page.type('#view .form input[type=text]', 'Yarım kalan program');
+    let dialog = null;
+    page.once('dialog', async (d) => { dialog = d.message(); await d.dismiss(); });
+    await page.evaluate(() => { location.hash = '#/today'; });
+    await new Promise((r) => setTimeout(r, 500));
+    const stayed = await page.evaluate((hash) => location.hash === hash && !!document.querySelector('#view .form[data-dirty="1"]'), formHash);
+    // global search from the header
+    page.once('dialog', async (d) => { await d.accept(); });
+    await page.evaluate(() => { document.querySelector('#view .form').dataset.dirty = '0'; });
+    await page.type('#gsearch', 'program');
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(() => /Engineering OS kayıtları \(\d+\)/.test(document.getElementById('view').textContent), { timeout: 10000, polling: 200 });
+    const details = { sections: sections.length, issues, fieldErr, dialog, stayed, formHash };
+    expect(issues.length === 0, 'usability issues', details);
+    expect(fieldErr.text && fieldErr.invalid, 'no field-level validation message', details);
+    expect(dialog && stayed, 'unsaved form guard did not stop navigation', details);
+    return details;
+  }, { allow: [/^HTTP 422 http:\/\/127\.0\.0\.1:\d+\/api\/os\/university\/e\/(program|course)$/, /status of 422 \(Unprocessable/] }); // the empty-form submit is deliberate
 };
 
 S.ollama_down_and_recovery = async () => {
@@ -1992,6 +2076,32 @@ S.platform_local_file_player = async () => {
     await player.close().catch(() => {});
     await ctx.page.bringToFront().catch(() => {});
   }
+};
+
+S.auto_notes_on_lesson_leave = async () => {
+  // v2.0.1: autoNotes is off in the other scenarios (test isolation); this one keeps the extension's
+  // trigger covered: leaving a recorded lecture queues its notes with origin "auto". Last scenario on
+  // purpose; its job is cancelled so it cannot load the GPU afterwards.
+  await resetSettings({ displayMode: 'dual', autoNotes: true, recordLessons: true });
+  await openLecture(2002);
+  await seek(0.3);
+  await ctx.page.evaluate(() => { window.__mockPlayer.video.playbackRate = 2; });
+  await play();
+  await sleep(14000); // 2x: about 28 s of lecture, > 8 segments (backend auto_notes_min_segments)
+  await pause();
+  const lesson2 = (await libraryLessons()).find((x) => x.external_id === '2002' && x.course_slug === 'mock-course');
+  await ctx.page.click('#nav-1001'); // SPA lesson change: lecture 2002 is finished -> upload + autoNotes
+  let job = null;
+  for (let i = 0; i < 40 && !job; i++) {
+    await sleep(250);
+    job = (await backendApi('/api/library/notes-jobs?limit=50')).jobs.find((j) => j.lesson_id === lesson2.id && j.origin === 'auto') || null;
+  }
+  if (job && ['queued', 'running', 'paused'].includes(job.status)) await backendPost(`/api/library/notes/${job.id}`, {}, 'DELETE').catch(() => {});
+  await resetSettings({ displayMode: 'dual' });
+  const details = { segments: lesson2 && lesson2.segments, job: job && { status: job.status, origin: job.origin } };
+  expect(lesson2 && lesson2.segments >= 8, 'lecture 2002 not recorded long enough for auto notes', details);
+  expect(job, 'leaving the lecture did not queue its notes (origin "auto")', details);
+  return details;
 };
 
 /** Start everything (static mock site, fake/real Ollama, backend, Chrome + extension).

@@ -1,0 +1,4 @@
+title,competency,level,note
+ÖRNEK ROS 2 öz değerlendirmesi,ros2,3,Örnek: düğüm ve launch yazabiliyorum
+ÖRNEK Python öz değerlendirmesi,python,4,Örnek
+ÖRNEK Kontrol öz değerlendirmesi,control,2,Örnek: PID ayarı temel düzeyde

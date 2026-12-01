@@ -203,7 +203,7 @@ class AssistantService:
         user = f"<passages>\n{blocks}\n</passages>\n" + as_data("history", hist, 3000) + "\n" + as_data("question", question, 2000)
         out: dict = {}
         for step in range(3):
-            out = await self.ctx.llm.json(system, user, SCHEMA, num_predict=900)
+            out = await self.ctx.llm.json(system, user, SCHEMA, num_predict=900, title=f"Asistan ({context})")
             tool = str(out.get("tool") or "none")
             if tool == "none" or step == 2:
                 break

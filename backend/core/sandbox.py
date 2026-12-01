@@ -7,9 +7,12 @@ process. A worker is a separate ``python -I`` process with:
   * a minimal environment (no PYTHONPATH, single-threaded BLAS);
   * an allow-list of task names (``backend/core/sandbox_worker.py::ALLOWED``);
   * JSON in / JSON out over pipes; inputs are data (e.g. a validated AST), never code.
-User-written code (robotics lab) runs in a separate one-shot worker with an
-audit hook (``sandbox_usercode.py``) — defense in depth, not a hard boundary:
-unprivileged network namespaces are disabled on this host (AppArmor).
+v2.0.1: both the compute worker and the one-shot user-code worker apply kernel-enforced
+isolation without root (``isolation.py``: seccomp-bpf + Landlock — no sockets, no exec/fork,
+filesystem read-only except the temp dir). User code is refused (fail closed) when that
+isolation cannot be applied or the probe (``isolation_probe.py``) does not verify it. The
+audit hook in ``sandbox_usercode.py`` remains as an extra layer. Unprivileged network
+namespaces (bwrap) are blocked on this host by AppArmor; see docs/SANDBOX_ISOLATION.md.
 """
 from __future__ import annotations
 
@@ -28,6 +31,7 @@ from pathlib import Path
 log = logging.getLogger("ult.os.sandbox")
 HERE = Path(__file__).resolve().parent
 WORKER = HERE / "sandbox_worker.py"
+PROBE = HERE / "isolation_probe.py"
 USERCODE = HERE / "sandbox_usercode.py"
 MAX_LINE = 16 * 2**20
 
@@ -203,7 +207,39 @@ class Sandbox:
         if not resp.get("ok"):
             err = resp.get("error") or {}
             raise SandboxError(err.get("code", "user_error"), err.get("message", "your code failed"))
-        return resp["result"]
+        res = resp["result"]
+        if isinstance(res, dict):
+            res["isolation"] = resp.get("isolation") or {"applied": False}
+        return res
+
+    async def isolation_status(self, refresh: bool = False) -> dict:
+        """v2.0.1: run the isolation self-test once (kernel-level: seccomp + Landlock) and cache it."""
+        if getattr(self, "_iso", None) and not refresh:
+            return self._iso
+        import shutil
+        res: dict = {}
+        with tempfile.TemporaryDirectory(prefix="ult-iso-") as tmp:
+            try:
+                proc = await asyncio.create_subprocess_exec(
+                    sys.executable, "-I", str(PROBE), tmp, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.DEVNULL,
+                    cwd=tmp, env=_env(tmp), preexec_fn=_limits(1024, 8, 64, 30))
+                out, _ = await asyncio.wait_for(proc.communicate(), 60)
+                res = json.loads(out.decode().strip().splitlines()[-1])
+            except Exception as e:  # noqa: BLE001
+                res = {"applied": False, "verified": False, "error": f"{type(e).__name__}: {e}"[:200]}
+        try:
+            worker = await self.run("selftest.isolation", {"op": "isolation"}, timeout=60)
+        except SandboxError as e:
+            worker = {"applied": False, "error": str(e)}
+        bwrap = shutil.which("bwrap")
+        self._iso = {**res, "verified": bool(res.get("verified")), "worker": worker,
+                     "alternatives": {"bwrap": f"{bwrap}: AppArmor kısıtı nedeniyle ağ ad alanı kurulamıyor (sudo ile profil gerekir)" if bwrap else "kurulu değil",
+                                      "firejail": "kurulu" if shutil.which("firejail") else "kurulu değil (kurulum sudo gerektirir)",
+                                      "user_namespaces": "AppArmor ile kısıtlı (kernel.apparmor_restrict_unprivileged_userns=1)"},
+                     "limits": {"user_code": {"cpu_s": "zaman aşımı + 2", "memory_mib": 1024, "file_mib": 8, "open_files": 64, "nice": 10},
+                                "compute_worker": {"memory_mib": self.mem_mib, "file_mib": 64, "open_files": 256, "nice": 10,
+                                                   "timeout_s": self.default_timeout}}}
+        return self._iso
 
     def status(self) -> dict:
         return {"slots": self.slots, "mem_limit_mib": self.mem_mib, "default_timeout_s": self.default_timeout,

@@ -47,9 +47,9 @@
     return h('div', { class: 'chartbox' }, svg, h('div', { class: 'legend small' }, paths.map((p, i) => h('span', { class: `lg ${p.cls || 's' + i}`, text: p.name || '' }))));
   }
   const cellPath = (path) => (path || []).map((p) => [p[1] + 0.5, p[0] + 0.5]);
-  function field(label, value, width) { const i = h('input', { type: 'text', value: String(value) }); if (width) i.style.setProperty('max-width', width); return [h('span', { class: 'small muted', text: label }), i]; }
+  function field(label, value, width) { const i = h('input', { type: 'text', value: String(value), 'aria-label': label }); if (width) i.style.setProperty('max-width', width); return [h('span', { class: 'small muted', text: label }), i]; }
   const val = (inp) => { const n = Number(String(inp.value).replace(',', '.')); return Number.isFinite(n) ? n : inp.value; };
-  function select(options, cur) { return h('select', {}, options.map(([v, t]) => h('option', { value: v, text: t, selected: v === cur ? 'selected' : null }))); }
+  function select(options, cur, label) { return h('select', { 'aria-label': label || 'Seçenek' }, options.map(([v, t]) => h('option', { value: v, text: t, selected: v === cur ? 'selected' : null }))); }
   async function run(task, body, out, render, save) {
     S.fill(out, S.loading());
     try { const res = await api(`${R}/sim/${task}${save ? '?save=true' : ''}`, { method: 'POST', body }); S.fill(out, [].concat(render(res)), computeLine(res)); }
@@ -81,8 +81,8 @@
   };
 
   TAB.kinematics = async (body) => {
-    const model = select([['diff', 'Diferansiyel sürüş'], ['ackermann', 'Ackermann (bisiklet modeli)']], 'diff');
-    const cmds = h('textarea', { rows: '4' }); cmds.value = '[{"duration":3,"v_left":0.4,"v_right":0.6},{"duration":2,"v_left":0.5,"v_right":0.5},{"duration":3,"v_left":0.6,"v_right":0.3}]';
+    const model = select([['diff', 'Diferansiyel sürüş'], ['ackermann', 'Ackermann (bisiklet modeli)']], 'diff', 'Araç modeli');
+    const cmds = h('textarea', { rows: '4', 'aria-label': 'Hız komutları (JSON)' }); cmds.value = '[{"duration":3,"v_left":0.4,"v_right":0.6},{"duration":2,"v_left":0.5,"v_right":0.5},{"duration":3,"v_left":0.6,"v_right":0.3}]';
     model.addEventListener('change', () => { cmds.value = model.value === 'diff' ? '[{"duration":3,"v_left":0.4,"v_right":0.6}]' : '[{"duration":6,"v":1.0,"steer":0.3},{"duration":4,"v":1.0,"steer":-0.2}]'; });
     const out = h('div', {});
     const [lq1, q1] = field('q1', 0.6, '80px'), [lq2, q2] = field('q2', 0.9, '80px'), [lx, x] = field('x', 1.2, '80px'), [ly, y] = field('y', 0.6, '80px');
@@ -104,7 +104,7 @@
   };
 
   function gridForm(defaults) {
-    const map = select([['rooms', 'Odalar'], ['random', 'Rastgele engel'], ['maze', 'Labirent'], ['corridor', 'Koridor'], ['open', 'Açık']], defaults.map || 'rooms');
+    const map = select([['rooms', 'Odalar'], ['random', 'Rastgele engel'], ['maze', 'Labirent'], ['corridor', 'Koridor'], ['open', 'Açık']], defaults.map || 'rooms', 'Harita');
     const [ls, seed] = field('tohum', defaults.seed || 0, '80px');
     return { row: [map, ls, seed], get: () => ({ map: map.value, seed: val(seed) }) };
   }
@@ -151,10 +151,10 @@
   TAB.control = async (body) => {
     const pidOut = h('div', {}), trOut = h('div', {});
     const [lkp, kp] = field('Kp', 3, '70px'), [lki, ki] = field('Ki', 4, '70px'), [lkd, kd] = field('Kd', 0.8, '70px');
-    const plant = select([['second_order', '2. derece (ωn=4, ζ=0,3)'], ['first_order', '1. derece (τ=0,5)'], ['integrator', 'İntegratör']], 'second_order');
-    const path = select([['s_curve', 'S eğrisi'], ['line', 'Doğru'], ['circle', 'Daire'], ['figure8', 'Sekiz'], ['lane_change', 'Şerit değiştirme']], 's_curve');
+    const plant = select([['second_order', '2. derece (ωn=4, ζ=0,3)'], ['first_order', '1. derece (τ=0,5)'], ['integrator', 'İntegratör']], 'second_order', 'Sistem modeli');
+    const path = select([['s_curve', 'S eğrisi'], ['line', 'Doğru'], ['circle', 'Daire'], ['figure8', 'Sekiz'], ['lane_change', 'Şerit değiştirme']], 's_curve', 'Yol');
     const [lv, v] = field('hız (m/s)', 0.8, '70px'), [lla, la] = field('önden bakış (m)', 1.0, '70px');
-    const sc = select(['flat', 'rough', 'slope', 'sensor_noise', 'wheel_slip', 'moving_obstacles', 'sensor_dropout', 'comm_delay', 'odom_error'].map((x) => [x, x]), 'flat');
+    const sc = select(['flat', 'rough', 'slope', 'sensor_noise', 'wheel_slip', 'moving_obstacles', 'sensor_dropout', 'comm_delay', 'odom_error'].map((x) => [x, x]), 'flat', 'Senaryo');
     body.append(h('h2', { text: 'PID basamak cevabı' }), h('div', { class: 'row' }, plant, lkp, kp, lki, ki, lkd, kd, h('button', { class: 'btn primary', onclick: () => run('pid',
       { plant: plant.value, kp: val(kp), ki: val(ki), kd: val(kd) }, pidOut, (r) => [S.lineChart([{ name: 'çıkış y', points: r.t.map((t, i) => [t, r.y[i]]) }, { name: 'u', points: r.t.map((t, i) => [t, r.u[i]]) }], { xLabel: 's' }),
         table(['Ölçüt', 'Değer'], [['kararlı', r.metrics.stable ? 'evet' : 'hayır'], ['aşma (%)', num(r.metrics.overshoot_pct)], ['yükselme süresi (s)', num(r.metrics.rise_time_s)],
@@ -174,7 +174,7 @@
 
   TAB.scenarios = async (body) => {
     const out = h('div', {});
-    const path = select([['s_curve', 'S eğrisi'], ['lane_change', 'Şerit değiştirme'], ['circle', 'Daire'], ['figure8', 'Sekiz'], ['line', 'Doğru']], 's_curve');
+    const path = select([['s_curve', 'S eğrisi'], ['lane_change', 'Şerit değiştirme'], ['circle', 'Daire'], ['figure8', 'Sekiz'], ['line', 'Doğru']], 's_curve', 'Yol');
     body.append(notice('Her senaryo aynı yol ve denetleyiciyle, tohumlu gürültüyle çalıştırılır. Enerji kaba bir modeldir (kütle 20 kg, yuvarlanma 0,03, verim 0,7, boşta 15 W). Basitleştirilmiş kinematik simülasyondur; fiziksel doğrulama değildir.'),
       h('div', { class: 'row' }, path, h('button', { class: 'btn primary', onclick: () => run('suite', { path: path.value, trials: 2 }, out, (r) => [
         table(['Senaryo', 'Başarı', 'Yanal hata ort.', 'Konum RMSE', 'Çarpışma', 'Hedefe s', 'Enerji Wh', 'Gecikme µs'], r.rows.map((x) => [h('span', { title: x.description, text: x.scenario }),
@@ -203,13 +203,18 @@
       return;
     }
     const e = await api(`${R}/exercises/${encodeURIComponent(key)}`);
-    const code = h('textarea', { rows: '16', spellcheck: 'false' }); code.value = e.starter_code || '';
+    const code = h('textarea', { rows: '16', spellcheck: 'false', 'aria-label': 'Kodunuz' }); code.value = e.starter_code || '';
     const ai = h('input', { type: 'checkbox' });
     const out = h('div', {});
     const submit = h('button', { class: 'btn primary', onclick: async () => {
       submit.disabled = true; S.fill(out, S.loading());
       try {
-        const r = await api(`${R}/exercises/${encodeURIComponent(key)}/submit`, { method: 'POST', body: { code: code.value, ai_assisted: ai.checked } });
+        let confirmUntrusted = false;
+        if (ai.checked) {
+          confirmUntrusted = confirm('Bu kod yapay zekâ tarafından üretildi ya da değiştirildi. Kod; ağsız, dosya sistemi kısıtlı (seccomp + Landlock), süre ve bellek sınırlı ayrı bir süreçte çalıştırılacak. Devam edilsin mi?');
+          if (!confirmUntrusted) { S.fill(out, S.state('Çalıştırma iptal edildi.')); submit.disabled = false; return; }
+        }
+        const r = await api(`${R}/exercises/${encodeURIComponent(key)}/submit`, { method: 'POST', body: { code: code.value, ai_assisted: ai.checked, confirm_untrusted: confirmUntrusted } });
         const plots = [];
         if (r.plot && r.plot.reference) plots.push(xyPlot([{ name: 'referans', points: r.plot.reference }, { name: 'sizin', points: r.plot.yours }]));
         if (r.plot && r.plot.t) plots.push(S.lineChart([{ name: 'y', points: r.plot.t.map((t, i) => [t, r.plot.y[i]]) }], { xLabel: 's' }));
@@ -243,9 +248,9 @@
   TAB.ros = async (body) => {
     const st = await api(`${R}/ros/status`);
     const out = h('div', {});
-    const path = select([['s_curve', 'S eğrisi'], ['line', 'Doğru'], ['lane_change', 'Şerit değiştirme'], ['circle', 'Daire']], 's_curve');
+    const path = select([['s_curve', 'S eğrisi'], ['line', 'Doğru'], ['lane_change', 'Şerit değiştirme'], ['circle', 'Daire']], 's_curve', 'Yol');
     const [ld, dur] = field('süre (s, ≤60)', 30, '70px');
-    const world = select([['flat', 'Düz'], ['slope', 'Eğim'], ['rough', 'Engebeli']], 'flat');
+    const world = select([['flat', 'Düz'], ['slope', 'Eğim'], ['rough', 'Engebeli']], 'flat', 'Dünya');
     const call = async (p, b, btn) => {
       btn.disabled = true; S.fill(out, S.loading());
       try {

@@ -1,0 +1,7 @@
+title,category,manufacturer,model,quantity,voltage_min_v,voltage_max_v,logic_v,current_a,interfaces,weight_g,unit_cost,currency,status,location,datasheet,projects,known_issues
+ÖRNEK Tek kartlı bilgisayar,sbc,Örnek Üretici,SBC-1,1,5,5,3.3,3,USB;UART;I2C;Ethernet,120,4500,TRY,available,Raf A1,sbc1.pdf,Örnek robot,
+ÖRNEK 2B LiDAR,lidar,Örnek Üretici,LD-12,1,5,5,3.3,0.5,USB;UART,190,3500,TRY,available,Raf A2,ld12.pdf,Örnek robot,
+ÖRNEK IMU,imu,Örnek Üretici,IMU-9,2,3.3,5,3.3,0.01,I2C;SPI,3,350,TRY,available,Çekmece 3,,,
+ÖRNEK DC motor (redüktörlü),motor,Örnek Üretici,GM-25,4,12,12,,1.2,PWM,250,600,TRY,in_use,Robot,,Örnek robot,
+ÖRNEK Motor sürücü,motor_driver,Örnek Üretici,MD-2,2,6,24,3.3,10,PWM;GPIO,40,700,TRY,available,Çekmece 2,,,Isınma: soğutucu gerekli
+ÖRNEK LiFePO4 batarya,battery,Örnek Üretici,LFP-24-20,1,24,29.2,,20,,6200,9800,TRY,available,Dolap,,Örnek robot,

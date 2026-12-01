@@ -50,7 +50,8 @@ async def test_exercise_list_hides_reference_solutions(api):
 
 
 async def test_submit_reference_passes_starter_fails_and_ai_flag_is_kept(api):
-    ok = (await api.post(f"{R}/exercises/ik_2link/submit", json={"code": REFERENCE["ik_2link"], "ai_assisted": True})).json()
+    ok = (await api.post(f"{R}/exercises/ik_2link/submit", json={"code": REFERENCE["ik_2link"], "ai_assisted": True,
+                                                                             "confirm_untrusted": True})).json()  # v2.0.1 policy
     assert ok["passed"] and ok["score"] == 100
     bad = (await api.post(f"{R}/exercises/ik_2link/submit", json={"code": EXERCISES[5]["starter_code"]})).json()
     assert not bad["passed"] and bad["score"] < 100

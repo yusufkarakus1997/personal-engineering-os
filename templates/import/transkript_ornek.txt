@@ -1,0 +1,8 @@
+ÖRNEK TRANSKRİPT (sentetik test verisi — gerçek bir öğrenciye ait değildir)
+2024-2025 Güz
+MAT101   Matematik I              4   6   BA   3.50
+FIZ101   Fizik I                  3   5   CC   2.00
+BIL101   Programlamaya Giriş      3   5   AA   4.00
+2024-2025 Bahar
+MAT102   Matematik II             4   6   CB   2.50
+FIZ101   Fizik I                  3   5   BB   3.00

@@ -1,0 +1,5 @@
+title,code,text,type,priority,verification,status
+ÖRNEK Eğimde çalışma,REQ-001,Robot 15° eğimde 0.5 m/s hızla ilerleyebilmeli,performance,must,test,draft
+ÖRNEK Acil durdurma,REQ-002,Acil durdurma düğmesi motor gücünü 100 ms içinde kesmeli,safety,must,test,draft
+ÖRNEK Çalışma süresi,REQ-003,Tek şarjla en az 3 saat çalışmalı,performance,should,analysis,draft
+ÖRNEK Uzaktan izleme,REQ-004,Kamera görüntüsü yerel ağda izlenebilmeli,functional,could,demonstration,draft

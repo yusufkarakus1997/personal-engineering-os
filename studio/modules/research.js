@@ -16,7 +16,7 @@
   const T = {};
 
   T.papers = async (body, pid) => {
-    const file = h('input', { type: 'file', accept: 'application/pdf,.pdf' });
+    const file = h('input', { type: 'file', accept: 'application/pdf,.pdf', 'aria-label': 'Makale PDF dosyası' });
     const msg = h('div', {});
     const up = h('button', { class: 'btn primary', onclick: async () => {
       const f = file.files[0]; if (!f) return;
@@ -108,8 +108,8 @@
       if (key.value.trim()) b.openalex_api_key = key.value.trim();
       try { await api(`/api/os/${M}/net/config`, { method: 'POST', body: b }); location.reload(); } catch (e) { alert(e.message); }
     } }, 'Kaydet');
-    const ad = h('select', {}, ['crossref', 'arxiv', 'openalex'].map((x) => h('option', { value: x, text: x })));
-    const kind = h('select', {}, h('option', { value: 'doi', text: 'DOI / arXiv kimliği' }), h('option', { value: 'query', text: 'Başlık araması' }));
+    const ad = h('select', { 'aria-label': 'Kaynak' }, ['crossref', 'arxiv', 'openalex'].map((x) => h('option', { value: x, text: x })));
+    const kind = h('select', { 'aria-label': 'Arama türü' }, h('option', { value: 'doi', text: 'DOI / arXiv kimliği' }), h('option', { value: 'query', text: 'Başlık araması' }));
     const val = h('input', { type: 'text', placeholder: 'ör. 10.1115/1.3662552 veya 1706.03762' });
     const prev = h('button', { class: 'btn primary', onclick: async () => {
       try {
@@ -135,7 +135,7 @@
 
   T.export = async (body) => {
     const projects = (await api(`/api/os/${M}/e/project`)).items;
-    const sel = h('select', {}, h('option', { value: '', text: 'Tüm makaleler' }), projects.map((p) => h('option', { value: p.id, text: p.title })));
+    const sel = h('select', { 'aria-label': 'Projeye göre süz' }, h('option', { value: '', text: 'Tüm makaleler' }), projects.map((p) => h('option', { value: p.id, text: p.title })));
     const out = h('pre', {});
     const get = async (path, name, type) => {
       const r = await fetch(path, { credentials: 'same-origin', headers: { 'X-ULT-Studio': '1' } });

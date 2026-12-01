@@ -73,9 +73,9 @@
     await S.crud(document.getElementById('vprod'), { module: M, kind: 'product', title: 'Ürünler', onOpen: (it) => { location.hash = `#/venture/product/${it.id}`; } });
     if (!pid) return;
     const p = await api(`/api/os/${M}/e/product/${pid}`);
-    const cur = h('select', {}, ['TRY', 'USD', 'EUR', 'GBP'].map((c) => h('option', { value: c, text: c })));
+    const cur = h('select', { 'aria-label': 'Para birimi' }, ['TRY', 'USD', 'EUR', 'GBP'].map((c) => h('option', { value: c, text: c })));
     const rate = h('input', { type: 'text', placeholder: 'kur (isteğe bağlı), ör. 40' });
-    const from = h('select', {}, ['USD', 'EUR', 'GBP', 'TRY'].map((c) => h('option', { value: c, text: c })));
+    const from = h('select', { 'aria-label': 'Çevrilecek para birimi' }, ['USD', 'EUR', 'GBP', 'TRY'].map((c) => h('option', { value: c, text: c })));
     const fxDate = h('input', { type: 'text', placeholder: 'kur tarihi YYYY-AA-GG' });
     const fxSrc = h('input', { type: 'text', placeholder: 'kur kaynağı (ör. TCMB)' });
     const bomOut = h('div', {});
@@ -111,16 +111,16 @@
 
   // ------------------------------------------------------------- finance
   function inputForm() {
-    const cur = h('select', { onchange: () => { model.currency = cur.value; persist(); } }, ['TRY', 'USD', 'EUR', 'GBP'].map((c) => h('option', { value: c, text: c, selected: model.currency === c ? 'selected' : null })));
+    const cur = h('select', { 'aria-label': 'Para birimi', onchange: () => { model.currency = cur.value; persist(); } }, ['TRY', 'USD', 'EUR', 'GBP'].map((c) => h('option', { value: c, text: c, selected: model.currency === c ? 'selected' : null })));
     const rows = FIELDS.map(([k, label]) => {
-      const inp = h('input', { type: 'text', value: String(model[k] ?? ''), style: 'flex:1 1 auto;min-width:90px;width:auto' });
+      const inp = h('input', { type: 'text', 'aria-label': k, value: String(model[k] ?? ''), style: 'flex:1 1 auto;min-width:90px;width:auto' });
       inp.addEventListener('change', () => { model[k] = inp.value.trim().replace(',', '.'); persist(); });
       const lab = h('select', { style: 'flex:0 0 auto;width:auto', 'aria-label': `${label} durumu` }, Object.entries(ST).map(([v, [t]]) => h('option', { value: v, text: t, selected: (model.labels[k] || 'assumption') === v ? 'selected' : null })));
       lab.addEventListener('change', () => { model.labels[k] = lab.value; persist(); });
       return h('div', { class: 'field' }, h('label', { class: 'small muted', text: label }), h('div', { class: 'row nowrap' }, inp, lab));
     });
     const fx = model.fx || {};
-    const fxFrom = h('select', {}, ['', 'USD', 'EUR', 'GBP', 'TRY'].map((c) => h('option', { value: c, text: c || 'kur yok', selected: fx.from === c ? 'selected' : null })));
+    const fxFrom = h('select', { 'aria-label': 'Kur: kaynak para birimi' }, ['', 'USD', 'EUR', 'GBP', 'TRY'].map((c) => h('option', { value: c, text: c || 'kur yok', selected: fx.from === c ? 'selected' : null })));
     const fxRate = h('input', { type: 'text', value: fx.rate ?? '', placeholder: 'kur' });
     const fxDate = h('input', { type: 'text', value: fx.date ?? '', placeholder: 'YYYY-AA-GG' });
     const fxSrc = h('input', { type: 'text', value: fx.source ?? '', placeholder: 'kaynak' });
@@ -176,8 +176,8 @@
   // ----------------------------------------------------------- scenarios
   T.scenarios = async (body) => {
     const out = h('div', {});
-    const pct = h('input', { type: 'text', value: '0.2' });
-    const metric = h('select', {}, [['npv', 'NPV'], ['profit', 'Ufuk sonu kümülatif nakit'], ['break_even_units', 'Başabaş adedi']].map(([v, t]) => h('option', { value: v, text: t })));
+    const pct = h('input', { type: 'text', value: '0.2', 'aria-label': 'Değişim oranı', inputmode: 'decimal' });
+    const metric = h('select', { 'aria-label': 'Ölçüt' }, [['npv', 'NPV'], ['profit', 'Ufuk sonu kümülatif nakit'], ['break_even_units', 'Başabaş adedi']].map(([v, t]) => h('option', { value: v, text: t })));
     const runSc = h('button', { class: 'btn primary', onclick: async () => {
       S.fill(out, S.loading());
       try {
@@ -204,9 +204,9 @@
       } catch (e) { S.fill(out, state(`Hata: ${e.message}`, true)); }
     } }, 'Duyarlılık analizi');
     // TCO
-    const tco = { purchase: h('input', { type: 'text', value: '150000' }), operation_year: h('input', { type: 'text', value: '12000' }),
-      maintenance_year: h('input', { type: 'text', value: '8000' }), years: h('input', { type: 'text', value: '5' }),
-      discount_rate: h('input', { type: 'text', value: '0' }), escalation: h('input', { type: 'text', value: '0' }) };
+    const tco = { purchase: h('input', { type: 'text', value: '150000', 'aria-label': 'Satın alma maliyeti' }), operation_year: h('input', { type: 'text', value: '12000', 'aria-label': 'Yıllık işletme maliyeti' }),
+      maintenance_year: h('input', { type: 'text', value: '8000', 'aria-label': 'Yıllık bakım maliyeti' }), years: h('input', { type: 'text', value: '5', 'aria-label': 'Yıl sayısı' }),
+      discount_rate: h('input', { type: 'text', value: '0', 'aria-label': 'İskonto oranı' }), escalation: h('input', { type: 'text', value: '0', 'aria-label': 'Yıllık artış oranı' }) };
     const tcoOut = h('div', {});
     const runTco = h('button', { class: 'btn', onclick: async () => {
       try {

@@ -67,6 +67,8 @@ class FakeOllama:
 
         payload = json.loads(request.content)
         self.calls.append(payload)
+        if payload.get("stream") and self.mode == "ok":
+            return self._stream(payload)
         if self.mode == "500":
             return httpx.Response(500, json={"error": "boom"})
         if self.mode == "404":
@@ -90,6 +92,37 @@ class FakeOllama:
             "prompt_eval_count": 100, "prompt_eval_duration": 1_000_000,
             "eval_count": 10, "eval_duration": 2_000_000,
         })
+
+    def _stream(self, payload: dict) -> httpx.Response:
+        """NDJSON streaming (v2.0.1). A prefilled assistant message is continued, as Ollama does.
+        Constant generation rate like a real model: ``delay`` is the time for the WHOLE response,
+        so each 4-char chunk takes delay / chunks(full) — also in a resumed request, which only
+        streams the rest. Closing the stream counts as a cancellation."""
+        full = self.responder(payload)
+        last = payload["messages"][-1]
+        prefix = last["content"] if last.get("role") == "assistant" else ""
+        rest = full[len(prefix):] if prefix and full.startswith(prefix) else full
+        pieces = [rest[i:i + 4] for i in range(0, len(rest), 4)] or [""]
+        per_piece = (self.delay or 0) / max(1, -(-len(full) // 4))
+        fake = self
+
+        async def body():
+            fake.active += 1
+            fake.max_active = max(fake.max_active, fake.active)
+            finished = False
+            try:
+                for p in pieces:
+                    if per_piece:
+                        await asyncio.sleep(per_piece)
+                    yield (json.dumps({"message": {"role": "assistant", "content": p}, "done": False}) + "\n").encode()
+                yield (json.dumps({"message": {"role": "assistant", "content": ""}, "done": True, "done_reason": "stop",
+                                   "prompt_eval_count": 100, "eval_count": len(pieces)}) + "\n").encode()
+                finished = True
+            finally:
+                fake.active -= 1
+                if not finished:
+                    fake.cancelled += 1
+        return httpx.Response(200, content=body(), headers={"content-type": "application/x-ndjson"})
 
     @property
     def chat_calls(self) -> int:

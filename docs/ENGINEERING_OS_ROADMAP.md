@@ -20,6 +20,8 @@
 | V1.8 | Engineering Entrepreneurship Lab | IMPLEMENTED | `V1_8_0_RELEASE_REPORT.md` | Gerçek problem ve BOM verisi; bağımsız tabloyla karşılaştırma |
 | V1.9 | Career and Engineering Portfolio | IMPLEMENTED | `V1_9_0_RELEASE_REPORT.md` | Profil, portföy, gerçek ilan karşılaştırması |
 | V2.0 | Unified Personal Engineering OS | **RC1** | `V2_0_0_RELEASE_REPORT.md` | 1 hafta gerçek kullanım; V1.0 platform doğrulamaları; sandbox ağ yalıtımı kararı (BLOCKED, sudo) |
+| V2.0.1 | Hardening: asistan açlığı, çekirdek yalıtımı, kararsız test, kullanılabilirlik, şablonlar | **RC1** | `V2_0_1_RELEASE_REPORT.md` | Udemy'de canlı altyazı + asistan birlikte; şablonlarla kendi veriniz (önce demo DB) |
+| V2.1 → V3.0 | Yol haritası | **PLANNED** | `docs/V3_ROADMAP.md` | — |
 
 ## Devam etmek için (yeni oturum)
 1. `docs/PROJECT_STATE.md` → bu dosya → ilgili sürüm raporu.

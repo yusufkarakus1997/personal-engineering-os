@@ -110,7 +110,7 @@ class MentorService:
             task = s.get("task") or {}
             user = (f"mode={s['mode']} topic={s.get('topic') or ''}\n" + (as_data("task", task.get("text", ""), 1500) + "\n" if task else "")
                     + as_data("history", hist, 5000) + "\n" + as_data("message", text, 3000))
-            out = await self.ctx.llm.json(MODE_SYSTEM[s["mode"]], user, CHAT_SCHEMA, num_predict=700)
+            out = await self.ctx.llm.json(MODE_SYSTEM[s["mode"]], user, CHAT_SCHEMA, num_predict=700, title=f"Mentor ({s['mode']})")
             reply, prov = (str(out.get("reply") or "").strip() or "Model cevap üretemedi."), "model"
         msgs.append({"role": "assistant", "text": reply[:6000], "ts": time.time(), "provenance": prov})
         patch = {"messages": msgs[-80:]}

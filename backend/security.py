@@ -30,7 +30,7 @@ STUDIO_CSP = (b"default-src 'none'; script-src 'self'; style-src 'self'; img-src
 
 def _is_import_path(path: str) -> bool:
     """Engineering OS uploads (module import, transcript/paper PDFs, code analysis)."""
-    return path.startswith("/api/os/") and (path.endswith("/import") or path in IMPORT_PATHS)
+    return path.startswith("/api/os/") and (path.endswith(("/import", "/import-csv", "/import.csv")) or path in IMPORT_PATHS)
 
 
 IMPORT_PATHS = {"/api/os/university/transcript/parse", "/api/os/research/papers", "/api/os/hardware/datasheets"}

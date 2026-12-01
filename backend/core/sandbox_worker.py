@@ -37,13 +37,42 @@ def _selftest(args):
         raise ValueError("requested failure")
     if op == "pid":
         return {"pid": os.getpid()}
+    if op == "isolation":
+        return dict(ISOLATION)
+    if op == "socket":
+        import socket
+        socket.socket()
+        return {"socket": "created"}
     raise ValueError("unknown selftest op")
+
+
+ISOLATION = {"applied": False}
+
+
+def _isolate():
+    """v2.0.1: load the numeric stack first (it reads its own files), then lock the process down."""
+    try:
+        import numpy  # noqa: F401
+        import scipy.integrate, scipy.linalg, scipy.optimize, scipy.signal, scipy.stats  # noqa: E401,F401
+        import sympy  # noqa: F401
+        for name in [v for v in ALLOWED.values() if v]:
+            try:
+                importlib.import_module(name)
+            except Exception:  # noqa: BLE001  (a module may not exist in this build)
+                pass
+        from backend.core import isolation
+        info = isolation.apply(os.getcwd(), [os.path.join(ROOT, "backend")])
+        ISOLATION.update(applied=True, landlock_abi=info["landlock_abi"], seccomp=True)
+    except Exception as e:  # noqa: BLE001
+        ISOLATION.update(applied=False, error=f"{type(e).__name__}: {e}"[:200])
 
 
 def main():
     proto = os.fdopen(os.dup(1), "w", buffering=1, encoding="utf-8")
     os.dup2(2, 1)  # stray prints from libraries never corrupt the protocol
     sys.stdout = sys.stderr
+    if os.environ.get("ULT_SANDBOX_ISOLATE", "1") == "1":
+        _isolate()
     cache = {}
     for line in sys.stdin:
         line = line.strip()

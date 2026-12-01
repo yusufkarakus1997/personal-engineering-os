@@ -1,5 +1,7 @@
 # Personal Engineering OS — V2.0 son raporu
 
+> **Güncelleme (2026-12-01): V2.0.1 hardening uygulandı** → `docs/releases/V2_0_1_RELEASE_REPORT.md`. Bu rapordaki "OS çağrıları en fazla 90 sn bekler" davranışı, "sandbox ağ yalıtımı BLOCKED" ve kararsız not testi maddeleri orada güncellendi.
+
 > **Durum:** V2.0.0-RC1 (sürüm adayı). Son güncelleme: 2026-12-01.
 > Bu rapordaki sayılar yalnızca gerçek çalıştırmalardan alınmıştır. Gerçek, mock ve sentetik veri ayrı belirtilmiştir.
 

@@ -1,0 +1,318 @@
+{
+ "started": "2026-12-01 14:10:15",
+ "code": "v201",
+ "model": "qwen3:8b",
+ "note": "gerçek qwen3:8b; geçici veri dizini; sentetik altyazı cümleleri; makinede başka yük olabilir (load1 kaydedildi)",
+ "policy": {
+  "llm_aging_preemptions": 3,
+  "llm_aging_s": 8.0,
+  "llm_protected_tokens": 24,
+  "llm_max_total_s": 300.0
+ },
+ "baseline_live_ms": {
+  "n": 12,
+  "p50": 1026,
+  "p95": 1069,
+  "p99": 1074,
+  "max": 1074,
+  "mean": 1020
+ },
+ "baseline_wrong": [],
+ "os_alone": [
+  {
+   "kind": "assistant",
+   "status": 200,
+   "e2e_s": 5.2,
+   "done_while_captions_ran": true,
+   "jobs": [
+    {
+     "state": "done",
+     "tokens": 87,
+     "preemptions": 0,
+     "slices": 1,
+     "protected_slices": 0,
+     "wait_s": 0.0,
+     "gen_s": 2.5,
+     "first_token_s": 0.4,
+     "elapsed_s": 2.5
+    },
+    {
+     "state": "done",
+     "tokens": 86,
+     "preemptions": 0,
+     "slices": 1,
+     "protected_slices": 0,
+     "wait_s": 0.0,
+     "gen_s": 2.7,
+     "first_token_s": 0.6,
+     "elapsed_s": 2.7
+    }
+   ]
+  },
+  {
+   "kind": "mentor",
+   "status": 200,
+   "e2e_s": 4.1,
+   "done_while_captions_ran": true,
+   "jobs": [
+    {
+     "state": "done",
+     "tokens": 156,
+     "preemptions": 0,
+     "slices": 1,
+     "protected_slices": 0,
+     "wait_s": 0.0,
+     "gen_s": 4.1,
+     "first_token_s": 0.4,
+     "elapsed_s": 4.1
+    }
+   ]
+  },
+  {
+   "kind": "explain",
+   "status": 200,
+   "e2e_s": 7.0,
+   "done_while_captions_ran": true,
+   "jobs": [
+    {
+     "state": "done",
+     "tokens": 270,
+     "preemptions": 0,
+     "slices": 1,
+     "protected_slices": 0,
+     "wait_s": 0.0,
+     "gen_s": 7.0,
+     "first_token_s": 0.5,
+     "elapsed_s": 7.0
+    }
+   ]
+  }
+ ],
+ "scenarios": [
+  {
+   "caption_interval_s": 2.0,
+   "live_ms": {
+    "n": 31,
+    "p50": 1271,
+    "p95": 2117,
+    "p99": 14582,
+    "max": 14582,
+    "mean": 1882
+   },
+   "captions": 31,
+   "wrong_or_failed_captions": [],
+   "os_requests": [
+    {
+     "kind": "assistant",
+     "status": 200,
+     "e2e_s": 8.9,
+     "done_while_captions_ran": true,
+     "jobs": [
+      {
+       "state": "done",
+       "tokens": 84,
+       "preemptions": 3,
+       "slices": 5,
+       "protected_slices": 2,
+       "wait_s": 4.7,
+       "gen_s": 4.2,
+       "first_token_s": 0.6,
+       "elapsed_s": 8.9
+      }
+     ]
+    },
+    {
+     "kind": "mentor",
+     "status": 200,
+     "e2e_s": 27.4,
+     "done_while_captions_ran": true,
+     "jobs": [
+      {
+       "state": "done",
+       "tokens": 107,
+       "preemptions": 3,
+       "slices": 8,
+       "protected_slices": 5,
+       "wait_s": 21.4,
+       "gen_s": 6.0,
+       "first_token_s": 1.8,
+       "elapsed_s": 27.4
+      }
+     ]
+    },
+    {
+     "kind": "explain",
+     "status": 200,
+     "e2e_s": 25.7,
+     "done_while_captions_ran": true,
+     "jobs": [
+      {
+       "state": "done",
+       "tokens": 251,
+       "preemptions": 3,
+       "slices": 13,
+       "protected_slices": 10,
+       "wait_s": 14.4,
+       "gen_s": 11.3,
+       "first_token_s": 3.1,
+       "elapsed_s": 25.7
+      }
+     ]
+    },
+    {
+     "kind": "assistant",
+     "status": 200,
+     "e2e_s": 15.6,
+     "done_while_captions_ran": false,
+     "jobs": [
+      {
+       "state": "done",
+       "tokens": 121,
+       "preemptions": 3,
+       "slices": 8,
+       "protected_slices": 5,
+       "wait_s": 9.4,
+       "gen_s": 6.1,
+       "first_token_s": 1.6,
+       "elapsed_s": 15.6
+      }
+     ]
+    }
+   ],
+   "os_done": 4,
+   "os_done_while_captions_ran": 3,
+   "os_failed": [],
+   "os_e2e_s": {
+    "n": 4,
+    "p50": 25.7,
+    "p95": 27.4,
+    "p99": 27.4,
+    "max": 27.4,
+    "mean": 19
+   },
+   "gate_preemptions": 12
+  },
+  {
+   "caption_interval_s": 1.0,
+   "live_ms": {
+    "n": 36,
+    "p50": 2017,
+    "p95": 2158,
+    "p99": 15312,
+    "max": 15312,
+    "mean": 2108
+   },
+   "captions": 36,
+   "wrong_or_failed_captions": [],
+   "os_requests": [
+    {
+     "kind": "assistant",
+     "status": 200,
+     "e2e_s": 10.6,
+     "done_while_captions_ran": true,
+     "jobs": [
+      {
+       "state": "done",
+       "tokens": 84,
+       "preemptions": 3,
+       "slices": 7,
+       "protected_slices": 4,
+       "wait_s": 6.7,
+       "gen_s": 3.8,
+       "first_token_s": 3.9,
+       "elapsed_s": 10.5
+      }
+     ]
+    },
+    {
+     "kind": "mentor",
+     "status": 200,
+     "e2e_s": 13.7,
+     "done_while_captions_ran": true,
+     "jobs": [
+      {
+       "state": "done",
+       "tokens": 107,
+       "preemptions": 3,
+       "slices": 8,
+       "protected_slices": 5,
+       "wait_s": 8.9,
+       "gen_s": 4.8,
+       "first_token_s": 5.0,
+       "elapsed_s": 13.7
+      }
+     ]
+    },
+    {
+     "kind": "explain",
+     "status": 200,
+     "e2e_s": 47.3,
+     "done_while_captions_ran": true,
+     "jobs": [
+      {
+       "state": "done",
+       "tokens": 346,
+       "preemptions": 3,
+       "slices": 18,
+       "protected_slices": 15,
+       "wait_s": 19.6,
+       "gen_s": 27.7,
+       "first_token_s": 18.0,
+       "elapsed_s": 47.3
+      }
+     ]
+    },
+    {
+     "kind": "assistant",
+     "status": 200,
+     "e2e_s": 5.9,
+     "done_while_captions_ran": false,
+     "jobs": [
+      {
+       "state": "done",
+       "tokens": 84,
+       "preemptions": 2,
+       "slices": 3,
+       "protected_slices": 0,
+       "wait_s": 3.4,
+       "gen_s": 2.5,
+       "first_token_s": 3.9,
+       "elapsed_s": 5.8
+      }
+     ]
+    }
+   ],
+   "os_done": 4,
+   "os_done_while_captions_ran": 3,
+   "os_failed": [],
+   "os_e2e_s": {
+    "n": 4,
+    "p50": 13.7,
+    "p95": 47.3,
+    "p99": 47.3,
+    "max": 47.3,
+    "mean": 19
+   },
+   "gate_preemptions": 11
+  }
+ ],
+ "llm_stats": {
+  "calls": 12,
+  "failures": 0,
+  "total_ms": 171096,
+  "preempted": 23,
+  "resumed": 49,
+  "protected_slices": 46,
+  "cancelled": 0
+ },
+ "load1": {
+  "n": 97,
+  "p50": 17.58,
+  "p95": 18.47,
+  "p99": 18.92,
+  "max": 18.92,
+  "mean": 18
+ },
+ "gpu_mem_mib_max": 6118,
+ "gpu_temp_c_max": 69
+}

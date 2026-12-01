@@ -16,6 +16,10 @@
   window.addEventListener('hashchange', () => setTimeout(bell, 300));
   setInterval(bell, 60000);
   document.addEventListener('DOMContentLoaded', () => setTimeout(bell, 500));
+  // v2.0.1: never confuse demo data with real data
+  document.addEventListener('DOMContentLoaded', () => setTimeout(async () => {
+    try { const db = await api('/api/os/db'); if (/demo/i.test(db.path)) { const el = document.getElementById('bell'); if (el) el.before(h('span', { class: 'chip demo', text: 'DEMO VERİTABANI' })); } } catch (_) { /* not logged in */ }
+  }, 600));
 
   // ------------------------------------------------------------ Today
   S.register('today', 'Bugün', () => guard(async () => {
@@ -39,8 +43,8 @@
   }));
 
   function weightsForm(s) {
-    const inputs = Object.entries(s.weights).map(([k, v]) => [k, h('input', { type: 'text', value: String(v), size: '4' })]);
-    const mins = h('input', { type: 'text', value: String(s.available_minutes), size: '5' });
+    const inputs = Object.entries(s.weights).map(([k, v]) => [k, h('input', { type: 'text', value: String(v), size: '4', 'aria-label': `Öncelik ağırlığı: ${k}`, inputmode: 'decimal' })]);
+    const mins = h('input', { type: 'text', value: String(s.available_minutes), size: '5', 'aria-label': 'Bugün ayrılabilecek dakika', inputmode: 'numeric' });
     return h('div', {}, h('div', { class: 'fgrid' }, inputs.map(([k, el]) => h('div', { class: 'field' }, h('label', { class: 'small muted', text: k }), el)),
       h('div', { class: 'field' }, h('label', { class: 'small muted', text: 'günlük dakika' }), mins)),
     h('button', { class: 'btn', onclick: async () => {
@@ -67,7 +71,7 @@
   // ------------------------------------------------------------ Assistant
   S.register('assistant', 'AI asistan', (sid) => guard(async () => {
     const ctxs = await api('/api/os/assistant/contexts');
-    const sel = h('select', {}, Object.entries(ctxs.contexts).map(([k, v]) => h('option', { value: k, text: v.title })));
+    const sel = h('select', { 'aria-label': 'Asistan bağlamı' }, Object.entries(ctxs.contexts).map(([k, v]) => h('option', { value: k, text: v.title })));
     const box = h('div', {});
     S.fill(view, h('ul', { class: 'small muted' }, ctxs.rules.map((r) => h('li', { text: r }))),
       h('div', { class: 'row' }, sel, h('button', { class: 'btn primary', onclick: async () => {
@@ -100,8 +104,8 @@
   // ------------------------------------------------------------ Knowledge hub (unified search)
   const LINKS = { university: '#/university', mathlab: '#/math/saved', robotics: '#/robotics', graph: '#/graph', research: '#/research', hardware: '#/hardware',
     projects: '#/projects', mentor: '#/mentor', venture: '#/venture', career: '#/career', today: '#/tasks', assistant: '#/assistant' };
-  S.register('knowledge', 'Bilgi kütüphanesi', () => guard(async () => {
-    const q = h('input', { type: 'search', placeholder: 'tüm modüllerde ve ders transkriptlerinde ara' });
+  S.register('knowledge', 'Bilgi kütüphanesi', (initial) => guard(async () => {
+    const q = h('input', { type: 'search', placeholder: 'tüm modüllerde ve ders transkriptlerinde ara', value: initial ? decodeURIComponent(initial) : '' });
     const out = h('div', {});
     const go = async () => {
       if (!q.value.trim()) return;
@@ -118,6 +122,7 @@
     S.fill(view, h('div', { class: 'row' }, q, h('button', { class: 'btn primary', onclick: go }, 'Ara')),
       h('p', { class: 'muted small' }, 'Kaynaklı soru-cevap için: ', h('a', { href: '#/ask', text: 'derslerde soru-cevap' }), ' · ', h('a', { href: '#/research/ask', text: 'makalelerde soru-cevap' }),
         ' · ', h('a', { href: '#/documents', text: 'belgeler' }), ' · ', h('a', { href: '#/library', text: 'kurs kütüphanesi' })), out);
+    if (initial) await go();
   }));
 
   // ------------------------------------------------------------ Resources + queue

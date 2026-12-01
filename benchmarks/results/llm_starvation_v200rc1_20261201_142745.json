@@ -1,0 +1,3974 @@
+{
+ "trace_note": "TRACE: gate slotları ve model çağrıları (tanı amaçlı)",
+ "started": "2026-12-01 14:24:21",
+ "code": "v200rc1",
+ "model": "qwen3:8b",
+ "note": "gerçek qwen3:8b; geçici veri dizini; sentetik altyazı cümleleri; makinede başka yük olabilir (load1 kaydedildi)",
+ "policy": {
+  "llm_aging_preemptions": null,
+  "llm_aging_s": null,
+  "llm_protected_tokens": null,
+  "llm_max_total_s": null
+ },
+ "baseline_live_ms": {
+  "n": 12,
+  "p50": 1054,
+  "p95": 1112,
+  "p99": 1139,
+  "max": 1139,
+  "mean": 1048
+ },
+ "baseline_wrong": [],
+ "os_alone": [
+  {
+   "kind": "assistant",
+   "t": 19.85,
+   "status": 200,
+   "e2e_s": 5.7,
+   "done_while_captions_ran": true,
+   "jobs": []
+  },
+  {
+   "kind": "mentor",
+   "t": 25.59,
+   "status": 200,
+   "e2e_s": 4.9,
+   "done_while_captions_ran": true,
+   "jobs": []
+  },
+  {
+   "kind": "explain",
+   "t": 30.46,
+   "status": 200,
+   "e2e_s": 7.7,
+   "done_while_captions_ran": true,
+   "jobs": []
+  }
+ ],
+ "scenarios": [
+  {
+   "caption_interval_s": 2.0,
+   "live_ms": {
+    "n": 38,
+    "p50": 1109,
+    "p95": 1171,
+    "p99": 1255,
+    "max": 1255,
+    "mean": 1116
+   },
+   "captions": 38,
+   "caption_records": [
+    {
+     "n": 13,
+     "t": 38.15,
+     "ms": 1119,
+     "status": 200,
+     "ok": true,
+     "tr": "Adım 13'te, sensörler durumu güncellerken governor tekerlek odometrisini kontrol eder."
+    },
+    {
+     "n": 14,
+     "t": 40.15,
+     "ms": 1102,
+     "status": 200,
+     "ok": true,
+     "tr": "Adım 14'te, sensörler durumunu güncellerken arbiter motor akımını sınırlar."
+    },
+    {
+     "n": 15,
+     "t": 42.15,
+     "ms": 1082,
+     "status": 200,
+     "ok": true,
+     "tr": "Adım 15'te pilot kovaryans matrisini güncellerken sensörler durumunu günceller."
+    },
+    {
+     "n": 16,
+     "t": 44.15,
+     "ms": 1255,
+     "status": 200,
+     "ok": true,
+     "tr": "Adım 16'da sürücü, sensörler durumunu güncellemeye devam ederken aykırı ölçümleri reddeder."
+    },
+    {
+     "n": 17,
+     "t": 46.16,
+     "ms": 1119,
+     "status": 200,
+     "ok": true,
+     "tr": "Adım 17'de, yöneticiler sensörler durumunu güncellerken hız komutunu yumuşatır."
+    },
+    {
+     "n": 18,
+     "t": 48.16,
+     "ms": 1165,
+     "status": 200,
+     "ok": true,
+     "tr": "Adım 18'de kontrolcü, sensörler durumunu güncellerken robotu planlanan yolda tutar."
+    },
+    {
+     "n": 19,
+     "t": 50.17,
+     "ms": 1171,
+     "status": 200,
+     "ok": true,
+     "tr": "Adım 19'ta, sensörler durumunu güncellerken planlayıcı tekerlek odometrisini kontrol eder."
+    },
+    {
+     "n": 20,
+     "t": 52.17,
+     "ms": 1101,
+     "status": 200,
+     "ok": true,
+     "tr": "Adım 20'de filtre, sensörler durumunu güncellerken motor akımını sınırlar."
+    },
+    {
+     "n": 21,
+     "t": 54.17,
+     "ms": 1108,
+     "status": 200,
+     "ok": true,
+     "tr": "Adım 21'de estimator, sensörler durumunu güncellerken kovaryans matrisini günceller."
+    },
+    {
+     "n": 22,
+     "t": 56.17,
+     "ms": 1153,
+     "status": 200,
+     "ok": true,
+     "tr": "Adım 22'de, gözlemleyici aykırı ölçümleri reddederken sensörler durumunu günceller."
+    },
+    {
+     "n": 23,
+     "t": 58.17,
+     "ms": 1107,
+     "status": 200,
+     "ok": true,
+     "tr": "Adım 23'te, izleyici hız komutunu yumuşatırken sensörler durumunu günceller."
+    },
+    {
+     "n": 24,
+     "t": 60.17,
+     "ms": 1168,
+     "status": 200,
+     "ok": true,
+     "tr": "Adım 24'te regülatör, sensörler durumunu güncelken robotu planlanan yolda tutar."
+    },
+    {
+     "n": 25,
+     "t": 62.17,
+     "ms": 1136,
+     "status": 200,
+     "ok": true,
+     "tr": "Adım 25'te, sensörler durumunu güncellerken scheduler tekerlek odometrisini kontrol eder."
+    },
+    {
+     "n": 26,
+     "t": 64.18,
+     "ms": 1134,
+     "status": 200,
+     "ok": true,
+     "tr": "Adım 26'da, sensörler durumu güncellerken lokalizatör motor akımını sınırlar."
+    },
+    {
+     "n": 27,
+     "t": 66.18,
+     "ms": 1109,
+     "status": 200,
+     "ok": true,
+     "tr": "Adım 27'de navigasyon, sensörler durumunu güncellerken kovaryans matrisini günceller."
+    },
+    {
+     "n": 28,
+     "t": 68.18,
+     "ms": 1142,
+     "status": 200,
+     "ok": true,
+     "tr": "Adım 28'de, sensörler durumunu güncellerken süpervizör aykırı ölçümleri reddeder."
+    },
+    {
+     "n": 29,
+     "t": 70.18,
+     "ms": 1052,
+     "status": 200,
+     "ok": true,
+     "tr": "Adım 29'te, watchdog hız komutunu yumuşatırken sensörler durumunu günceller."
+    },
+    {
+     "n": 30,
+     "t": 72.19,
+     "ms": 1127,
+     "status": 200,
+     "ok": true,
+     "tr": "Adım 30'da, sensörler durumunu güncellerken monitor robotu planlanan yolda tutar."
+    },
+    {
+     "n": 31,
+     "t": 74.19,
+     "ms": 1070,
+     "status": 200,
+     "ok": true,
+     "tr": "Adım 31'de, sensörler durumunu güncellerken governor tekerlek odometrisini kontrol eder."
+    },
+    {
+     "n": 32,
+     "t": 76.2,
+     "ms": 1103,
+     "status": 200,
+     "ok": true,
+     "tr": "Adım 32'de, sensörler durumunu güncellerken arbiter motor akımını sınırlar."
+    },
+    {
+     "n": 33,
+     "t": 78.2,
+     "ms": 1033,
+     "status": 200,
+     "ok": true,
+     "tr": "Adım 33'te pilot kovaryans matrisini güncellerken sensörler durumunu günceller."
+    },
+    {
+     "n": 34,
+     "t": 80.2,
+     "ms": 1109,
+     "status": 200,
+     "ok": true,
+     "tr": "Adım 34'te sürücü, sensörler durumunu güncellerken aykırı ölçümleri reddeder."
+    },
+    {
+     "n": 35,
+     "t": 82.21,
+     "ms": 1087,
+     "status": 200,
+     "ok": true,
+     "tr": "Adım 35'te, yöneticiler sensörler durumunu güncellerken hız komutunu yumuşatır."
+    },
+    {
+     "n": 36,
+     "t": 84.21,
+     "ms": 1165,
+     "status": 200,
+     "ok": true,
+     "tr": "Adım 36'da, sensörler durumunu güncellerken kontrolcü robotu planlanan yolda tutar."
+    },
+    {
+     "n": 37,
+     "t": 86.21,
+     "ms": 1118,
+     "status": 200,
+     "ok": true,
+     "tr": "Adım 37'de sensörler durumu güncellerken planlayıcı tekerlek odometrisini kontrol eder."
+    },
+    {
+     "n": 38,
+     "t": 88.21,
+     "ms": 1091,
+     "status": 200,
+     "ok": true,
+     "tr": "Adım 38'de filtre, sensörler durumunu güncellerken motor akımını sınırlar."
+    },
+    {
+     "n": 39,
+     "t": 90.22,
+     "ms": 1095,
+     "status": 200,
+     "ok": true,
+     "tr": "Adım 39'ta estimator, sensörler durumunu güncellerken kovaryans matrisini günceller."
+    },
+    {
+     "n": 40,
+     "t": 92.22,
+     "ms": 1127,
+     "status": 200,
+     "ok": true,
+     "tr": "Adım 40'da, gözlemleyici aykırı ölçümleri reddederken sensörler durumunu günceller."
+    },
+    {
+     "n": 41,
+     "t": 94.22,
+     "ms": 1093,
+     "status": 200,
+     "ok": true,
+     "tr": "Adım 41'de, izleyici hız komutunu yumuşatırken sensörler durumunu günceller."
+    },
+    {
+     "n": 42,
+     "t": 96.22,
+     "ms": 1189,
+     "status": 200,
+     "ok": true,
+     "tr": "Adım 42'de regülatör, sensörler durumunu güncellerken robotu planlanan yolda tutar."
+    },
+    {
+     "n": 43,
+     "t": 98.23,
+     "ms": 1109,
+     "status": 200,
+     "ok": true,
+     "tr": "Adım 43'te, sensörler durumunu güncellerken scheduler tekerlek odometrisini kontrol eder."
+    },
+    {
+     "n": 44,
+     "t": 100.23,
+     "ms": 1123,
+     "status": 200,
+     "ok": true,
+     "tr": "Adım 44'te, sensörler durumu güncellerken lokalizatör motor akımını sınırlar."
+    },
+    {
+     "n": 45,
+     "t": 102.23,
+     "ms": 1139,
+     "status": 200,
+     "ok": true,
+     "tr": "Adım 45'te navigatör kovaryans matrisini güncellerken sensörler durumunu günceller."
+    },
+    {
+     "n": 46,
+     "t": 104.23,
+     "ms": 1119,
+     "status": 200,
+     "ok": true,
+     "tr": "Adım 46'da, sensörler durumunu güncellerken süpervizör aykırı ölçümleri reddeder."
+    },
+    {
+     "n": 47,
+     "t": 106.23,
+     "ms": 1015,
+     "status": 200,
+     "ok": true,
+     "tr": "Adım 47'de, watchdog hız komutunu yumuşatırken sensörler durumunu günceller."
+    },
+    {
+     "n": 48,
+     "t": 108.24,
+     "ms": 1106,
+     "status": 200,
+     "ok": true,
+     "tr": "Adım 48'de, sensörler durumunu güncellerken monitor robotu planlanan yolda tutar."
+    },
+    {
+     "n": 49,
+     "t": 110.24,
+     "ms": 1106,
+     "status": 200,
+     "ok": true,
+     "tr": "Adım 49'ta, sensörler durumunu güncellerken governor tekerlek odometrisini kontrol eder."
+    },
+    {
+     "n": 50,
+     "t": 112.24,
+     "ms": 1058,
+     "status": 200,
+     "ok": true,
+     "tr": "Adım 50'de, sensörler durumu güncellerken arbiter motor akımını sınırlar."
+    }
+   ],
+   "wrong_or_failed_captions": [],
+   "os_requests": [
+    {
+     "kind": "assistant",
+     "t": 39.15,
+     "status": 503,
+     "e2e_s": 62.6,
+     "done_while_captions_ran": true,
+     "jobs": []
+    },
+    {
+     "kind": "mentor",
+     "t": 101.75,
+     "status": 200,
+     "e2e_s": 16.8,
+     "done_while_captions_ran": false,
+     "jobs": []
+    }
+   ],
+   "os_done": 1,
+   "os_done_while_captions_ran": 0,
+   "os_failed": [
+    503
+   ],
+   "os_e2e_s": {
+    "n": 1,
+    "p50": 16.8,
+    "p95": 16.8,
+    "p99": 16.8,
+    "max": 16.8,
+    "mean": 17
+   },
+   "gate_preemptions": 37
+  },
+  {
+   "caption_interval_s": 1.0,
+   "live_ms": {
+    "n": 72,
+    "p50": 1044,
+    "p95": 1115,
+    "p99": 1134,
+    "max": 1139,
+    "mean": 1046
+   },
+   "captions": 72,
+   "caption_records": [
+    {
+     "n": 52,
+     "t": 121.54,
+     "ms": 1139,
+     "status": 200,
+     "ok": true,
+     "tr": "Adım 52'de sürücü, sensörler durumunu güncellerken aykırı ölçümleri reddeder."
+    },
+    {
+     "n": 53,
+     "t": 122.7,
+     "ms": 1091,
+     "status": 200,
+     "ok": true,
+     "tr": "53. adımda, yönetici sensörler durumunu güncellerken hız komutunu yumuşatır."
+    },
+    {
+     "n": 54,
+     "t": 123.79,
+     "ms": 1034,
+     "status": 200,
+     "ok": true,
+     "tr": "Adım 54'te kontrolcü robotu planlanan yolda tutarken sensörler durumu günceller."
+    },
+    {
+     "n": 55,
+     "t": 124.83,
+     "ms": 1114,
+     "status": 200,
+     "ok": true,
+     "tr": "Adım 55'te, sensörler durumunu güncellerken planlayıcı tekerlek odometrisini kontrol eder."
+    },
+    {
+     "n": 56,
+     "t": 125.94,
+     "ms": 1020,
+     "status": 200,
+     "ok": true,
+     "tr": "Adım 56'da, filtre motor akımını sınırlarken sensörler durumunu günceller."
+    },
+    {
+     "n": 57,
+     "t": 126.96,
+     "ms": 1020,
+     "status": 200,
+     "ok": true,
+     "tr": "Adım 57'de estimator, sensörler durumunu güncellerken kovaryans matrisini günceller."
+    },
+    {
+     "n": 58,
+     "t": 127.98,
+     "ms": 1062,
+     "status": 200,
+     "ok": true,
+     "tr": "Adım 58'de, gözlemleyici aykırı ölçümleri reddederken sensörler durumunu günceller."
+    },
+    {
+     "n": 59,
+     "t": 129.05,
+     "ms": 1013,
+     "status": 200,
+     "ok": true,
+     "tr": "Adım 59'te, izleyici hız komutunu yumuşatırken sensörler durumunu günceller."
+    },
+    {
+     "n": 60,
+     "t": 130.06,
+     "ms": 1098,
+     "status": 200,
+     "ok": true,
+     "tr": "60. adımda, regülatör sensörler durumunu güncellerken robotu planlanan yolda tutar."
+    },
+    {
+     "n": 61,
+     "t": 131.16,
+     "ms": 1017,
+     "status": 200,
+     "ok": true,
+     "tr": "Adım 61'de, sensörler durumunu güncellerken scheduler tekerlek odometrisini kontrol eder."
+    },
+    {
+     "n": 62,
+     "t": 132.17,
+     "ms": 1050,
+     "status": 200,
+     "ok": true,
+     "tr": "Adım 62'de, sensörler durumunu güncellerken lokalizatör motor akımını sınırlar."
+    },
+    {
+     "n": 63,
+     "t": 133.22,
+     "ms": 1046,
+     "status": 200,
+     "ok": true,
+     "tr": "Adım 63'te navigatör kovaryans matrisini güncellerken sensörler durumunu günceller."
+    },
+    {
+     "n": 64,
+     "t": 134.27,
+     "ms": 1083,
+     "status": 200,
+     "ok": true,
+     "tr": "Adım 64'te, sensörler durumunu güncellerken süpervizör aykırı ölçümleri reddeder."
+    },
+    {
+     "n": 65,
+     "t": 135.35,
+     "ms": 1000,
+     "status": 200,
+     "ok": true,
+     "tr": "Adım 65'te, watchdog hız komutunu yumuşatırken sensörler durumunu günceller."
+    },
+    {
+     "n": 66,
+     "t": 136.35,
+     "ms": 1055,
+     "status": 200,
+     "ok": true,
+     "tr": "Adım 66'da, sensörler durumunu güncellerken monitor robotu planlanan yolda tutar."
+    },
+    {
+     "n": 67,
+     "t": 137.41,
+     "ms": 1046,
+     "status": 200,
+     "ok": true,
+     "tr": "Adım 67'de, sensörler durumu güncellerken governor tekerlek odometrisini kontrol eder."
+    },
+    {
+     "n": 68,
+     "t": 138.45,
+     "ms": 919,
+     "status": 200,
+     "ok": true,
+     "tr": "Adım 68'de arbiter motor akımını sınırlarken sensörler durumu günceller."
+    },
+    {
+     "n": 69,
+     "t": 139.46,
+     "ms": 920,
+     "status": 200,
+     "ok": true,
+     "tr": "Adım 69'ta pilot kovaryans matrisini güncellerken sensörler durumunu günceller."
+    },
+    {
+     "n": 70,
+     "t": 140.46,
+     "ms": 1070,
+     "status": 200,
+     "ok": true,
+     "tr": "Adım 70'de sürücü, sensörler durumunu güncellerken aykırı ölçümleri reddeder."
+    },
+    {
+     "n": 71,
+     "t": 141.53,
+     "ms": 1038,
+     "status": 200,
+     "ok": true,
+     "tr": "Adım 71'de, yöneticiler sensörler durumunu güncellerken hız komutunu yumuşatır."
+    },
+    {
+     "n": 72,
+     "t": 142.56,
+     "ms": 1089,
+     "status": 200,
+     "ok": true,
+     "tr": "Adım 72'de kontrolcü, sensörler durumunu güncellerken robotu planlanan yolda tutar."
+    },
+    {
+     "n": 73,
+     "t": 143.65,
+     "ms": 1030,
+     "status": 200,
+     "ok": true,
+     "tr": "Adım 73'te sensörler durumu güncellerken planlayıcı tekerlek odometrisini kontrol eder."
+    },
+    {
+     "n": 74,
+     "t": 144.68,
+     "ms": 1011,
+     "status": 200,
+     "ok": true,
+     "tr": "Adım 74'te filtre, sensörler durumunu güncellerken motor akımını sınırlar."
+    },
+    {
+     "n": 75,
+     "t": 145.7,
+     "ms": 1023,
+     "status": 200,
+     "ok": true,
+     "tr": "Adım 75'te estimator, sensörler durumunu güncellerken kovaryans matrisini günceller."
+    },
+    {
+     "n": 76,
+     "t": 146.72,
+     "ms": 1076,
+     "status": 200,
+     "ok": true,
+     "tr": "Adım 76'da, gözlemleyici aykırı ölçümleri reddederken sensörler durumunu günceller."
+    },
+    {
+     "n": 77,
+     "t": 147.79,
+     "ms": 1019,
+     "status": 200,
+     "ok": true,
+     "tr": "Adım 77'de, izleyici hız komutunu yumuşatırken sensörler durumunu günceller."
+    },
+    {
+     "n": 78,
+     "t": 148.81,
+     "ms": 1088,
+     "status": 200,
+     "ok": true,
+     "tr": "Adım 78'de regülatör, sensörler durumunu güncellerken robotu planlanan yolda tutar."
+    },
+    {
+     "n": 79,
+     "t": 149.9,
+     "ms": 1036,
+     "status": 200,
+     "ok": true,
+     "tr": "Adım 79'te, sensörler durumunu güncellerken scheduler tekerlek odometrisini kontrol eder."
+    },
+    {
+     "n": 80,
+     "t": 150.94,
+     "ms": 1041,
+     "status": 200,
+     "ok": true,
+     "tr": "Adım 80'de, sensörler durumu güncellerken lokalizatör motor akımını sınırlar."
+    },
+    {
+     "n": 81,
+     "t": 151.98,
+     "ms": 1085,
+     "status": 200,
+     "ok": true,
+     "tr": "Adım 81'de navigasyon, kovaryans matrisini güncellerken sensörler durumunu günceller."
+    },
+    {
+     "n": 82,
+     "t": 153.06,
+     "ms": 1083,
+     "status": 200,
+     "ok": true,
+     "tr": "Adım 82'de, sensörler durumunu güncellerken süpervizör aykırı ölçümleri reddeder."
+    },
+    {
+     "n": 83,
+     "t": 154.15,
+     "ms": 964,
+     "status": 200,
+     "ok": true,
+     "tr": "Adım 83'te, watchdog hız komutunu yumuşatırken sensörler durumunu günceller."
+    },
+    {
+     "n": 84,
+     "t": 155.15,
+     "ms": 978,
+     "status": 200,
+     "ok": true,
+     "tr": "Adım 84'te, sensörler durumunu güncellerken monitor robotu planlanan yolda tutar."
+    },
+    {
+     "n": 85,
+     "t": 156.15,
+     "ms": 1017,
+     "status": 200,
+     "ok": true,
+     "tr": "Adım 85'te, sensörler durumu güncellerken governor tekerlek odometrisini kontrol eder."
+    },
+    {
+     "n": 86,
+     "t": 157.17,
+     "ms": 997,
+     "status": 200,
+     "ok": true,
+     "tr": "Adım 86'da, sensörler durumunu güncellerken arbiter motor akımını sınırlar."
+    },
+    {
+     "n": 87,
+     "t": 158.17,
+     "ms": 1044,
+     "status": 200,
+     "ok": true,
+     "tr": "Adım 87'de pilot kovaryans matrisini güncellerken sensörler durumunu günceller."
+    },
+    {
+     "n": 88,
+     "t": 159.21,
+     "ms": 1030,
+     "status": 200,
+     "ok": true,
+     "tr": "Adım 88'de sürücü, sensörler durumunu güncellerken aykırı ölçümleri reddeder."
+    },
+    {
+     "n": 89,
+     "t": 160.25,
+     "ms": 1018,
+     "status": 200,
+     "ok": true,
+     "tr": "Adım 89'te yöneticiler hız komutunu yumuşatırken sensörler durumunu günceller."
+    },
+    {
+     "n": 90,
+     "t": 161.26,
+     "ms": 1073,
+     "status": 200,
+     "ok": true,
+     "tr": "Adım 90'da, kontrolcü robotu planlanan yolda tutarken sensörler durumu günceller."
+    },
+    {
+     "n": 91,
+     "t": 162.34,
+     "ms": 1009,
+     "status": 200,
+     "ok": true,
+     "tr": "Adım 91'de sensörler durumu güncellerken tekerlek odometrisi kontrol edilir."
+    },
+    {
+     "n": 92,
+     "t": 163.35,
+     "ms": 1014,
+     "status": 200,
+     "ok": true,
+     "tr": "Adım 92'de filtre, sensörler durumunu güncellerken motor akımını sınırlar."
+    },
+    {
+     "n": 93,
+     "t": 164.36,
+     "ms": 1023,
+     "status": 200,
+     "ok": true,
+     "tr": "Adım 93'te estimator, sensörler durumunu güncellerken kovaryans matrisini günceller."
+    },
+    {
+     "n": 94,
+     "t": 165.38,
+     "ms": 1074,
+     "status": 200,
+     "ok": true,
+     "tr": "Adım 94'te, gözlemleyici aykırı ölçümleri reddederken sensörler durumunu günceller."
+    },
+    {
+     "n": 95,
+     "t": 166.46,
+     "ms": 1017,
+     "status": 200,
+     "ok": true,
+     "tr": "Adım 95'te, izleyici hız komutunu yumuşatırken sensörler durumunu günceller."
+    },
+    {
+     "n": 96,
+     "t": 167.47,
+     "ms": 1092,
+     "status": 200,
+     "ok": true,
+     "tr": "Adım 96'da regülatör, sensörler durumunu güncellerken robotu planlanan yolda tutar."
+    },
+    {
+     "n": 97,
+     "t": 168.57,
+     "ms": 1042,
+     "status": 200,
+     "ok": true,
+     "tr": "Adım 97'de, sensörler durumunu güncellerken scheduler tekerlek odometrisini kontrol eder."
+    },
+    {
+     "n": 98,
+     "t": 169.61,
+     "ms": 1045,
+     "status": 200,
+     "ok": true,
+     "tr": "Adım 98'de, sensörler durumu güncellerken lokalizatör motor akımını sınırlar."
+    },
+    {
+     "n": 99,
+     "t": 170.65,
+     "ms": 1065,
+     "status": 200,
+     "ok": true,
+     "tr": "Adım 99'da navigasyon, kovaryans matrisini güncellerken sensörler durumunu günceller."
+    },
+    {
+     "n": 100,
+     "t": 171.72,
+     "ms": 1113,
+     "status": 200,
+     "ok": true,
+     "tr": "Adım 100'de, sensörler durumunu güncellerken süpervizör aykırı ölçümleri reddeder."
+    },
+    {
+     "n": 101,
+     "t": 172.83,
+     "ms": 983,
+     "status": 200,
+     "ok": true,
+     "tr": "Adım 101'de, watchdog hız komutunu yumuşatırken sensörler durumunu günceller."
+    },
+    {
+     "n": 102,
+     "t": 173.83,
+     "ms": 1044,
+     "status": 200,
+     "ok": true,
+     "tr": "Adım 102'de, sensörler durumunu güncellerken monitor robotu planlanan yolda tutar."
+    },
+    {
+     "n": 103,
+     "t": 174.88,
+     "ms": 1101,
+     "status": 200,
+     "ok": true,
+     "tr": "Adım 103'te, sensörler durumunu güncellerken governor tekerlek odometrisini kontrol eder."
+    },
+    {
+     "n": 104,
+     "t": 175.98,
+     "ms": 1021,
+     "status": 200,
+     "ok": true,
+     "tr": "Adım 104'te, sensörler durumu güncellerken arbiter motor akımını sınırlar."
+    },
+    {
+     "n": 105,
+     "t": 177.0,
+     "ms": 1015,
+     "status": 200,
+     "ok": true,
+     "tr": "Adım 105'te pilot kovaryans matrisini güncellerken sensörler durumunu günceller."
+    },
+    {
+     "n": 106,
+     "t": 178.01,
+     "ms": 1055,
+     "status": 200,
+     "ok": true,
+     "tr": "Adım 106'da sürücü sensörler durumunu güncellerken aykırı ölçümleri reddeder."
+    },
+    {
+     "n": 107,
+     "t": 179.07,
+     "ms": 1036,
+     "status": 200,
+     "ok": true,
+     "tr": "Adım 107'de, sensörler durumunu güncellerken yönetici hız komutunu yumuşatır."
+    },
+    {
+     "n": 108,
+     "t": 180.11,
+     "ms": 1115,
+     "status": 200,
+     "ok": true,
+     "tr": "Adım 108'de kontrolcü, sensörler durumunu güncellerken robotu planlanan yolda tutar."
+    },
+    {
+     "n": 109,
+     "t": 181.22,
+     "ms": 1120,
+     "status": 200,
+     "ok": true,
+     "tr": "Adım 109'ta sensörler durumunu güncellerken planlayıcı tekerlek odometrisini kontrol eder."
+    },
+    {
+     "n": 110,
+     "t": 182.34,
+     "ms": 999,
+     "status": 200,
+     "ok": true,
+     "tr": "Adım 110'da, filtre motor akımını sınırlarken sensörler durumunu günceller."
+    },
+    {
+     "n": 111,
+     "t": 183.34,
+     "ms": 1018,
+     "status": 200,
+     "ok": true,
+     "tr": "Adım 111'de estimator, sensörler durumunu güncellerken kovaryans matrisini günceller."
+    },
+    {
+     "n": 112,
+     "t": 184.36,
+     "ms": 1089,
+     "status": 200,
+     "ok": true,
+     "tr": "Adım 112'de, gözlemleyici aykırı ölçümleri reddederken sensörler durumunu günceller."
+    },
+    {
+     "n": 113,
+     "t": 185.45,
+     "ms": 1060,
+     "status": 200,
+     "ok": true,
+     "tr": "Adım 113'te, izleyici hız komutunu yumuşatırken sensörler durumunu günceller."
+    },
+    {
+     "n": 114,
+     "t": 186.51,
+     "ms": 1134,
+     "status": 200,
+     "ok": true,
+     "tr": "Adım 114'te regülatör, sensörler durumunu güncellerken robotu planlanan yolda tutar."
+    },
+    {
+     "n": 115,
+     "t": 187.64,
+     "ms": 1079,
+     "status": 200,
+     "ok": true,
+     "tr": "Adım 115'te, sensörler durumunu güncellerken scheduler tekerlek odometrisini kontrol eder."
+    },
+    {
+     "n": 116,
+     "t": 188.72,
+     "ms": 1065,
+     "status": 200,
+     "ok": true,
+     "tr": "Adım 116'da, sensörler durumu güncellerken lokalizatör motor akımını sınırlar."
+    },
+    {
+     "n": 117,
+     "t": 189.79,
+     "ms": 1097,
+     "status": 200,
+     "ok": true,
+     "tr": "Adım 117'de navigasyon, kovaryans matrisini güncellerken sensörler durumunu günceller."
+    },
+    {
+     "n": 118,
+     "t": 190.89,
+     "ms": 1123,
+     "status": 200,
+     "ok": true,
+     "tr": "Adım 118'de, sensörler durumunu güncellerken süpervizör aykırı ölçümleri reddeder."
+    },
+    {
+     "n": 119,
+     "t": 192.01,
+     "ms": 995,
+     "status": 200,
+     "ok": true,
+     "tr": "Adım 119'da, watchdog hız komutunu yumuşatırken sensörler durumunu günceller."
+    },
+    {
+     "n": 120,
+     "t": 193.01,
+     "ms": 1073,
+     "status": 200,
+     "ok": true,
+     "tr": "Adım 120'de, sensörler durumunu güncellerken monitor robotu planlanan yolda tutar."
+    },
+    {
+     "n": 121,
+     "t": 194.08,
+     "ms": 1067,
+     "status": 200,
+     "ok": true,
+     "tr": "Adım 121'de, sensörler durumunu güncellerken governor tekerlek odometrisini kontrol eder."
+    },
+    {
+     "n": 122,
+     "t": 195.15,
+     "ms": 1013,
+     "status": 200,
+     "ok": true,
+     "tr": "Adım 122'de, sensörler durumu güncellerken arbiter motor akımını sınırlar."
+    },
+    {
+     "n": 123,
+     "t": 196.16,
+     "ms": 997,
+     "status": 200,
+     "ok": true,
+     "tr": "Adım 123'te pilot kovaryans matrisini güncellerken sensörler durumunu günceller."
+    }
+   ],
+   "wrong_or_failed_captions": [],
+   "os_requests": [
+    {
+     "kind": "assistant",
+     "t": 122.55,
+     "status": 200,
+     "e2e_s": 78.6,
+     "done_while_captions_ran": false,
+     "jobs": []
+    }
+   ],
+   "os_done": 1,
+   "os_done_while_captions_ran": 0,
+   "os_failed": [],
+   "os_e2e_s": {
+    "n": 1,
+    "p50": 78.6,
+    "p95": 78.6,
+    "p99": 78.6,
+    "max": 78.6,
+    "mean": 79
+   },
+   "gate_preemptions": 1
+  }
+ ],
+ "llm_stats": {
+  "calls": 7,
+  "failures": 1,
+  "total_ms": 176122,
+  "preempted": 38
+ },
+ "load1": {
+  "n": 99,
+  "p50": 18.29,
+  "p95": 19.89,
+  "p99": 20.13,
+  "max": 20.13,
+  "mean": 18
+ },
+ "gpu_mem_mib_max": 6026,
+ "gpu_temp_c_max": 71,
+ "trace": [
+  {
+   "ev": "chat",
+   "t": 0.53,
+   "wall_ms": 660,
+   "load_ms": 315,
+   "prompt_tokens": 528,
+   "prompt_eval_ms": 34,
+   "gen_tokens": 8,
+   "gen_ms": 176,
+   "attempts": 1
+  },
+  {
+   "ev": "slot",
+   "prio": 0,
+   "preemptible": false,
+   "t_q": 0.53,
+   "wait_ms": 0,
+   "hold_ms": 660,
+   "preempted": false
+  },
+  {
+   "ev": "chat",
+   "t": 1.19,
+   "wall_ms": 593,
+   "load_ms": 314,
+   "prompt_tokens": 525,
+   "prompt_eval_ms": 32,
+   "gen_tokens": 10,
+   "gen_ms": 237,
+   "attempts": 1
+  },
+  {
+   "ev": "slot",
+   "prio": 0,
+   "preemptible": false,
+   "t_q": 1.19,
+   "wait_ms": 0,
+   "hold_ms": 593,
+   "preempted": false
+  },
+  {
+   "ev": "chat",
+   "t": 1.86,
+   "wall_ms": 1013,
+   "load_ms": 306,
+   "prompt_tokens": 558,
+   "prompt_eval_ms": 41,
+   "gen_tokens": 29,
+   "gen_ms": 654,
+   "attempts": 1
+  },
+  {
+   "ev": "slot",
+   "prio": 0,
+   "preemptible": false,
+   "t_q": 1.86,
+   "wait_ms": 0,
+   "hold_ms": 1013,
+   "preempted": false
+  },
+  {
+   "ev": "chat",
+   "t": 3.34,
+   "wall_ms": 975,
+   "load_ms": 325,
+   "prompt_tokens": 572,
+   "prompt_eval_ms": 47,
+   "gen_tokens": 26,
+   "gen_ms": 590,
+   "attempts": 1
+  },
+  {
+   "ev": "slot",
+   "prio": 0,
+   "preemptible": false,
+   "t_q": 3.34,
+   "wait_ms": 0,
+   "hold_ms": 975,
+   "preempted": false
+  },
+  {
+   "ev": "chat",
+   "t": 4.83,
+   "wall_ms": 1008,
+   "load_ms": 334,
+   "prompt_tokens": 535,
+   "prompt_eval_ms": 35,
+   "gen_tokens": 28,
+   "gen_ms": 630,
+   "attempts": 1
+  },
+  {
+   "ev": "slot",
+   "prio": 0,
+   "preemptible": false,
+   "t_q": 4.83,
+   "wait_ms": 0,
+   "hold_ms": 1008,
+   "preempted": false
+  },
+  {
+   "ev": "chat",
+   "t": 6.34,
+   "wall_ms": 1108,
+   "load_ms": 310,
+   "prompt_tokens": 552,
+   "prompt_eval_ms": 41,
+   "gen_tokens": 30,
+   "gen_ms": 744,
+   "attempts": 1
+  },
+  {
+   "ev": "slot",
+   "prio": 0,
+   "preemptible": false,
+   "t_q": 6.34,
+   "wait_ms": 0,
+   "hold_ms": 1108,
+   "preempted": false
+  },
+  {
+   "ev": "chat",
+   "t": 7.84,
+   "wall_ms": 992,
+   "load_ms": 316,
+   "prompt_tokens": 536,
+   "prompt_eval_ms": 35,
+   "gen_tokens": 28,
+   "gen_ms": 630,
+   "attempts": 1
+  },
+  {
+   "ev": "slot",
+   "prio": 0,
+   "preemptible": false,
+   "t_q": 7.84,
+   "wait_ms": 0,
+   "hold_ms": 992,
+   "preempted": false
+  },
+  {
+   "ev": "chat",
+   "t": 9.34,
+   "wall_ms": 1136,
+   "load_ms": 294,
+   "prompt_tokens": 538,
+   "prompt_eval_ms": 36,
+   "gen_tokens": 32,
+   "gen_ms": 796,
+   "attempts": 1
+  },
+  {
+   "ev": "slot",
+   "prio": 0,
+   "preemptible": false,
+   "t_q": 9.34,
+   "wait_ms": 0,
+   "hold_ms": 1136,
+   "preempted": false
+  },
+  {
+   "ev": "chat",
+   "t": 10.84,
+   "wall_ms": 1086,
+   "load_ms": 379,
+   "prompt_tokens": 558,
+   "prompt_eval_ms": 41,
+   "gen_tokens": 29,
+   "gen_ms": 652,
+   "attempts": 1
+  },
+  {
+   "ev": "slot",
+   "prio": 0,
+   "preemptible": false,
+   "t_q": 10.84,
+   "wait_ms": 0,
+   "hold_ms": 1086,
+   "preempted": false
+  },
+  {
+   "ev": "chat",
+   "t": 12.34,
+   "wall_ms": 994,
+   "load_ms": 280,
+   "prompt_tokens": 573,
+   "prompt_eval_ms": 48,
+   "gen_tokens": 29,
+   "gen_ms": 655,
+   "attempts": 1
+  },
+  {
+   "ev": "slot",
+   "prio": 0,
+   "preemptible": false,
+   "t_q": 12.34,
+   "wait_ms": 0,
+   "hold_ms": 994,
+   "preempted": false
+  },
+  {
+   "ev": "chat",
+   "t": 13.85,
+   "wall_ms": 1050,
+   "load_ms": 319,
+   "prompt_tokens": 535,
+   "prompt_eval_ms": 35,
+   "gen_tokens": 30,
+   "gen_ms": 681,
+   "attempts": 1
+  },
+  {
+   "ev": "slot",
+   "prio": 0,
+   "preemptible": false,
+   "t_q": 13.85,
+   "wait_ms": 0,
+   "hold_ms": 1050,
+   "preempted": false
+  },
+  {
+   "ev": "chat",
+   "t": 15.35,
+   "wall_ms": 1083,
+   "load_ms": 313,
+   "prompt_tokens": 536,
+   "prompt_eval_ms": 34,
+   "gen_tokens": 32,
+   "gen_ms": 724,
+   "attempts": 1
+  },
+  {
+   "ev": "slot",
+   "prio": 0,
+   "preemptible": false,
+   "t_q": 15.35,
+   "wait_ms": 0,
+   "hold_ms": 1083,
+   "preempted": false
+  },
+  {
+   "ev": "chat",
+   "t": 16.85,
+   "wall_ms": 970,
+   "load_ms": 311,
+   "prompt_tokens": 537,
+   "prompt_eval_ms": 32,
+   "gen_tokens": 27,
+   "gen_ms": 605,
+   "attempts": 1
+  },
+  {
+   "ev": "slot",
+   "prio": 0,
+   "preemptible": false,
+   "t_q": 16.85,
+   "wait_ms": 0,
+   "hold_ms": 970,
+   "preempted": false
+  },
+  {
+   "ev": "chat",
+   "t": 18.35,
+   "wall_ms": 1085,
+   "load_ms": 297,
+   "prompt_tokens": 539,
+   "prompt_eval_ms": 35,
+   "gen_tokens": 30,
+   "gen_ms": 743,
+   "attempts": 1
+  },
+  {
+   "ev": "slot",
+   "prio": 0,
+   "preemptible": false,
+   "t_q": 18.35,
+   "wait_ms": 0,
+   "hold_ms": 1085,
+   "preempted": false
+  },
+  {
+   "ev": "chat",
+   "t": 19.86,
+   "wall_ms": 2584,
+   "load_ms": 300,
+   "prompt_tokens": 313,
+   "prompt_eval_ms": 55,
+   "gen_tokens": 87,
+   "gen_ms": 2122,
+   "attempts": 1
+  },
+  {
+   "ev": "slot",
+   "prio": 10,
+   "preemptible": true,
+   "t_q": 19.86,
+   "wait_ms": 0,
+   "hold_ms": 2584,
+   "preempted": false
+  },
+  {
+   "ev": "chat",
+   "t": 22.44,
+   "wall_ms": 3129,
+   "load_ms": 297,
+   "prompt_tokens": 351,
+   "prompt_eval_ms": 58,
+   "gen_tokens": 119,
+   "gen_ms": 2765,
+   "attempts": 1
+  },
+  {
+   "ev": "slot",
+   "prio": 10,
+   "preemptible": true,
+   "t_q": 22.44,
+   "wait_ms": 0,
+   "hold_ms": 3129,
+   "preempted": false
+  },
+  {
+   "ev": "chat",
+   "t": 25.59,
+   "wall_ms": 4844,
+   "load_ms": 325,
+   "prompt_tokens": 86,
+   "prompt_eval_ms": 44,
+   "gen_tokens": 191,
+   "gen_ms": 4399,
+   "attempts": 1
+  },
+  {
+   "ev": "slot",
+   "prio": 10,
+   "preemptible": true,
+   "t_q": 25.59,
+   "wait_ms": 0,
+   "hold_ms": 4844,
+   "preempted": false
+  },
+  {
+   "ev": "chat",
+   "t": 30.46,
+   "wall_ms": 7690,
+   "load_ms": 294,
+   "prompt_tokens": 161,
+   "prompt_eval_ms": 49,
+   "gen_tokens": 315,
+   "gen_ms": 7300,
+   "attempts": 1
+  },
+  {
+   "ev": "slot",
+   "prio": 10,
+   "preemptible": true,
+   "t_q": 30.46,
+   "wait_ms": 0,
+   "hold_ms": 7690,
+   "preempted": false
+  },
+  {
+   "ev": "chat",
+   "t": 38.15,
+   "wall_ms": 1115,
+   "load_ms": 329,
+   "prompt_tokens": 559,
+   "prompt_eval_ms": 41,
+   "gen_tokens": 29,
+   "gen_ms": 651,
+   "attempts": 1
+  },
+  {
+   "ev": "slot",
+   "prio": 0,
+   "preemptible": false,
+   "t_q": 38.15,
+   "wait_ms": 0,
+   "hold_ms": 1115,
+   "preempted": false
+  },
+  {
+   "ev": "slot",
+   "prio": 10,
+   "preemptible": true,
+   "t_q": 39.16,
+   "wait_ms": 104,
+   "hold_ms": 890,
+   "preempted": true
+  },
+  {
+   "ev": "chat",
+   "t": 40.15,
+   "wall_ms": 1097,
+   "load_ms": 334,
+   "prompt_tokens": 574,
+   "prompt_eval_ms": 47,
+   "gen_tokens": 28,
+   "gen_ms": 622,
+   "attempts": 1
+  },
+  {
+   "ev": "slot",
+   "prio": 0,
+   "preemptible": false,
+   "t_q": 40.15,
+   "wait_ms": 2,
+   "hold_ms": 1097,
+   "preempted": false
+  },
+  {
+   "ev": "slot",
+   "prio": 10,
+   "preemptible": true,
+   "t_q": 41.67,
+   "wait_ms": 0,
+   "hold_ms": 491,
+   "preempted": true
+  },
+  {
+   "ev": "chat",
+   "t": 42.16,
+   "wall_ms": 1076,
+   "load_ms": 324,
+   "prompt_tokens": 536,
+   "prompt_eval_ms": 35,
+   "gen_tokens": 28,
+   "gen_ms": 628,
+   "attempts": 1
+  },
+  {
+   "ev": "slot",
+   "prio": 0,
+   "preemptible": false,
+   "t_q": 42.16,
+   "wait_ms": 3,
+   "hold_ms": 1076,
+   "preempted": false
+  },
+  {
+   "ev": "slot",
+   "prio": 10,
+   "preemptible": true,
+   "t_q": 43.67,
+   "wait_ms": 0,
+   "hold_ms": 497,
+   "preempted": true
+  },
+  {
+   "ev": "chat",
+   "t": 44.16,
+   "wall_ms": 1245,
+   "load_ms": 315,
+   "prompt_tokens": 536,
+   "prompt_eval_ms": 34,
+   "gen_tokens": 35,
+   "gen_ms": 794,
+   "attempts": 1
+  },
+  {
+   "ev": "slot",
+   "prio": 0,
+   "preemptible": false,
+   "t_q": 44.16,
+   "wait_ms": 3,
+   "hold_ms": 1245,
+   "preempted": false
+  },
+  {
+   "ev": "slot",
+   "prio": 10,
+   "preemptible": true,
+   "t_q": 45.68,
+   "wait_ms": 0,
+   "hold_ms": 487,
+   "preempted": true
+  },
+  {
+   "ev": "chat",
+   "t": 46.17,
+   "wall_ms": 1115,
+   "load_ms": 315,
+   "prompt_tokens": 537,
+   "prompt_eval_ms": 32,
+   "gen_tokens": 30,
+   "gen_ms": 676,
+   "attempts": 1
+  },
+  {
+   "ev": "slot",
+   "prio": 0,
+   "preemptible": false,
+   "t_q": 46.16,
+   "wait_ms": 1,
+   "hold_ms": 1115,
+   "preempted": false
+  },
+  {
+   "ev": "slot",
+   "prio": 10,
+   "preemptible": true,
+   "t_q": 47.68,
+   "wait_ms": 0,
+   "hold_ms": 491,
+   "preempted": true
+  },
+  {
+   "ev": "chat",
+   "t": 48.17,
+   "wall_ms": 1158,
+   "load_ms": 301,
+   "prompt_tokens": 555,
+   "prompt_eval_ms": 41,
+   "gen_tokens": 32,
+   "gen_ms": 720,
+   "attempts": 1
+  },
+  {
+   "ev": "slot",
+   "prio": 0,
+   "preemptible": false,
+   "t_q": 48.17,
+   "wait_ms": 1,
+   "hold_ms": 1158,
+   "preempted": false
+  },
+  {
+   "ev": "slot",
+   "prio": 10,
+   "preemptible": true,
+   "t_q": 49.68,
+   "wait_ms": 0,
+   "hold_ms": 492,
+   "preempted": true
+  },
+  {
+   "ev": "chat",
+   "t": 50.17,
+   "wall_ms": 1167,
+   "load_ms": 314,
+   "prompt_tokens": 559,
+   "prompt_eval_ms": 41,
+   "gen_tokens": 32,
+   "gen_ms": 722,
+   "attempts": 1
+  },
+  {
+   "ev": "slot",
+   "prio": 0,
+   "preemptible": false,
+   "t_q": 50.17,
+   "wait_ms": 1,
+   "hold_ms": 1167,
+   "preempted": false
+  },
+  {
+   "ev": "slot",
+   "prio": 10,
+   "preemptible": true,
+   "t_q": 51.68,
+   "wait_ms": 0,
+   "hold_ms": 493,
+   "preempted": true
+  },
+  {
+   "ev": "chat",
+   "t": 52.17,
+   "wall_ms": 1096,
+   "load_ms": 329,
+   "prompt_tokens": 573,
+   "prompt_eval_ms": 45,
+   "gen_tokens": 28,
+   "gen_ms": 628,
+   "attempts": 1
+  },
+  {
+   "ev": "slot",
+   "prio": 0,
+   "preemptible": false,
+   "t_q": 52.17,
+   "wait_ms": 2,
+   "hold_ms": 1096,
+   "preempted": false
+  },
+  {
+   "ev": "slot",
+   "prio": 10,
+   "preemptible": true,
+   "t_q": 53.68,
+   "wait_ms": 0,
+   "hold_ms": 489,
+   "preempted": true
+  },
+  {
+   "ev": "chat",
+   "t": 54.17,
+   "wall_ms": 1104,
+   "load_ms": 329,
+   "prompt_tokens": 536,
+   "prompt_eval_ms": 35,
+   "gen_tokens": 29,
+   "gen_ms": 648,
+   "attempts": 1
+  },
+  {
+   "ev": "slot",
+   "prio": 0,
+   "preemptible": false,
+   "t_q": 54.17,
+   "wait_ms": 1,
+   "hold_ms": 1104,
+   "preempted": false
+  },
+  {
+   "ev": "slot",
+   "prio": 10,
+   "preemptible": true,
+   "t_q": 55.68,
+   "wait_ms": 0,
+   "hold_ms": 501,
+   "preempted": true
+  },
+  {
+   "ev": "chat",
+   "t": 56.18,
+   "wall_ms": 1146,
+   "load_ms": 306,
+   "prompt_tokens": 553,
+   "prompt_eval_ms": 42,
+   "gen_tokens": 31,
+   "gen_ms": 701,
+   "attempts": 1
+  },
+  {
+   "ev": "slot",
+   "prio": 0,
+   "preemptible": false,
+   "t_q": 56.17,
+   "wait_ms": 4,
+   "hold_ms": 1146,
+   "preempted": false
+  },
+  {
+   "ev": "slot",
+   "prio": 10,
+   "preemptible": true,
+   "t_q": 57.69,
+   "wait_ms": 0,
+   "hold_ms": 490,
+   "preempted": true
+  },
+  {
+   "ev": "chat",
+   "t": 58.18,
+   "wall_ms": 1102,
+   "load_ms": 324,
+   "prompt_tokens": 537,
+   "prompt_eval_ms": 35,
+   "gen_tokens": 29,
+   "gen_ms": 649,
+   "attempts": 1
+  },
+  {
+   "ev": "slot",
+   "prio": 0,
+   "preemptible": false,
+   "t_q": 58.17,
+   "wait_ms": 1,
+   "hold_ms": 1102,
+   "preempted": false
+  },
+  {
+   "ev": "slot",
+   "prio": 10,
+   "preemptible": true,
+   "t_q": 59.68,
+   "wait_ms": 0,
+   "hold_ms": 496,
+   "preempted": true
+  },
+  {
+   "ev": "chat",
+   "t": 60.18,
+   "wall_ms": 1160,
+   "load_ms": 314,
+   "prompt_tokens": 539,
+   "prompt_eval_ms": 34,
+   "gen_tokens": 32,
+   "gen_ms": 722,
+   "attempts": 1
+  },
+  {
+   "ev": "slot",
+   "prio": 0,
+   "preemptible": false,
+   "t_q": 60.18,
+   "wait_ms": 5,
+   "hold_ms": 1160,
+   "preempted": false
+  },
+  {
+   "ev": "slot",
+   "prio": 10,
+   "preemptible": true,
+   "t_q": 61.68,
+   "wait_ms": 0,
+   "hold_ms": 495,
+   "preempted": true
+  },
+  {
+   "ev": "chat",
+   "t": 62.18,
+   "wall_ms": 1132,
+   "load_ms": 333,
+   "prompt_tokens": 559,
+   "prompt_eval_ms": 42,
+   "gen_tokens": 30,
+   "gen_ms": 668,
+   "attempts": 1
+  },
+  {
+   "ev": "slot",
+   "prio": 0,
+   "preemptible": false,
+   "t_q": 62.18,
+   "wait_ms": 1,
+   "hold_ms": 1132,
+   "preempted": false
+  },
+  {
+   "ev": "slot",
+   "prio": 10,
+   "preemptible": true,
+   "t_q": 63.69,
+   "wait_ms": 0,
+   "hold_ms": 498,
+   "preempted": true
+  },
+  {
+   "ev": "chat",
+   "t": 64.18,
+   "wall_ms": 1125,
+   "load_ms": 339,
+   "prompt_tokens": 574,
+   "prompt_eval_ms": 46,
+   "gen_tokens": 29,
+   "gen_ms": 645,
+   "attempts": 1
+  },
+  {
+   "ev": "slot",
+   "prio": 0,
+   "preemptible": false,
+   "t_q": 64.18,
+   "wait_ms": 5,
+   "hold_ms": 1125,
+   "preempted": false
+  },
+  {
+   "ev": "slot",
+   "prio": 10,
+   "preemptible": true,
+   "t_q": 65.71,
+   "wait_ms": 0,
+   "hold_ms": 471,
+   "preempted": true
+  },
+  {
+   "ev": "chat",
+   "t": 66.18,
+   "wall_ms": 1105,
+   "load_ms": 289,
+   "prompt_tokens": 536,
+   "prompt_eval_ms": 34,
+   "gen_tokens": 31,
+   "gen_ms": 692,
+   "attempts": 1
+  },
+  {
+   "ev": "slot",
+   "prio": 0,
+   "preemptible": false,
+   "t_q": 66.18,
+   "wait_ms": 1,
+   "hold_ms": 1105,
+   "preempted": false
+  },
+  {
+   "ev": "slot",
+   "prio": 10,
+   "preemptible": true,
+   "t_q": 67.69,
+   "wait_ms": 0,
+   "hold_ms": 495,
+   "preempted": true
+  },
+  {
+   "ev": "chat",
+   "t": 68.18,
+   "wall_ms": 1138,
+   "load_ms": 305,
+   "prompt_tokens": 536,
+   "prompt_eval_ms": 32,
+   "gen_tokens": 32,
+   "gen_ms": 715,
+   "attempts": 1
+  },
+  {
+   "ev": "slot",
+   "prio": 0,
+   "preemptible": false,
+   "t_q": 68.18,
+   "wait_ms": 2,
+   "hold_ms": 1138,
+   "preempted": false
+  },
+  {
+   "ev": "slot",
+   "prio": 10,
+   "preemptible": true,
+   "t_q": 69.69,
+   "wait_ms": 0,
+   "hold_ms": 499,
+   "preempted": true
+  },
+  {
+   "ev": "chat",
+   "t": 70.19,
+   "wall_ms": 1045,
+   "load_ms": 321,
+   "prompt_tokens": 537,
+   "prompt_eval_ms": 32,
+   "gen_tokens": 27,
+   "gen_ms": 601,
+   "attempts": 1
+  },
+  {
+   "ev": "slot",
+   "prio": 0,
+   "preemptible": false,
+   "t_q": 70.19,
+   "wait_ms": 4,
+   "hold_ms": 1045,
+   "preempted": false
+  },
+  {
+   "ev": "slot",
+   "prio": 10,
+   "preemptible": true,
+   "t_q": 71.69,
+   "wait_ms": 0,
+   "hold_ms": 497,
+   "preempted": true
+  },
+  {
+   "ev": "chat",
+   "t": 72.19,
+   "wall_ms": 1123,
+   "load_ms": 324,
+   "prompt_tokens": 539,
+   "prompt_eval_ms": 35,
+   "gen_tokens": 30,
+   "gen_ms": 670,
+   "attempts": 1
+  },
+  {
+   "ev": "slot",
+   "prio": 0,
+   "preemptible": false,
+   "t_q": 72.19,
+   "wait_ms": 1,
+   "hold_ms": 1123,
+   "preempted": false
+  },
+  {
+   "ev": "slot",
+   "prio": 10,
+   "preemptible": true,
+   "t_q": 73.7,
+   "wait_ms": 0,
+   "hold_ms": 502,
+   "preempted": true
+  },
+  {
+   "ev": "chat",
+   "t": 74.2,
+   "wall_ms": 1056,
+   "load_ms": 262,
+   "prompt_tokens": 559,
+   "prompt_eval_ms": 40,
+   "gen_tokens": 30,
+   "gen_ms": 666,
+   "attempts": 1
+  },
+  {
+   "ev": "slot",
+   "prio": 0,
+   "preemptible": false,
+   "t_q": 74.2,
+   "wait_ms": 1,
+   "hold_ms": 1056,
+   "preempted": false
+  },
+  {
+   "ev": "slot",
+   "prio": 10,
+   "preemptible": true,
+   "t_q": 75.7,
+   "wait_ms": 0,
+   "hold_ms": 500,
+   "preempted": true
+  },
+  {
+   "ev": "chat",
+   "t": 76.2,
+   "wall_ms": 1097,
+   "load_ms": 334,
+   "prompt_tokens": 574,
+   "prompt_eval_ms": 45,
+   "gen_tokens": 28,
+   "gen_ms": 621,
+   "attempts": 1
+  },
+  {
+   "ev": "slot",
+   "prio": 0,
+   "preemptible": false,
+   "t_q": 76.2,
+   "wait_ms": 3,
+   "hold_ms": 1097,
+   "preempted": false
+  },
+  {
+   "ev": "slot",
+   "prio": 10,
+   "preemptible": true,
+   "t_q": 77.71,
+   "wait_ms": 0,
+   "hold_ms": 495,
+   "preempted": true
+  },
+  {
+   "ev": "chat",
+   "t": 78.21,
+   "wall_ms": 1023,
+   "load_ms": 286,
+   "prompt_tokens": 536,
+   "prompt_eval_ms": 35,
+   "gen_tokens": 28,
+   "gen_ms": 624,
+   "attempts": 1
+  },
+  {
+   "ev": "slot",
+   "prio": 0,
+   "preemptible": false,
+   "t_q": 78.2,
+   "wait_ms": 7,
+   "hold_ms": 1023,
+   "preempted": false
+  },
+  {
+   "ev": "slot",
+   "prio": 10,
+   "preemptible": true,
+   "t_q": 79.74,
+   "wait_ms": 0,
+   "hold_ms": 467,
+   "preempted": true
+  },
+  {
+   "ev": "chat",
+   "t": 80.2,
+   "wall_ms": 1105,
+   "load_ms": 306,
+   "prompt_tokens": 536,
+   "prompt_eval_ms": 32,
+   "gen_tokens": 30,
+   "gen_ms": 677,
+   "attempts": 1
+  },
+  {
+   "ev": "slot",
+   "prio": 0,
+   "preemptible": false,
+   "t_q": 80.2,
+   "wait_ms": 1,
+   "hold_ms": 1105,
+   "preempted": false
+  },
+  {
+   "ev": "slot",
+   "prio": 10,
+   "preemptible": true,
+   "t_q": 81.71,
+   "wait_ms": 0,
+   "hold_ms": 498,
+   "preempted": true
+  },
+  {
+   "ev": "chat",
+   "t": 82.21,
+   "wall_ms": 1082,
+   "load_ms": 309,
+   "prompt_tokens": 537,
+   "prompt_eval_ms": 31,
+   "gen_tokens": 30,
+   "gen_ms": 665,
+   "attempts": 1
+  },
+  {
+   "ev": "slot",
+   "prio": 0,
+   "preemptible": false,
+   "t_q": 82.21,
+   "wait_ms": 1,
+   "hold_ms": 1082,
+   "preempted": false
+  },
+  {
+   "ev": "slot",
+   "prio": 10,
+   "preemptible": true,
+   "t_q": 83.72,
+   "wait_ms": 0,
+   "hold_ms": 499,
+   "preempted": true
+  },
+  {
+   "ev": "chat",
+   "t": 84.21,
+   "wall_ms": 1158,
+   "load_ms": 312,
+   "prompt_tokens": 555,
+   "prompt_eval_ms": 40,
+   "gen_tokens": 32,
+   "gen_ms": 714,
+   "attempts": 1
+  },
+  {
+   "ev": "slot",
+   "prio": 0,
+   "preemptible": false,
+   "t_q": 84.21,
+   "wait_ms": 4,
+   "hold_ms": 1158,
+   "preempted": false
+  },
+  {
+   "ev": "slot",
+   "prio": 10,
+   "preemptible": true,
+   "t_q": 85.72,
+   "wait_ms": 0,
+   "hold_ms": 498,
+   "preempted": true
+  },
+  {
+   "ev": "chat",
+   "t": 86.22,
+   "wall_ms": 1110,
+   "load_ms": 309,
+   "prompt_tokens": 559,
+   "prompt_eval_ms": 40,
+   "gen_tokens": 30,
+   "gen_ms": 669,
+   "attempts": 1
+  },
+  {
+   "ev": "slot",
+   "prio": 0,
+   "preemptible": false,
+   "t_q": 86.21,
+   "wait_ms": 5,
+   "hold_ms": 1110,
+   "preempted": false
+  },
+  {
+   "ev": "slot",
+   "prio": 10,
+   "preemptible": true,
+   "t_q": 87.73,
+   "wait_ms": 0,
+   "hold_ms": 493,
+   "preempted": true
+  },
+  {
+   "ev": "chat",
+   "t": 88.22,
+   "wall_ms": 1085,
+   "load_ms": 320,
+   "prompt_tokens": 573,
+   "prompt_eval_ms": 46,
+   "gen_tokens": 28,
+   "gen_ms": 627,
+   "attempts": 1
+  },
+  {
+   "ev": "slot",
+   "prio": 0,
+   "preemptible": false,
+   "t_q": 88.22,
+   "wait_ms": 3,
+   "hold_ms": 1085,
+   "preempted": false
+  },
+  {
+   "ev": "slot",
+   "prio": 10,
+   "preemptible": true,
+   "t_q": 89.73,
+   "wait_ms": 0,
+   "hold_ms": 495,
+   "preempted": true
+  },
+  {
+   "ev": "chat",
+   "t": 90.22,
+   "wall_ms": 1090,
+   "load_ms": 311,
+   "prompt_tokens": 536,
+   "prompt_eval_ms": 35,
+   "gen_tokens": 29,
+   "gen_ms": 652,
+   "attempts": 1
+  },
+  {
+   "ev": "slot",
+   "prio": 0,
+   "preemptible": false,
+   "t_q": 90.22,
+   "wait_ms": 2,
+   "hold_ms": 1090,
+   "preempted": false
+  },
+  {
+   "ev": "slot",
+   "prio": 10,
+   "preemptible": true,
+   "t_q": 91.73,
+   "wait_ms": 0,
+   "hold_ms": 499,
+   "preempted": true
+  },
+  {
+   "ev": "chat",
+   "t": 92.23,
+   "wall_ms": 1119,
+   "load_ms": 290,
+   "prompt_tokens": 553,
+   "prompt_eval_ms": 40,
+   "gen_tokens": 31,
+   "gen_ms": 695,
+   "attempts": 1
+  },
+  {
+   "ev": "slot",
+   "prio": 0,
+   "preemptible": false,
+   "t_q": 92.22,
+   "wait_ms": 5,
+   "hold_ms": 1119,
+   "preempted": false
+  },
+  {
+   "ev": "slot",
+   "prio": 10,
+   "preemptible": true,
+   "t_q": 93.74,
+   "wait_ms": 0,
+   "hold_ms": 490,
+   "preempted": true
+  },
+  {
+   "ev": "chat",
+   "t": 94.23,
+   "wall_ms": 1086,
+   "load_ms": 320,
+   "prompt_tokens": 537,
+   "prompt_eval_ms": 34,
+   "gen_tokens": 29,
+   "gen_ms": 645,
+   "attempts": 1
+  },
+  {
+   "ev": "slot",
+   "prio": 0,
+   "preemptible": false,
+   "t_q": 94.23,
+   "wait_ms": 4,
+   "hold_ms": 1086,
+   "preempted": false
+  },
+  {
+   "ev": "slot",
+   "prio": 10,
+   "preemptible": true,
+   "t_q": 95.74,
+   "wait_ms": 0,
+   "hold_ms": 495,
+   "preempted": true
+  },
+  {
+   "ev": "chat",
+   "t": 96.23,
+   "wall_ms": 1182,
+   "load_ms": 313,
+   "prompt_tokens": 539,
+   "prompt_eval_ms": 34,
+   "gen_tokens": 33,
+   "gen_ms": 744,
+   "attempts": 1
+  },
+  {
+   "ev": "slot",
+   "prio": 0,
+   "preemptible": false,
+   "t_q": 96.23,
+   "wait_ms": 4,
+   "hold_ms": 1182,
+   "preempted": false
+  },
+  {
+   "ev": "slot",
+   "prio": 10,
+   "preemptible": true,
+   "t_q": 97.73,
+   "wait_ms": 0,
+   "hold_ms": 496,
+   "preempted": true
+  },
+  {
+   "ev": "chat",
+   "t": 98.23,
+   "wall_ms": 1105,
+   "load_ms": 305,
+   "prompt_tokens": 559,
+   "prompt_eval_ms": 40,
+   "gen_tokens": 30,
+   "gen_ms": 669,
+   "attempts": 1
+  },
+  {
+   "ev": "slot",
+   "prio": 0,
+   "preemptible": false,
+   "t_q": 98.23,
+   "wait_ms": 1,
+   "hold_ms": 1105,
+   "preempted": false
+  },
+  {
+   "ev": "slot",
+   "prio": 10,
+   "preemptible": true,
+   "t_q": 99.73,
+   "wait_ms": 0,
+   "hold_ms": 499,
+   "preempted": true
+  },
+  {
+   "ev": "chat",
+   "t": 100.23,
+   "wall_ms": 1116,
+   "load_ms": 325,
+   "prompt_tokens": 574,
+   "prompt_eval_ms": 48,
+   "gen_tokens": 29,
+   "gen_ms": 652,
+   "attempts": 1
+  },
+  {
+   "ev": "slot",
+   "prio": 0,
+   "preemptible": false,
+   "t_q": 100.23,
+   "wait_ms": 1,
+   "hold_ms": 1116,
+   "preempted": false
+  },
+  {
+   "ev": "slot",
+   "prio": 10,
+   "preemptible": true,
+   "t_q": 101.76,
+   "wait_ms": 0,
+   "hold_ms": 482,
+   "preempted": true
+  },
+  {
+   "ev": "chat",
+   "t": 102.24,
+   "wall_ms": 1132,
+   "load_ms": 351,
+   "prompt_tokens": 536,
+   "prompt_eval_ms": 35,
+   "gen_tokens": 30,
+   "gen_ms": 671,
+   "attempts": 1
+  },
+  {
+   "ev": "slot",
+   "prio": 0,
+   "preemptible": false,
+   "t_q": 102.23,
+   "wait_ms": 4,
+   "hold_ms": 1132,
+   "preempted": false
+  },
+  {
+   "ev": "slot",
+   "prio": 10,
+   "preemptible": true,
+   "t_q": 103.74,
+   "wait_ms": 0,
+   "hold_ms": 494,
+   "preempted": true
+  },
+  {
+   "ev": "chat",
+   "t": 104.24,
+   "wall_ms": 1115,
+   "load_ms": 298,
+   "prompt_tokens": 536,
+   "prompt_eval_ms": 32,
+   "gen_tokens": 32,
+   "gen_ms": 713,
+   "attempts": 1
+  },
+  {
+   "ev": "slot",
+   "prio": 0,
+   "preemptible": false,
+   "t_q": 104.23,
+   "wait_ms": 1,
+   "hold_ms": 1115,
+   "preempted": false
+  },
+  {
+   "ev": "slot",
+   "prio": 10,
+   "preemptible": true,
+   "t_q": 105.74,
+   "wait_ms": 0,
+   "hold_ms": 501,
+   "preempted": true
+  },
+  {
+   "ev": "chat",
+   "t": 106.24,
+   "wall_ms": 1008,
+   "load_ms": 297,
+   "prompt_tokens": 537,
+   "prompt_eval_ms": 32,
+   "gen_tokens": 27,
+   "gen_ms": 601,
+   "attempts": 1
+  },
+  {
+   "ev": "slot",
+   "prio": 0,
+   "preemptible": false,
+   "t_q": 106.24,
+   "wait_ms": 4,
+   "hold_ms": 1008,
+   "preempted": false
+  },
+  {
+   "ev": "slot",
+   "prio": 10,
+   "preemptible": true,
+   "t_q": 107.75,
+   "wait_ms": 0,
+   "hold_ms": 493,
+   "preempted": true
+  },
+  {
+   "ev": "chat",
+   "t": 108.24,
+   "wall_ms": 1101,
+   "load_ms": 323,
+   "prompt_tokens": 539,
+   "prompt_eval_ms": 34,
+   "gen_tokens": 30,
+   "gen_ms": 674,
+   "attempts": 1
+  },
+  {
+   "ev": "slot",
+   "prio": 0,
+   "preemptible": false,
+   "t_q": 108.24,
+   "wait_ms": 1,
+   "hold_ms": 1101,
+   "preempted": false
+  },
+  {
+   "ev": "slot",
+   "prio": 10,
+   "preemptible": true,
+   "t_q": 109.75,
+   "wait_ms": 0,
+   "hold_ms": 494,
+   "preempted": true
+  },
+  {
+   "ev": "chat",
+   "t": 110.24,
+   "wall_ms": 1101,
+   "load_ms": 308,
+   "prompt_tokens": 559,
+   "prompt_eval_ms": 41,
+   "gen_tokens": 30,
+   "gen_ms": 678,
+   "attempts": 1
+  },
+  {
+   "ev": "slot",
+   "prio": 0,
+   "preemptible": false,
+   "t_q": 110.24,
+   "wait_ms": 1,
+   "hold_ms": 1101,
+   "preempted": false
+  },
+  {
+   "ev": "slot",
+   "prio": 10,
+   "preemptible": true,
+   "t_q": 111.74,
+   "wait_ms": 0,
+   "hold_ms": 496,
+   "preempted": true
+  },
+  {
+   "ev": "chat",
+   "t": 112.24,
+   "wall_ms": 1052,
+   "load_ms": 318,
+   "prompt_tokens": 574,
+   "prompt_eval_ms": 45,
+   "gen_tokens": 27,
+   "gen_ms": 600,
+   "attempts": 1
+  },
+  {
+   "ev": "slot",
+   "prio": 0,
+   "preemptible": false,
+   "t_q": 112.24,
+   "wait_ms": 2,
+   "hold_ms": 1052,
+   "preempted": false
+  },
+  {
+   "ev": "chat",
+   "t": 113.75,
+   "wall_ms": 4749,
+   "load_ms": 303,
+   "prompt_tokens": 290,
+   "prompt_eval_ms": 45,
+   "gen_tokens": 185,
+   "gen_ms": 4302,
+   "attempts": 1
+  },
+  {
+   "ev": "slot",
+   "prio": 10,
+   "preemptible": true,
+   "t_q": 113.75,
+   "wait_ms": 0,
+   "hold_ms": 4749,
+   "preempted": false
+  },
+  {
+   "ev": "chat",
+   "t": 121.55,
+   "wall_ms": 1134,
+   "load_ms": 331,
+   "prompt_tokens": 536,
+   "prompt_eval_ms": 36,
+   "gen_tokens": 30,
+   "gen_ms": 669,
+   "attempts": 1
+  },
+  {
+   "ev": "slot",
+   "prio": 0,
+   "preemptible": false,
+   "t_q": 121.55,
+   "wait_ms": 0,
+   "hold_ms": 1134,
+   "preempted": false
+  },
+  {
+   "ev": "slot",
+   "prio": 10,
+   "preemptible": true,
+   "t_q": 122.55,
+   "wait_ms": 134,
+   "hold_ms": 24,
+   "preempted": true
+  },
+  {
+   "ev": "chat",
+   "t": 122.71,
+   "wall_ms": 1087,
+   "load_ms": 399,
+   "prompt_tokens": 537,
+   "prompt_eval_ms": 32,
+   "gen_tokens": 29,
+   "gen_ms": 644,
+   "attempts": 1
+  },
+  {
+   "ev": "slot",
+   "prio": 0,
+   "preemptible": false,
+   "t_q": 122.71,
+   "wait_ms": 1,
+   "hold_ms": 1087,
+   "preempted": false
+  },
+  {
+   "ev": "chat",
+   "t": 123.8,
+   "wall_ms": 1031,
+   "load_ms": 315,
+   "prompt_tokens": 555,
+   "prompt_eval_ms": 40,
+   "gen_tokens": 30,
+   "gen_ms": 666,
+   "attempts": 1
+  },
+  {
+   "ev": "slot",
+   "prio": 0,
+   "preemptible": false,
+   "t_q": 123.8,
+   "wait_ms": 0,
+   "hold_ms": 1031,
+   "preempted": false
+  },
+  {
+   "ev": "chat",
+   "t": 124.83,
+   "wall_ms": 1111,
+   "load_ms": 339,
+   "prompt_tokens": 559,
+   "prompt_eval_ms": 40,
+   "gen_tokens": 32,
+   "gen_ms": 712,
+   "attempts": 1
+  },
+  {
+   "ev": "slot",
+   "prio": 0,
+   "preemptible": false,
+   "t_q": 124.83,
+   "wait_ms": 0,
+   "hold_ms": 1111,
+   "preempted": false
+  },
+  {
+   "ev": "chat",
+   "t": 125.95,
+   "wall_ms": 1014,
+   "load_ms": 336,
+   "prompt_tokens": 573,
+   "prompt_eval_ms": 45,
+   "gen_tokens": 28,
+   "gen_ms": 622,
+   "attempts": 1
+  },
+  {
+   "ev": "slot",
+   "prio": 0,
+   "preemptible": false,
+   "t_q": 125.95,
+   "wait_ms": 0,
+   "hold_ms": 1014,
+   "preempted": false
+  },
+  {
+   "ev": "chat",
+   "t": 126.97,
+   "wall_ms": 1017,
+   "load_ms": 325,
+   "prompt_tokens": 536,
+   "prompt_eval_ms": 34,
+   "gen_tokens": 29,
+   "gen_ms": 648,
+   "attempts": 1
+  },
+  {
+   "ev": "slot",
+   "prio": 0,
+   "preemptible": false,
+   "t_q": 126.97,
+   "wait_ms": 0,
+   "hold_ms": 1017,
+   "preempted": false
+  },
+  {
+   "ev": "chat",
+   "t": 127.98,
+   "wall_ms": 1059,
+   "load_ms": 316,
+   "prompt_tokens": 553,
+   "prompt_eval_ms": 41,
+   "gen_tokens": 31,
+   "gen_ms": 690,
+   "attempts": 1
+  },
+  {
+   "ev": "slot",
+   "prio": 0,
+   "preemptible": false,
+   "t_q": 127.98,
+   "wait_ms": 0,
+   "hold_ms": 1059,
+   "preempted": false
+  },
+  {
+   "ev": "chat",
+   "t": 129.05,
+   "wall_ms": 1010,
+   "load_ms": 320,
+   "prompt_tokens": 537,
+   "prompt_eval_ms": 34,
+   "gen_tokens": 29,
+   "gen_ms": 642,
+   "attempts": 1
+  },
+  {
+   "ev": "slot",
+   "prio": 0,
+   "preemptible": false,
+   "t_q": 129.05,
+   "wait_ms": 0,
+   "hold_ms": 1010,
+   "preempted": false
+  },
+  {
+   "ev": "chat",
+   "t": 130.06,
+   "wall_ms": 1095,
+   "load_ms": 317,
+   "prompt_tokens": 539,
+   "prompt_eval_ms": 34,
+   "gen_tokens": 33,
+   "gen_ms": 734,
+   "attempts": 1
+  },
+  {
+   "ev": "slot",
+   "prio": 0,
+   "preemptible": false,
+   "t_q": 130.06,
+   "wait_ms": 0,
+   "hold_ms": 1095,
+   "preempted": false
+  },
+  {
+   "ev": "chat",
+   "t": 131.16,
+   "wall_ms": 1013,
+   "load_ms": 289,
+   "prompt_tokens": 559,
+   "prompt_eval_ms": 42,
+   "gen_tokens": 30,
+   "gen_ms": 670,
+   "attempts": 1
+  },
+  {
+   "ev": "slot",
+   "prio": 0,
+   "preemptible": false,
+   "t_q": 131.16,
+   "wait_ms": 0,
+   "hold_ms": 1013,
+   "preempted": false
+  },
+  {
+   "ev": "chat",
+   "t": 132.18,
+   "wall_ms": 1046,
+   "load_ms": 320,
+   "prompt_tokens": 574,
+   "prompt_eval_ms": 45,
+   "gen_tokens": 30,
+   "gen_ms": 671,
+   "attempts": 1
+  },
+  {
+   "ev": "slot",
+   "prio": 0,
+   "preemptible": false,
+   "t_q": 132.18,
+   "wait_ms": 0,
+   "hold_ms": 1046,
+   "preempted": false
+  },
+  {
+   "ev": "chat",
+   "t": 133.23,
+   "wall_ms": 1044,
+   "load_ms": 328,
+   "prompt_tokens": 536,
+   "prompt_eval_ms": 34,
+   "gen_tokens": 30,
+   "gen_ms": 672,
+   "attempts": 1
+  },
+  {
+   "ev": "slot",
+   "prio": 0,
+   "preemptible": false,
+   "t_q": 133.23,
+   "wait_ms": 0,
+   "hold_ms": 1044,
+   "preempted": false
+  },
+  {
+   "ev": "chat",
+   "t": 134.27,
+   "wall_ms": 1078,
+   "load_ms": 315,
+   "prompt_tokens": 536,
+   "prompt_eval_ms": 32,
+   "gen_tokens": 32,
+   "gen_ms": 721,
+   "attempts": 1
+  },
+  {
+   "ev": "slot",
+   "prio": 0,
+   "preemptible": false,
+   "t_q": 134.27,
+   "wait_ms": 0,
+   "hold_ms": 1078,
+   "preempted": false
+  },
+  {
+   "ev": "chat",
+   "t": 135.36,
+   "wall_ms": 997,
+   "load_ms": 343,
+   "prompt_tokens": 537,
+   "prompt_eval_ms": 31,
+   "gen_tokens": 27,
+   "gen_ms": 613,
+   "attempts": 1
+  },
+  {
+   "ev": "slot",
+   "prio": 0,
+   "preemptible": false,
+   "t_q": 135.36,
+   "wait_ms": 0,
+   "hold_ms": 997,
+   "preempted": false
+  },
+  {
+   "ev": "chat",
+   "t": 136.36,
+   "wall_ms": 1051,
+   "load_ms": 330,
+   "prompt_tokens": 539,
+   "prompt_eval_ms": 34,
+   "gen_tokens": 30,
+   "gen_ms": 674,
+   "attempts": 1
+  },
+  {
+   "ev": "slot",
+   "prio": 0,
+   "preemptible": false,
+   "t_q": 136.36,
+   "wait_ms": 0,
+   "hold_ms": 1051,
+   "preempted": false
+  },
+  {
+   "ev": "chat",
+   "t": 137.42,
+   "wall_ms": 1038,
+   "load_ms": 338,
+   "prompt_tokens": 559,
+   "prompt_eval_ms": 40,
+   "gen_tokens": 29,
+   "gen_ms": 650,
+   "attempts": 1
+  },
+  {
+   "ev": "slot",
+   "prio": 0,
+   "preemptible": false,
+   "t_q": 137.42,
+   "wait_ms": 0,
+   "hold_ms": 1038,
+   "preempted": false
+  },
+  {
+   "ev": "chat",
+   "t": 138.46,
+   "wall_ms": 917,
+   "load_ms": 284,
+   "prompt_tokens": 574,
+   "prompt_eval_ms": 45,
+   "gen_tokens": 26,
+   "gen_ms": 579,
+   "attempts": 1
+  },
+  {
+   "ev": "slot",
+   "prio": 0,
+   "preemptible": false,
+   "t_q": 138.46,
+   "wait_ms": 0,
+   "hold_ms": 917,
+   "preempted": false
+  },
+  {
+   "ev": "chat",
+   "t": 139.46,
+   "wall_ms": 917,
+   "load_ms": 247,
+   "prompt_tokens": 536,
+   "prompt_eval_ms": 34,
+   "gen_tokens": 28,
+   "gen_ms": 621,
+   "attempts": 1
+  },
+  {
+   "ev": "slot",
+   "prio": 0,
+   "preemptible": false,
+   "t_q": 139.46,
+   "wait_ms": 0,
+   "hold_ms": 917,
+   "preempted": false
+  },
+  {
+   "ev": "chat",
+   "t": 140.46,
+   "wall_ms": 1067,
+   "load_ms": 348,
+   "prompt_tokens": 536,
+   "prompt_eval_ms": 32,
+   "gen_tokens": 30,
+   "gen_ms": 671,
+   "attempts": 1
+  },
+  {
+   "ev": "slot",
+   "prio": 0,
+   "preemptible": false,
+   "t_q": 140.46,
+   "wait_ms": 0,
+   "hold_ms": 1067,
+   "preempted": false
+  },
+  {
+   "ev": "chat",
+   "t": 141.53,
+   "wall_ms": 1035,
+   "load_ms": 318,
+   "prompt_tokens": 537,
+   "prompt_eval_ms": 32,
+   "gen_tokens": 30,
+   "gen_ms": 672,
+   "attempts": 1
+  },
+  {
+   "ev": "slot",
+   "prio": 0,
+   "preemptible": false,
+   "t_q": 141.53,
+   "wait_ms": 0,
+   "hold_ms": 1035,
+   "preempted": false
+  },
+  {
+   "ev": "chat",
+   "t": 142.57,
+   "wall_ms": 1087,
+   "load_ms": 322,
+   "prompt_tokens": 555,
+   "prompt_eval_ms": 41,
+   "gen_tokens": 32,
+   "gen_ms": 714,
+   "attempts": 1
+  },
+  {
+   "ev": "slot",
+   "prio": 0,
+   "preemptible": false,
+   "t_q": 142.57,
+   "wait_ms": 0,
+   "hold_ms": 1087,
+   "preempted": false
+  },
+  {
+   "ev": "chat",
+   "t": 143.66,
+   "wall_ms": 1028,
+   "load_ms": 311,
+   "prompt_tokens": 559,
+   "prompt_eval_ms": 41,
+   "gen_tokens": 30,
+   "gen_ms": 668,
+   "attempts": 1
+  },
+  {
+   "ev": "slot",
+   "prio": 0,
+   "preemptible": false,
+   "t_q": 143.66,
+   "wait_ms": 0,
+   "hold_ms": 1028,
+   "preempted": false
+  },
+  {
+   "ev": "chat",
+   "t": 144.69,
+   "wall_ms": 1001,
+   "load_ms": 321,
+   "prompt_tokens": 573,
+   "prompt_eval_ms": 46,
+   "gen_tokens": 28,
+   "gen_ms": 622,
+   "attempts": 1
+  },
+  {
+   "ev": "slot",
+   "prio": 0,
+   "preemptible": false,
+   "t_q": 144.69,
+   "wait_ms": 0,
+   "hold_ms": 1001,
+   "preempted": false
+  },
+  {
+   "ev": "chat",
+   "t": 145.7,
+   "wall_ms": 1021,
+   "load_ms": 328,
+   "prompt_tokens": 536,
+   "prompt_eval_ms": 34,
+   "gen_tokens": 29,
+   "gen_ms": 647,
+   "attempts": 1
+  },
+  {
+   "ev": "slot",
+   "prio": 0,
+   "preemptible": false,
+   "t_q": 145.7,
+   "wait_ms": 0,
+   "hold_ms": 1021,
+   "preempted": false
+  },
+  {
+   "ev": "chat",
+   "t": 146.72,
+   "wall_ms": 1073,
+   "load_ms": 327,
+   "prompt_tokens": 553,
+   "prompt_eval_ms": 41,
+   "gen_tokens": 31,
+   "gen_ms": 693,
+   "attempts": 1
+  },
+  {
+   "ev": "slot",
+   "prio": 0,
+   "preemptible": false,
+   "t_q": 146.72,
+   "wait_ms": 0,
+   "hold_ms": 1073,
+   "preempted": false
+  },
+  {
+   "ev": "chat",
+   "t": 147.8,
+   "wall_ms": 1017,
+   "load_ms": 327,
+   "prompt_tokens": 537,
+   "prompt_eval_ms": 35,
+   "gen_tokens": 29,
+   "gen_ms": 647,
+   "attempts": 1
+  },
+  {
+   "ev": "slot",
+   "prio": 0,
+   "preemptible": false,
+   "t_q": 147.8,
+   "wait_ms": 0,
+   "hold_ms": 1017,
+   "preempted": false
+  },
+  {
+   "ev": "chat",
+   "t": 148.82,
+   "wall_ms": 1085,
+   "load_ms": 301,
+   "prompt_tokens": 539,
+   "prompt_eval_ms": 35,
+   "gen_tokens": 33,
+   "gen_ms": 740,
+   "attempts": 1
+  },
+  {
+   "ev": "slot",
+   "prio": 0,
+   "preemptible": false,
+   "t_q": 148.82,
+   "wait_ms": 0,
+   "hold_ms": 1085,
+   "preempted": false
+  },
+  {
+   "ev": "chat",
+   "t": 149.9,
+   "wall_ms": 1033,
+   "load_ms": 311,
+   "prompt_tokens": 559,
+   "prompt_eval_ms": 41,
+   "gen_tokens": 30,
+   "gen_ms": 672,
+   "attempts": 1
+  },
+  {
+   "ev": "slot",
+   "prio": 0,
+   "preemptible": false,
+   "t_q": 149.9,
+   "wait_ms": 0,
+   "hold_ms": 1033,
+   "preempted": false
+  },
+  {
+   "ev": "chat",
+   "t": 150.94,
+   "wall_ms": 1036,
+   "load_ms": 330,
+   "prompt_tokens": 574,
+   "prompt_eval_ms": 47,
+   "gen_tokens": 29,
+   "gen_ms": 649,
+   "attempts": 1
+  },
+  {
+   "ev": "slot",
+   "prio": 0,
+   "preemptible": false,
+   "t_q": 150.94,
+   "wait_ms": 0,
+   "hold_ms": 1036,
+   "preempted": false
+  },
+  {
+   "ev": "chat",
+   "t": 151.98,
+   "wall_ms": 1082,
+   "load_ms": 327,
+   "prompt_tokens": 536,
+   "prompt_eval_ms": 36,
+   "gen_tokens": 31,
+   "gen_ms": 702,
+   "attempts": 1
+  },
+  {
+   "ev": "slot",
+   "prio": 0,
+   "preemptible": false,
+   "t_q": 151.98,
+   "wait_ms": 0,
+   "hold_ms": 1082,
+   "preempted": false
+  },
+  {
+   "ev": "chat",
+   "t": 153.07,
+   "wall_ms": 1080,
+   "load_ms": 320,
+   "prompt_tokens": 536,
+   "prompt_eval_ms": 32,
+   "gen_tokens": 32,
+   "gen_ms": 715,
+   "attempts": 1
+  },
+  {
+   "ev": "slot",
+   "prio": 0,
+   "preemptible": false,
+   "t_q": 153.07,
+   "wait_ms": 0,
+   "hold_ms": 1080,
+   "preempted": false
+  },
+  {
+   "ev": "chat",
+   "t": 154.15,
+   "wall_ms": 961,
+   "load_ms": 319,
+   "prompt_tokens": 537,
+   "prompt_eval_ms": 32,
+   "gen_tokens": 27,
+   "gen_ms": 601,
+   "attempts": 1
+  },
+  {
+   "ev": "slot",
+   "prio": 0,
+   "preemptible": false,
+   "t_q": 154.15,
+   "wait_ms": 0,
+   "hold_ms": 961,
+   "preempted": false
+  },
+  {
+   "ev": "chat",
+   "t": 155.15,
+   "wall_ms": 975,
+   "load_ms": 262,
+   "prompt_tokens": 539,
+   "prompt_eval_ms": 34,
+   "gen_tokens": 30,
+   "gen_ms": 669,
+   "attempts": 1
+  },
+  {
+   "ev": "slot",
+   "prio": 0,
+   "preemptible": false,
+   "t_q": 155.15,
+   "wait_ms": 0,
+   "hold_ms": 975,
+   "preempted": false
+  },
+  {
+   "ev": "chat",
+   "t": 156.16,
+   "wall_ms": 1013,
+   "load_ms": 315,
+   "prompt_tokens": 559,
+   "prompt_eval_ms": 40,
+   "gen_tokens": 29,
+   "gen_ms": 644,
+   "attempts": 1
+  },
+  {
+   "ev": "slot",
+   "prio": 0,
+   "preemptible": false,
+   "t_q": 156.16,
+   "wait_ms": 0,
+   "hold_ms": 1013,
+   "preempted": false
+  },
+  {
+   "ev": "chat",
+   "t": 157.17,
+   "wall_ms": 994,
+   "load_ms": 317,
+   "prompt_tokens": 574,
+   "prompt_eval_ms": 45,
+   "gen_tokens": 28,
+   "gen_ms": 621,
+   "attempts": 1
+  },
+  {
+   "ev": "slot",
+   "prio": 0,
+   "preemptible": false,
+   "t_q": 157.17,
+   "wait_ms": 0,
+   "hold_ms": 994,
+   "preempted": false
+  },
+  {
+   "ev": "chat",
+   "t": 158.17,
+   "wall_ms": 1041,
+   "load_ms": 361,
+   "prompt_tokens": 536,
+   "prompt_eval_ms": 34,
+   "gen_tokens": 28,
+   "gen_ms": 628,
+   "attempts": 1
+  },
+  {
+   "ev": "slot",
+   "prio": 0,
+   "preemptible": false,
+   "t_q": 158.17,
+   "wait_ms": 0,
+   "hold_ms": 1041,
+   "preempted": false
+  },
+  {
+   "ev": "chat",
+   "t": 159.22,
+   "wall_ms": 1027,
+   "load_ms": 312,
+   "prompt_tokens": 536,
+   "prompt_eval_ms": 32,
+   "gen_tokens": 30,
+   "gen_ms": 673,
+   "attempts": 1
+  },
+  {
+   "ev": "slot",
+   "prio": 0,
+   "preemptible": false,
+   "t_q": 159.22,
+   "wait_ms": 0,
+   "hold_ms": 1027,
+   "preempted": false
+  },
+  {
+   "ev": "chat",
+   "t": 160.25,
+   "wall_ms": 1015,
+   "load_ms": 326,
+   "prompt_tokens": 537,
+   "prompt_eval_ms": 32,
+   "gen_tokens": 28,
+   "gen_ms": 626,
+   "attempts": 1
+  },
+  {
+   "ev": "slot",
+   "prio": 0,
+   "preemptible": false,
+   "t_q": 160.25,
+   "wait_ms": 0,
+   "hold_ms": 1015,
+   "preempted": false
+  },
+  {
+   "ev": "chat",
+   "t": 161.27,
+   "wall_ms": 1071,
+   "load_ms": 327,
+   "prompt_tokens": 555,
+   "prompt_eval_ms": 41,
+   "gen_tokens": 31,
+   "gen_ms": 693,
+   "attempts": 1
+  },
+  {
+   "ev": "slot",
+   "prio": 0,
+   "preemptible": false,
+   "t_q": 161.27,
+   "wait_ms": 0,
+   "hold_ms": 1071,
+   "preempted": false
+  },
+  {
+   "ev": "chat",
+   "t": 162.34,
+   "wall_ms": 1006,
+   "load_ms": 329,
+   "prompt_tokens": 559,
+   "prompt_eval_ms": 41,
+   "gen_tokens": 28,
+   "gen_ms": 627,
+   "attempts": 1
+  },
+  {
+   "ev": "slot",
+   "prio": 0,
+   "preemptible": false,
+   "t_q": 162.34,
+   "wait_ms": 0,
+   "hold_ms": 1006,
+   "preempted": false
+  },
+  {
+   "ev": "chat",
+   "t": 163.35,
+   "wall_ms": 1011,
+   "load_ms": 333,
+   "prompt_tokens": 573,
+   "prompt_eval_ms": 46,
+   "gen_tokens": 28,
+   "gen_ms": 623,
+   "attempts": 1
+  },
+  {
+   "ev": "slot",
+   "prio": 0,
+   "preemptible": false,
+   "t_q": 163.35,
+   "wait_ms": 0,
+   "hold_ms": 1011,
+   "preempted": false
+  },
+  {
+   "ev": "chat",
+   "t": 164.36,
+   "wall_ms": 1020,
+   "load_ms": 325,
+   "prompt_tokens": 536,
+   "prompt_eval_ms": 35,
+   "gen_tokens": 29,
+   "gen_ms": 650,
+   "attempts": 1
+  },
+  {
+   "ev": "slot",
+   "prio": 0,
+   "preemptible": false,
+   "t_q": 164.36,
+   "wait_ms": 0,
+   "hold_ms": 1020,
+   "preempted": false
+  },
+  {
+   "ev": "chat",
+   "t": 165.39,
+   "wall_ms": 1070,
+   "load_ms": 330,
+   "prompt_tokens": 553,
+   "prompt_eval_ms": 41,
+   "gen_tokens": 31,
+   "gen_ms": 690,
+   "attempts": 1
+  },
+  {
+   "ev": "slot",
+   "prio": 0,
+   "preemptible": false,
+   "t_q": 165.39,
+   "wait_ms": 0,
+   "hold_ms": 1070,
+   "preempted": false
+  },
+  {
+   "ev": "chat",
+   "t": 166.46,
+   "wall_ms": 1014,
+   "load_ms": 321,
+   "prompt_tokens": 537,
+   "prompt_eval_ms": 35,
+   "gen_tokens": 29,
+   "gen_ms": 646,
+   "attempts": 1
+  },
+  {
+   "ev": "slot",
+   "prio": 0,
+   "preemptible": false,
+   "t_q": 166.46,
+   "wait_ms": 0,
+   "hold_ms": 1014,
+   "preempted": false
+  },
+  {
+   "ev": "chat",
+   "t": 167.48,
+   "wall_ms": 1089,
+   "load_ms": 312,
+   "prompt_tokens": 539,
+   "prompt_eval_ms": 35,
+   "gen_tokens": 33,
+   "gen_ms": 734,
+   "attempts": 1
+  },
+  {
+   "ev": "slot",
+   "prio": 0,
+   "preemptible": false,
+   "t_q": 167.48,
+   "wait_ms": 0,
+   "hold_ms": 1089,
+   "preempted": false
+  },
+  {
+   "ev": "chat",
+   "t": 168.57,
+   "wall_ms": 1034,
+   "load_ms": 310,
+   "prompt_tokens": 559,
+   "prompt_eval_ms": 41,
+   "gen_tokens": 30,
+   "gen_ms": 673,
+   "attempts": 1
+  },
+  {
+   "ev": "slot",
+   "prio": 0,
+   "preemptible": false,
+   "t_q": 168.57,
+   "wait_ms": 0,
+   "hold_ms": 1034,
+   "preempted": false
+  },
+  {
+   "ev": "chat",
+   "t": 169.61,
+   "wall_ms": 1042,
+   "load_ms": 332,
+   "prompt_tokens": 574,
+   "prompt_eval_ms": 46,
+   "gen_tokens": 29,
+   "gen_ms": 654,
+   "attempts": 1
+  },
+  {
+   "ev": "slot",
+   "prio": 0,
+   "preemptible": false,
+   "t_q": 169.61,
+   "wait_ms": 0,
+   "hold_ms": 1042,
+   "preempted": false
+  },
+  {
+   "ev": "chat",
+   "t": 170.66,
+   "wall_ms": 1062,
+   "load_ms": 321,
+   "prompt_tokens": 536,
+   "prompt_eval_ms": 35,
+   "gen_tokens": 31,
+   "gen_ms": 697,
+   "attempts": 1
+  },
+  {
+   "ev": "slot",
+   "prio": 0,
+   "preemptible": false,
+   "t_q": 170.66,
+   "wait_ms": 0,
+   "hold_ms": 1062,
+   "preempted": false
+  },
+  {
+   "ev": "chat",
+   "t": 171.72,
+   "wall_ms": 1110,
+   "load_ms": 325,
+   "prompt_tokens": 537,
+   "prompt_eval_ms": 32,
+   "gen_tokens": 33,
+   "gen_ms": 743,
+   "attempts": 1
+  },
+  {
+   "ev": "slot",
+   "prio": 0,
+   "preemptible": false,
+   "t_q": 171.72,
+   "wait_ms": 0,
+   "hold_ms": 1110,
+   "preempted": false
+  },
+  {
+   "ev": "chat",
+   "t": 172.84,
+   "wall_ms": 980,
+   "load_ms": 312,
+   "prompt_tokens": 538,
+   "prompt_eval_ms": 32,
+   "gen_tokens": 28,
+   "gen_ms": 626,
+   "attempts": 1
+  },
+  {
+   "ev": "slot",
+   "prio": 0,
+   "preemptible": false,
+   "t_q": 172.84,
+   "wait_ms": 0,
+   "hold_ms": 980,
+   "preempted": false
+  },
+  {
+   "ev": "chat",
+   "t": 173.84,
+   "wall_ms": 1041,
+   "load_ms": 306,
+   "prompt_tokens": 540,
+   "prompt_eval_ms": 35,
+   "gen_tokens": 31,
+   "gen_ms": 689,
+   "attempts": 1
+  },
+  {
+   "ev": "slot",
+   "prio": 0,
+   "preemptible": false,
+   "t_q": 173.84,
+   "wait_ms": 0,
+   "hold_ms": 1041,
+   "preempted": false
+  },
+  {
+   "ev": "chat",
+   "t": 174.88,
+   "wall_ms": 1098,
+   "load_ms": 353,
+   "prompt_tokens": 560,
+   "prompt_eval_ms": 41,
+   "gen_tokens": 31,
+   "gen_ms": 695,
+   "attempts": 1
+  },
+  {
+   "ev": "slot",
+   "prio": 0,
+   "preemptible": false,
+   "t_q": 174.88,
+   "wait_ms": 0,
+   "hold_ms": 1098,
+   "preempted": false
+  },
+  {
+   "ev": "chat",
+   "t": 175.98,
+   "wall_ms": 1018,
+   "load_ms": 337,
+   "prompt_tokens": 575,
+   "prompt_eval_ms": 46,
+   "gen_tokens": 28,
+   "gen_ms": 623,
+   "attempts": 1
+  },
+  {
+   "ev": "slot",
+   "prio": 0,
+   "preemptible": false,
+   "t_q": 175.98,
+   "wait_ms": 0,
+   "hold_ms": 1018,
+   "preempted": false
+  },
+  {
+   "ev": "chat",
+   "t": 177.0,
+   "wall_ms": 1012,
+   "load_ms": 324,
+   "prompt_tokens": 537,
+   "prompt_eval_ms": 34,
+   "gen_tokens": 29,
+   "gen_ms": 645,
+   "attempts": 1
+  },
+  {
+   "ev": "slot",
+   "prio": 0,
+   "preemptible": false,
+   "t_q": 177.0,
+   "wait_ms": 0,
+   "hold_ms": 1012,
+   "preempted": false
+  },
+  {
+   "ev": "chat",
+   "t": 178.02,
+   "wall_ms": 1052,
+   "load_ms": 338,
+   "prompt_tokens": 537,
+   "prompt_eval_ms": 32,
+   "gen_tokens": 30,
+   "gen_ms": 673,
+   "attempts": 1
+  },
+  {
+   "ev": "slot",
+   "prio": 0,
+   "preemptible": false,
+   "t_q": 178.02,
+   "wait_ms": 0,
+   "hold_ms": 1052,
+   "preempted": false
+  },
+  {
+   "ev": "chat",
+   "t": 179.08,
+   "wall_ms": 1028,
+   "load_ms": 317,
+   "prompt_tokens": 538,
+   "prompt_eval_ms": 32,
+   "gen_tokens": 30,
+   "gen_ms": 670,
+   "attempts": 1
+  },
+  {
+   "ev": "slot",
+   "prio": 0,
+   "preemptible": false,
+   "t_q": 179.08,
+   "wait_ms": 0,
+   "hold_ms": 1028,
+   "preempted": false
+  },
+  {
+   "ev": "chat",
+   "t": 180.11,
+   "wall_ms": 1112,
+   "load_ms": 324,
+   "prompt_tokens": 556,
+   "prompt_eval_ms": 41,
+   "gen_tokens": 33,
+   "gen_ms": 737,
+   "attempts": 1
+  },
+  {
+   "ev": "slot",
+   "prio": 0,
+   "preemptible": false,
+   "t_q": 180.11,
+   "wait_ms": 0,
+   "hold_ms": 1112,
+   "preempted": false
+  },
+  {
+   "ev": "chat",
+   "t": 181.22,
+   "wall_ms": 1117,
+   "load_ms": 350,
+   "prompt_tokens": 560,
+   "prompt_eval_ms": 42,
+   "gen_tokens": 32,
+   "gen_ms": 714,
+   "attempts": 1
+  },
+  {
+   "ev": "slot",
+   "prio": 0,
+   "preemptible": false,
+   "t_q": 181.22,
+   "wait_ms": 0,
+   "hold_ms": 1117,
+   "preempted": false
+  },
+  {
+   "ev": "chat",
+   "t": 182.34,
+   "wall_ms": 996,
+   "load_ms": 291,
+   "prompt_tokens": 574,
+   "prompt_eval_ms": 47,
+   "gen_tokens": 29,
+   "gen_ms": 646,
+   "attempts": 1
+  },
+  {
+   "ev": "slot",
+   "prio": 0,
+   "preemptible": false,
+   "t_q": 182.34,
+   "wait_ms": 0,
+   "hold_ms": 996,
+   "preempted": false
+  },
+  {
+   "ev": "chat",
+   "t": 183.34,
+   "wall_ms": 1015,
+   "load_ms": 296,
+   "prompt_tokens": 537,
+   "prompt_eval_ms": 36,
+   "gen_tokens": 30,
+   "gen_ms": 673,
+   "attempts": 1
+  },
+  {
+   "ev": "slot",
+   "prio": 0,
+   "preemptible": false,
+   "t_q": 183.34,
+   "wait_ms": 0,
+   "hold_ms": 1015,
+   "preempted": false
+  },
+  {
+   "ev": "chat",
+   "t": 184.36,
+   "wall_ms": 1086,
+   "load_ms": 323,
+   "prompt_tokens": 554,
+   "prompt_eval_ms": 40,
+   "gen_tokens": 32,
+   "gen_ms": 712,
+   "attempts": 1
+  },
+  {
+   "ev": "slot",
+   "prio": 0,
+   "preemptible": false,
+   "t_q": 184.36,
+   "wait_ms": 0,
+   "hold_ms": 1086,
+   "preempted": false
+  },
+  {
+   "ev": "chat",
+   "t": 185.45,
+   "wall_ms": 1057,
+   "load_ms": 345,
+   "prompt_tokens": 538,
+   "prompt_eval_ms": 35,
+   "gen_tokens": 30,
+   "gen_ms": 667,
+   "attempts": 1
+  },
+  {
+   "ev": "slot",
+   "prio": 0,
+   "preemptible": false,
+   "t_q": 185.45,
+   "wait_ms": 0,
+   "hold_ms": 1057,
+   "preempted": false
+  },
+  {
+   "ev": "chat",
+   "t": 186.51,
+   "wall_ms": 1130,
+   "load_ms": 327,
+   "prompt_tokens": 540,
+   "prompt_eval_ms": 36,
+   "gen_tokens": 34,
+   "gen_ms": 758,
+   "attempts": 1
+  },
+  {
+   "ev": "slot",
+   "prio": 0,
+   "preemptible": false,
+   "t_q": 186.51,
+   "wait_ms": 0,
+   "hold_ms": 1130,
+   "preempted": false
+  },
+  {
+   "ev": "chat",
+   "t": 187.65,
+   "wall_ms": 1072,
+   "load_ms": 327,
+   "prompt_tokens": 560,
+   "prompt_eval_ms": 41,
+   "gen_tokens": 31,
+   "gen_ms": 694,
+   "attempts": 1
+  },
+  {
+   "ev": "slot",
+   "prio": 0,
+   "preemptible": false,
+   "t_q": 187.65,
+   "wait_ms": 0,
+   "hold_ms": 1072,
+   "preempted": false
+  },
+  {
+   "ev": "chat",
+   "t": 188.73,
+   "wall_ms": 1062,
+   "load_ms": 328,
+   "prompt_tokens": 575,
+   "prompt_eval_ms": 47,
+   "gen_tokens": 30,
+   "gen_ms": 675,
+   "attempts": 1
+  },
+  {
+   "ev": "slot",
+   "prio": 0,
+   "preemptible": false,
+   "t_q": 188.73,
+   "wait_ms": 0,
+   "hold_ms": 1062,
+   "preempted": false
+  },
+  {
+   "ev": "chat",
+   "t": 189.79,
+   "wall_ms": 1094,
+   "load_ms": 321,
+   "prompt_tokens": 537,
+   "prompt_eval_ms": 35,
+   "gen_tokens": 32,
+   "gen_ms": 727,
+   "attempts": 1
+  },
+  {
+   "ev": "slot",
+   "prio": 0,
+   "preemptible": false,
+   "t_q": 189.79,
+   "wait_ms": 0,
+   "hold_ms": 1094,
+   "preempted": false
+  },
+  {
+   "ev": "chat",
+   "t": 190.89,
+   "wall_ms": 1118,
+   "load_ms": 334,
+   "prompt_tokens": 537,
+   "prompt_eval_ms": 32,
+   "gen_tokens": 33,
+   "gen_ms": 741,
+   "attempts": 1
+  },
+  {
+   "ev": "slot",
+   "prio": 0,
+   "preemptible": false,
+   "t_q": 190.89,
+   "wait_ms": 0,
+   "hold_ms": 1118,
+   "preempted": false
+  },
+  {
+   "ev": "chat",
+   "t": 192.01,
+   "wall_ms": 986,
+   "load_ms": 317,
+   "prompt_tokens": 538,
+   "prompt_eval_ms": 32,
+   "gen_tokens": 28,
+   "gen_ms": 626,
+   "attempts": 1
+  },
+  {
+   "ev": "slot",
+   "prio": 0,
+   "preemptible": false,
+   "t_q": 192.01,
+   "wait_ms": 0,
+   "hold_ms": 986,
+   "preempted": false
+  },
+  {
+   "ev": "chat",
+   "t": 193.01,
+   "wall_ms": 1070,
+   "load_ms": 326,
+   "prompt_tokens": 540,
+   "prompt_eval_ms": 34,
+   "gen_tokens": 31,
+   "gen_ms": 695,
+   "attempts": 1
+  },
+  {
+   "ev": "slot",
+   "prio": 0,
+   "preemptible": false,
+   "t_q": 193.01,
+   "wait_ms": 0,
+   "hold_ms": 1070,
+   "preempted": false
+  },
+  {
+   "ev": "chat",
+   "t": 194.09,
+   "wall_ms": 1063,
+   "load_ms": 319,
+   "prompt_tokens": 560,
+   "prompt_eval_ms": 41,
+   "gen_tokens": 31,
+   "gen_ms": 694,
+   "attempts": 1
+  },
+  {
+   "ev": "slot",
+   "prio": 0,
+   "preemptible": false,
+   "t_q": 194.09,
+   "wait_ms": 0,
+   "hold_ms": 1063,
+   "preempted": false
+  },
+  {
+   "ev": "chat",
+   "t": 195.15,
+   "wall_ms": 1011,
+   "load_ms": 331,
+   "prompt_tokens": 575,
+   "prompt_eval_ms": 45,
+   "gen_tokens": 28,
+   "gen_ms": 626,
+   "attempts": 1
+  },
+  {
+   "ev": "slot",
+   "prio": 0,
+   "preemptible": false,
+   "t_q": 195.15,
+   "wait_ms": 0,
+   "hold_ms": 1011,
+   "preempted": false
+  },
+  {
+   "ev": "chat",
+   "t": 196.17,
+   "wall_ms": 994,
+   "load_ms": 303,
+   "prompt_tokens": 537,
+   "prompt_eval_ms": 35,
+   "gen_tokens": 29,
+   "gen_ms": 645,
+   "attempts": 1
+  },
+  {
+   "ev": "slot",
+   "prio": 0,
+   "preemptible": false,
+   "t_q": 196.17,
+   "wait_ms": 0,
+   "hold_ms": 994,
+   "preempted": false
+  },
+  {
+   "ev": "chat",
+   "t": 197.83,
+   "wall_ms": 3258,
+   "load_ms": 321,
+   "prompt_tokens": 441,
+   "prompt_eval_ms": 43,
+   "gen_tokens": 120,
+   "gen_ms": 2790,
+   "attempts": 1
+  },
+  {
+   "ev": "slot",
+   "prio": 10,
+   "preemptible": true,
+   "t_q": 197.83,
+   "wait_ms": 0,
+   "hold_ms": 3258,
+   "preempted": false
+  }
+ ]
+}

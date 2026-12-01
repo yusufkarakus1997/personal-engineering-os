@@ -1,0 +1,9 @@
+title,code,ects,credits,category,suggested_term,offered_in,prerequisites,source
+ÖRNEK Matematik I,MAT101,6,4,compulsory,1,fall,,Örnek katalog (sentetik)
+ÖRNEK Matematik II,MAT102,6,4,compulsory,2,spring,MAT101,Örnek katalog (sentetik)
+ÖRNEK Fizik I,FIZ101,5,3,compulsory,1,fall;spring,,Örnek katalog (sentetik)
+ÖRNEK Programlamaya Giriş,BIL101,5,3,compulsory,1,fall,,Örnek katalog (sentetik)
+ÖRNEK Diferansiyel Denklemler,MAT201,5,3,compulsory,3,fall,MAT102,Örnek katalog (sentetik)
+ÖRNEK Dinamik,MKT201,6,3,compulsory,3,fall,MAT102;FIZ101,Örnek katalog (sentetik)
+ÖRNEK Kontrol Sistemleri,MKT301,6,3,compulsory,5,fall,MAT201;MKT201,Örnek katalog (sentetik)
+ÖRNEK Robotik (seçmeli),MKT411,5,3,technical_elective,7,fall,MKT301,Örnek katalog (sentetik)

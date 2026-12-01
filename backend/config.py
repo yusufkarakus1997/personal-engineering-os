@@ -119,7 +119,13 @@ class Settings(BaseModel):
     compute_mem_mib: int = Field(2048, ge=256, le=16384)  # address-space limit per compute worker
     compute_timeout_s: float = Field(20.0, gt=0, le=600)
     max_import_body_bytes: int = Field(8 * 1024 * 1024, ge=1024)  # module imports, transcripts, papers
-    os_network_adapters: bool = True  # master switch; adapters are still OFF until enabled in the Studio
+    os_network_adapters: bool = True
+    # v2.0.1 scheduling of OS model calls around live captions (see backend/core/llm.py)
+    llm_aging_preemptions: int = Field(3, ge=1, le=100)  # preemptions before a job gets protected slices
+    llm_aging_s: float = Field(8.0, ge=0, le=600)  # or seconds since the job started
+    llm_protected_tokens: int = Field(24, ge=0, le=400)  # max tokens of a protected (non-preemptible) slice; 0 = never
+    llm_max_total_s: float = Field(300.0, ge=10, le=3600)
+    allow_unisolated_user_code: bool = False  # v2.0.1: never run user code without verified kernel isolation unless set  # master switch; adapters are still OFF until enabled in the Studio
     ros_setup: Path = Path("/opt/ros/jazzy/setup.bash")
     sim_workspace: Path = PROJECT_ROOT / "sim_ws"  # isolated ROS 2 workspace (never a robot workspace)
     log_file: Path | None = None  # rotating log (start.sh sets logs/backend.log)

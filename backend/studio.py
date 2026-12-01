@@ -121,7 +121,7 @@ RATE_RULES = [
 ]
 # regex rules checked before the prefix rules
 RATE_PATTERNS = [
-    (re.compile(r"^/api/os/[a-z]+/import$"), "POST", "import"),
+    (re.compile(r"^/api/os/[a-z]+/import(-csv|\.csv)?$"), "POST", "import"),
     (re.compile(r"^/api/os/university/transcript/parse$"), "POST", "import"),
     (re.compile(r"^/api/os/research/papers$"), "POST", "import"),
 ]

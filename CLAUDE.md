@@ -31,8 +31,10 @@ Personal, fully local EN→TR subtitle translator for Udemy: Chrome MV3 extensio
   - Sayısal sonuçlar deterministik koddan gelir. Ağır hesaplar `ctx.sandbox.run("math.*|control.*|sim.*")` ile yapılır.
   - Kullanıcı ifadeleri yalnızca `mathlab/parser.py` ile işlenir; `eval`, `sympify` ve `parse_expr` yasaktır.
   - Kullanıcı kodu yalnızca açık eylemle `run_user_code` ile çalışır.
+  - v2.0.1 yalıtımı `core/isolation.py` (seccomp + Landlock, sudo'suz): doğrulanmazsa kod çalışmaz; AI destekli kod `confirm_untrusted` ister. Bu kontrolleri gevşetmeyin; ayrıntı `docs/SANDBOX_ISOLATION.md`.
 - **Model çağrıları:**
   - Hepsi `ctx.llm.json` üzerinden: önalımlı, altyazı önce.
+  - v2.0.1: akışlı; önalımda kısmi çıktı korunur ve prefill ile sürer; yaşlandırma ilerlemeye göre (yalnızca token üretemeyen iş korumalı dilim alır). İşler `/api/os/llm/jobs` (ilerleme, iptal). `title=` verin.
   - Çıktı `provenance=model` etiketlidir; kullanıcı metni `as_data` ile sarılır.
   - Yeni model yolu `RATE_RULES`'a `model_heavy` olarak eklenir.
 - **ROS 2:** yalnızca `sim_ws/` (ayrı domain, keşif yalnızca localhost). Gerçek robot ve donanım komutu yoktur.
@@ -60,3 +62,5 @@ ULT_ROS_TESTS=1 .venv/bin/python -m pytest -p anyio -m ros   # gerçek colcon bu
 - Caption source choice lives in `extension/lib/caption-select.js` (pure, unit-tested); `adapters/dom-captions.js` only produces observations. Never return early on an empty container; never read elements far from the video unless they are in a container previously seen near it.
 - Udemy "display under video" markup is NOT verified (only: over-video container stays present but empty). Mock variants in `tests/e2e/mock_site/player.js` are assumptions; real-DOM check = `tools/udemy_caption_probe.js` run by the user.
 - New npm deps: pin exact versions at least two weeks old.
+- E2E `resetSettings()` turns `autoNotes` OFF unless a scenario passes it (v2.0.1): leftover auto notes jobs made `notes_generation_and_jump_to_time` depend on suite history. Scenarios that measure time must measure their own job.
+- Ollama 0.32.9 adds ~0.3 s per request (`load_duration` with the model loaded; measured). Benchmarks: `llm_starvation_benchmark.py` (gate/model timeline), `notes_latency_benchmark.py`.

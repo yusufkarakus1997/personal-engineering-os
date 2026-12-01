@@ -1,0 +1,4 @@
+title,description,likelihood,impact,mitigation,owner,status
+ÖRNEK Motor sürücü ısınması,Uzun eğim tırmanışında sürücü aşırı ısınabilir,4,4,Soğutucu ve akım sınırı,Kullanıcı,open
+ÖRNEK Tekerlek kayması,Islak zeminde odometri hatası,3,3,IMU füzyonu,Kullanıcı,mitigating
+ÖRNEK Tedarik gecikmesi,LiDAR teslimatı gecikebilir,2,3,Alternatif tedarikçi,Kullanıcı,open

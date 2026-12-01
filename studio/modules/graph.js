@@ -62,7 +62,7 @@
       h('h3', {}, c.title, ' ', S.provBadge(c.provenance)),
       h('dl', { class: 'kv' }, h('dt', { text: 'İngilizce' }), h('dd', { text: c.name_en || '—' }), h('dt', { text: 'Alan' }), h('dd', { text: c.domain || '—' }),
         h('dt', { text: 'Açıklama' }), h('dd', { text: c.description_tr || '—' }), h('dt', { text: 'Durum' }),
-        h('dd', {}, h('select', { onchange: async (ev) => { await api(`/api/os/${M}/e/concept/${cid}`, { method: 'PUT', body: { mastery: ev.target.value } }); reload(cid); } },
+        h('dd', {}, h('select', { 'aria-label': 'Hakimiyet düzeyi', onchange: async (ev) => { await api(`/api/os/${M}/e/concept/${cid}`, { method: 'PUT', body: { mastery: ev.target.value } }); reload(cid); } },
           [['unknown', 'bilmiyorum'], ['learning', 'öğreniyorum'], ['known', 'biliyorum']].map(([v, t]) => h('option', { value: v, text: t, selected: c.mastery === v ? 'selected' : null })))),
         h('dt', { text: 'Formüller' }), h('dd', {}, (c.formulas || []).length ? c.formulas.map((f) => h('div', {}, h('code', { text: f }))) : '—'),
         h('dt', { text: 'Öğrenme kanıtı' }), h('dd', { text: `${d.learning.cards} kart, ${d.learning.reviews} tekrar${d.learning.last_review_iso ? ` (son ${d.learning.last_review_iso})` : ''}, ${d.learning.math_problems} matematik problemi, ${d.learning.exam_topics} sınav konusu` })),
@@ -100,7 +100,7 @@
       try { const r = await fn(); S.fill(msg, h('div', { class: 'notice', text: r })); await reload(Number(sel) || null); } catch (e) { S.fill(msg, state(`Hata: ${e.message}`, true)); }
     } }, label);
     const src = h('input', { type: 'text', placeholder: 'kaynak kavram' }), dst = h('input', { type: 'text', placeholder: 'hedef kavram' });
-    const typ = h('select', {}, Object.entries(REL_TR).map(([k, t]) => h('option', { value: k, text: t })));
+    const typ = h('select', { 'aria-label': 'İlişki türü' }, Object.entries(REL_TR).map(([k, t]) => h('option', { value: k, text: t })));
     S.fill(view,
       h('div', { class: 'grid' },
         h('div', { class: 'card' }, h('h3', { text: 'Kavram' }), h('div', { class: 'big', text: String(ov.concepts) })),

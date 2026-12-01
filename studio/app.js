@@ -21,6 +21,8 @@
       else e.setAttribute(k, v);
     }
     for (const c of kids.flat()) if (c != null && c !== false) e.append(c instanceof Node ? c : document.createTextNode(String(c)));
+    // v2.0.1 accessibility: a control without a visible label gets its placeholder as accessible name
+    if (['INPUT', 'TEXTAREA', 'SELECT'].includes(e.tagName) && !e.hasAttribute('aria-label') && e.getAttribute('placeholder')) e.setAttribute('aria-label', e.getAttribute('placeholder'));
     return e;
   }
   const fmt = (t) => { if (t == null) return '--:--'; t = Math.max(0, Math.floor(t)); const hh = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), s = t % 60;
@@ -34,7 +36,32 @@
   // Requests belong to the page that started them: navigating aborts them, so a slow response
   // from the previous page can never draw over the new one.
   let navCtl = new AbortController();
+  const FRIENDLY = { 401: 'Oturum yok ya da süresi doldu', 403: 'Bu işleme izin verilmiyor', 404: 'Kayıt bulunamadı', 409: 'Çakışma ya da iptal',
+    413: 'Gönderilen veri çok büyük', 415: 'Desteklenmeyen içerik türü', 422: 'Girdi doğrulanamadı', 429: 'Çok fazla istek; bir dakika sonra tekrar deneyin',
+    500: 'Beklenmeyen sunucu hatası (Güvenlik → hata raporları)', 502: 'Yerel model hatası', 503: 'Servis şu an meşgul ya da kapalı', 504: 'Zaman aşımı' };
+  let pending = 0;
   async function api(path, opts = {}) {
+    pending += 1;
+    const slow = setTimeout(startProgress, 800);
+    try { return await apiInner(path, opts); } finally { pending -= 1; clearTimeout(slow); }
+  }
+  // v2.0.1: long requests show the progress of model jobs (live captions come first) with a cancel button
+  let progTimer = null;
+  const STATE_TR = { queued: 'sırada', generating: 'üretiyor', preempted: 'altyazı için duraklatıldı' };
+  async function pollProgress() {
+    const box = document.getElementById('llmprog');
+    if (!box) return;
+    let jobs = [];
+    try { const r = await fetch('/api/os/llm/jobs', { credentials: 'same-origin', headers: { 'X-ULT-Studio': '1' } }); if (r.ok) jobs = (await r.json()).jobs; } catch (_) { /* offline */ }
+    const active = jobs.filter((j) => ['queued', 'generating', 'preempted'].includes(j.state));
+    if (!active.length && pending === 0) { clearInterval(progTimer); progTimer = null; box.replaceChildren(); box.hidden = true; return; }
+    box.hidden = !active.length;
+    box.replaceChildren(...active.map((j) => h('div', { class: 'job' }, h('b', { text: j.title }), ` · ${STATE_TR[j.state] || j.state} · ${j.tokens} token`,
+      j.preemptions ? ` · ${j.preemptions} kez canlı altyazıya yer açtı` : '', ` · ${Math.round(j.elapsed_s)} sn`,
+      h('button', { class: 'btn small', onclick: async () => { await fetch(`/api/os/llm/jobs/${j.id}/cancel`, { method: 'POST', credentials: 'same-origin', headers: { 'X-ULT-Studio': '1', 'Content-Type': 'application/json' }, body: '{}' }); pollProgress(); } }, 'İptal'))));
+  }
+  function startProgress() { if (!progTimer) { pollProgress(); progTimer = setInterval(pollProgress, 1000); } }
+  async function apiInner(path, opts = {}) {
     const init = { method: opts.method || 'GET', credentials: 'same-origin', headers: { 'X-ULT-Studio': '1' }, signal: navCtl.signal };
     if (opts.body !== undefined) { init.headers['Content-Type'] = 'application/json'; init.body = JSON.stringify(opts.body); }
     const r = await fetch(path, init);
@@ -42,7 +69,8 @@
     const data = ct.includes('json') ? await r.json().catch((e) => { if (init.signal.aborted) throw e; return null; }) : await r.text();
     if (init.signal.aborted) throw new DOMException('navigation changed', 'AbortError');
     if (!r.ok) {
-      const e = new ApiError((data && data.error && data.error.message) || `HTTP ${r.status}`);
+      const raw = (data && data.error && data.error.message) || `HTTP ${r.status}`;
+      const e = new ApiError(FRIENDLY[r.status] ? `${FRIENDLY[r.status]} (${raw})` : raw);
       e.status = r.status; e.code = data && data.error && data.error.code; e.details = data && data.error && data.error.details;
       if (r.status === 401) showLogin();
       throw e;
@@ -85,7 +113,7 @@
   }
   async function lessonsSelect(onPick, selected) {
     const { lessons } = await api('/api/library/lessons');
-    const sel = h('select', { onchange: (e) => onPick(Number(e.target.value)) },
+    const sel = h('select', { 'aria-label': 'Ders', onchange: (e) => onPick(Number(e.target.value)) },
       h('option', { value: '', text: lessons.length ? 'Ders seçin…' : 'Kayıtlı ders yok' }),
       lessons.map((l) => h('option', { value: l.id, text: `${l.title || l.external_id} (${l.platform})`, selected: l.id === selected ? 'selected' : null })));
     return sel;
@@ -256,7 +284,7 @@
 
   pages.documents = () => guard(async () => {
     const { documents } = await api('/api/knowledge/documents');
-    const file = h('input', { type: 'file', accept: '.md,.txt,.py,.cpp,.hpp,.h,.c,.js,.ts,.yaml,.yml,.xml,.launch,.pdf' });
+    const file = h('input', { type: 'file', 'aria-label': 'Belge dosyası', accept: '.md,.txt,.py,.cpp,.hpp,.h,.c,.js,.ts,.yaml,.yml,.xml,.launch,.pdf' });
     const msg = h('p', { class: 'muted small' });
     file.addEventListener('change', async () => {
       const f = file.files[0];
@@ -451,6 +479,7 @@
 
   pages.security = () => guard(async () => {
     const s = await api('/api/security');
+    const isoBox = h('div', {}, h('div', { class: 'state', text: 'Yalıtım sondası çalışıyor…' }));
     const rl = s.rate_limits;
     view.replaceChildren(
       h('div', { class: 'grid' },
@@ -464,7 +493,21 @@
       h('div', { class: 'row' },
         h('button', { class: 'btn', onclick: async () => { await api('/api/studio/logout', { method: 'POST', body: {} }); showLogin(); } }, 'Bu oturumu kapat'),
         h('button', { class: 'btn danger', onclick: async () => { if (confirm('Tüm Studio oturumları kapatılsın mı?')) { await api('/api/security/studio-logout-all', { method: 'POST', body: {} }); showLogin(); } } }, 'Tüm Studio oturumlarını kapat')),
-      h('p', { class: 'muted small', text: 'Veri silme: Ders → "Dersi sil" (transkript, notlar, kartlar, quizler); Belgeler → "Sil". Tüm veriler data/ klasöründedir; yedek: ./backup.sh.' }));
+      h('p', { class: 'muted small', text: 'Veri silme: Ders → "Dersi sil" (transkript, notlar, kartlar, quizler); Belgeler → "Sil". Tüm veriler data/ klasöründedir; yedek: ./backup.sh.' }),
+      h('h2', { text: 'Kod çalıştırma yalıtımı' }), isoBox);
+    // v2.0.1: kernel isolation probe (seccomp + Landlock); runs once per backend start, so it is loaded after the page
+    const LABEL = { inet_socket: 'İnternet soketi', unix_socket: 'Unix soketi', read_home: 'Ev dizinini okuma', read_etc: '/etc/passwd okuma',
+      write_home: 'Ev dizinine yazma', write_project: 'Proje dizinine yazma', exec: 'Program çalıştırma (exec)', fork: 'Süreç çatallama (fork)',
+      subprocess: 'Alt süreç', write_tmp: 'Geçici dizine yazma', import_stdlib: 'Standart kütüphane', thread: 'İş parçacığı', numpy: 'numpy' };
+    try {
+      const iso = await api('/api/os/sandbox/isolation');
+      fill(isoBox,
+        h('div', { class: iso.verified ? 'notice' : 'state err', text: iso.verified
+          ? `Doğrulandı: çekirdek yalıtımı (seccomp + Landlock ABI ${iso.landlock_abi}) uygulanıyor; kullanıcı kodu yalnızca bu yalıtımla çalışır.`
+          : 'Yalıtım doğrulanamadı: kullanıcı kodu çalıştırılmaz (kapalı başarısızlık).' }),
+        table(['Deneme', 'Sonuç'], Object.keys(LABEL).filter((k) => k in iso).map((k) => [LABEL[k], String(iso[k])])),
+        h('p', { class: 'muted small', text: `Alternatifler: bwrap — ${(iso.alternatives || {}).bwrap || '?'}; firejail — ${(iso.alternatives || {}).firejail || '?'}. Ayrıntı: docs/SANDBOX_ISOLATION.md` }));
+    } catch (e) { fill(isoBox, h('div', { class: 'state err', text: `Yalıtım durumu alınamadı: ${e.message}` })); }
   });
 
   pages.debug = () => guard(async () => {
@@ -481,6 +524,7 @@
   const PROV_CLASS = { user: '', source: 'b-src_ex', imported: 'b-unv', model: 'b-ai', computed: 'b-src_pa', scenario: 'b-ai' };
   const provBadge = (p) => (p ? h('span', { class: `badge ${PROV_CLASS[p] || ''}`, title: PROV[p] || p, text: PROV[p] || p }) : null);
   const schemaCache = {};
+  let fieldSeq = 0;
   async function schemaOf(module) {
     if (!schemaCache[module]) schemaCache[module] = await api(`/api/os/${module}/schema`);
     return schemaCache[module];
@@ -496,6 +540,7 @@
     const props = schema.properties || {};
     const required = new Set(schema.required || []);
     const inputs = {};
+    const errs = {};
     const rows = [];
     for (const [name, raw] of Object.entries(props)) {
       if (name in hidden) continue;
@@ -523,22 +568,38 @@
         el = h('input', { type: 'text', value: v == null ? '' : String(v) });
         el._get = () => (el.value === '' && p.nullable ? null : el.value);
       }
-      inputs[name] = el;
-      rows.push(h('div', { class: 'field' }, label, el));
+      const fid = `f${++fieldSeq}`;
+      el.id = fid; label.setAttribute('for', fid);
+      if (required.has(name)) el.setAttribute('aria-required', 'true');
+      const errEl = h('div', { class: 'field-err small', id: `${fid}-err`, role: 'alert' });
+      el.setAttribute('aria-describedby', `${fid}-err`);
+      inputs[name] = el; errs[name] = errEl;
+      rows.push(h('div', { class: 'field' }, label, el, errEl));
     }
     const msg = h('div', { class: 'small' });
     const save = h('button', { class: 'btn primary', type: 'button', onclick: async () => {
       const body = { ...hidden };
       for (const [k, el] of Object.entries(inputs)) { const val = el._get(); if (!(val === null && !initial && !required.has(k))) body[k] = val; }
       save.disabled = true; msg.textContent = 'Kaydediliyor…'; msg.className = 'small muted';
+      for (const [k, el] of Object.entries(errs)) { el.textContent = ''; inputs[k].removeAttribute('aria-invalid'); }
       try {
         const res = initial ? await api(`/api/os/${module}/e/${kind}/${initial.id}`, { method: 'PUT', body })
           : await api(`/api/os/${module}/e/${kind}`, { method: 'POST', body });
-        msg.textContent = 'Kaydedildi.'; onSaved && onSaved(res);
-      } catch (e) { msg.textContent = `Hata: ${e.message}${e.details ? ' — ' + e.details.map((d) => `${d.loc.join('.')}: ${d.msg}`).join('; ') : ''}`; msg.className = 'small err-text'; }
+        msg.textContent = 'Kaydedildi.'; formEl.dataset.dirty = '0'; onSaved && onSaved(res);
+      } catch (e) {
+        const general = [];
+        for (const d of e.details || []) { // field-level messages next to the field
+          const field = (d.loc || []).find((x) => x in errs);
+          if (field) { errs[field].textContent = d.msg; inputs[field].setAttribute('aria-invalid', 'true'); } else general.push(`${(d.loc || []).join('.')}: ${d.msg}`);
+        }
+        msg.textContent = `Hata: ${e.message}${general.length ? ' — ' + general.join('; ') : ''}`; msg.className = 'small err-text';
+      }
       save.disabled = false;
     } }, initial ? 'Güncelle' : 'Ekle');
-    return h('div', { class: 'form card' }, h('div', { class: 'fgrid' }, rows), h('div', { class: 'row' }, save, msg));
+    const formEl = h('div', { class: 'form card', 'data-dirty': '0', oninput: () => { formEl.dataset.dirty = '1'; } },
+      h('div', { class: 'fgrid' }, rows), h('div', { class: 'row' }, save,
+        h('button', { class: 'btn', type: 'button', onclick: () => { if (formEl.dataset.dirty !== '1' || confirm('Kaydedilmemiş değişiklikler silinsin mi?')) formEl.remove(); } }, 'Vazgeç'), msg));
+    return formEl;
   }
   const cellText = (v) => (v == null ? '—' : Array.isArray(v) ? v.map((x) => (typeof x === 'object' ? JSON.stringify(x) : x)).join(', ') : typeof v === 'object' ? JSON.stringify(v) : String(v));
   // Generic list + create/edit/delete for one entity kind.
@@ -559,8 +620,19 @@
           h('button', { class: 'btn small danger', onclick: async () => { if (confirm(`"${it.title}" silinsin mi? Bağlı alt kayıtlar da silinir.`)) { try { await api(`/api/os/${module}/e/${kind}/${it.id}`, { method: 'DELETE' }); load(); } catch (e) { alert(e.message); } } } }, 'Sil'))]))
         : state(emptyText || `Henüz ${info.label || kind} yok.`));
     }
+    const csvIn = h('input', { type: 'file', accept: '.csv,text/csv', 'aria-label': `${info.label || kind} CSV dosyası`, class: 'visually-hidden' });
+    csvIn.addEventListener('change', async () => {
+      const f = csvIn.files[0]; if (!f) return;
+      const note = h('div', { class: 'state', text: 'CSV doğrulanıyor…' }); formBox.replaceChildren(note);
+      try {
+        const r = await api(`/api/os/${module}/import-csv`, { method: 'POST', body: { kind, csv: await f.text(), parent: hidden } });
+        formBox.replaceChildren(h('div', { class: 'notice', text: `${r.imported} kayıt eklendi ("içe aktarıldı" etiketiyle; öncesinde yedek alındı).` })); load();
+      } catch (e) { formBox.replaceChildren(h('div', { class: 'state err' }, `CSV eklenmedi: ${e.message}`, (e.details || []).length ? h('ul', {}, e.details.slice(0, 10).map((d) => h('li', { text: typeof d === 'string' ? d : JSON.stringify(d) }))) : null)); }
+      csvIn.value = '';
+    });
     container.append(h('div', { class: 'row' }, title ? h('h2', { text: title }) : null,
-      h('button', { class: 'btn', onclick: () => formBox.replaceChildren(entityForm(module, kind, info, null, () => { formBox.replaceChildren(); load(); }, hidden)) }, `+ ${info.label || kind}`)),
+      h('button', { class: 'btn', onclick: () => formBox.replaceChildren(entityForm(module, kind, info, null, () => { formBox.replaceChildren(); load(); }, hidden)) }, `+ ${info.label || kind}`),
+      h('button', { class: 'btn', title: 'Şablonlar: templates/import/', onclick: () => csvIn.click() }, 'CSV içe aktar'), csvIn),
     formBox, listBox);
     await load();
     return { reload: load };
@@ -615,6 +687,16 @@
   const TITLES = { overview: 'Ana panel', library: 'Kurs kütüphanesi', lesson: 'Ders', ask: 'Soru-cevap', documents: 'Belgeler', review: 'Günlük tekrar',
     cards: 'Kartlar', quiz: 'Quiz merkezi', analytics: 'Öğrenme analizi', glossary: 'Terim sözlüğü', system: 'Kaynak izleme', jobs: 'İşler ve kuyruk',
     settings: 'Ayarlar', security: 'Güvenlik', debug: 'Teşhis' };
+  let lastHash = location.hash;
+  let ignoreHash = false;
+  const dirtyForm = () => document.querySelector('.form[data-dirty="1"]');
+  function guardedRoute() {
+    if (ignoreHash) { ignoreHash = false; return; }
+    if (dirtyForm() && !confirm('Kaydedilmemiş değişiklikleriniz var. Sayfadan çıkılsın mı?')) { ignoreHash = true; location.hash = lastHash; return; }
+    lastHash = location.hash;
+    route();
+  }
+  window.addEventListener('beforeunload', (ev) => { if (dirtyForm()) { ev.preventDefault(); ev.returnValue = ''; } });
   function route() {
     navSeq += 1;
     navCtl.abort();
@@ -625,7 +707,7 @@
     const [name, a, b] = (location.hash.replace(/^#\//, '') || 'today').split('/');
     const page = pages[name] ? name : (pages.today ? 'today' : 'overview');
     document.getElementById('title').textContent = TITLES[page] || TITLES_EXTRA[page] || page;
-    document.querySelectorAll('.side a').forEach((x) => x.classList.toggle('on', x.dataset.r === (page === 'lesson' ? 'library' : page)));
+    document.querySelectorAll('.side a').forEach((x) => { const on = x.dataset.r === (page === 'lesson' ? 'library' : page); x.classList.toggle('on', on); if (on) x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current'); });
     window.scrollTo(0, 0);
     pages[page](a, b);
     view.focus();
@@ -640,7 +722,9 @@
     setTheme(dark ? 'light' : 'dark');
   });
   document.getElementById('menu').addEventListener('click', () => document.body.classList.toggle('nav'));
-  window.addEventListener('hashchange', route);
+  const gsearch = document.getElementById('gsearch');
+  if (gsearch) gsearch.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' && gsearch.value.trim()) { location.hash = `#/knowledge/${encodeURIComponent(gsearch.value.trim())}`; gsearch.value = ''; } });
+  window.addEventListener('hashchange', guardedRoute);
   fetch('/health').then((r) => r.json()).then((d) => {
     const c = document.getElementById('health');
     c.textContent = d.status === 'ok' ? 'backend çalışıyor' : 'backend sorunlu';

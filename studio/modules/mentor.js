@@ -31,7 +31,7 @@
     } }, 'Gönder');
     const ans = h('input', { type: 'text', placeholder: s.task && s.task.unit ? `cevap (${s.task.unit})` : 'cevabınız' });
     const hasKey = s.mode === 'challenge' || (s.mode === 'exam' && s.task && s.task.kind === 'math');
-    const rubric = h('select', {}, Object.entries(cat.rubrics).map(([k, v]) => h('option', { value: k, text: v.title, selected: k === s.rubric ? 'selected' : null })));
+    const rubric = h('select', { 'aria-label': 'Değerlendirme ölçütü' }, Object.entries(cat.rubrics).map(([k, v]) => h('option', { value: k, text: v.title, selected: k === s.rubric ? 'selected' : null })));
     const freeAns = h('textarea', { rows: '5', placeholder: 'Açık uçlu cevabınız / tasarımınız (rubrikle değerlendirilir)' });
     S.fill(box, h('div', { class: 'card' },
       h('h3', {}, `${MODE_TR[s.mode]} · ${s.title}`, ' ', h('span', { class: 'pill', text: s.status })),
@@ -61,9 +61,9 @@
   }
 
   T.session = async (body, cat, sid) => {
-    const mode = h('select', {}, Object.entries(cat.modes).filter(([k]) => k !== 'challenge').map(([k, t]) => h('option', { value: k, text: t })));
+    const mode = h('select', { 'aria-label': 'Mentor modu' }, Object.entries(cat.modes).filter(([k]) => k !== 'challenge').map(([k, t]) => h('option', { value: k, text: t })));
     const topic = h('input', { type: 'text', placeholder: 'konu, ör. EKF ile tekerlek kayması' });
-    const ctxSel = h('select', {}, ['general', 'university', 'math', 'robotics', 'research', 'project', 'hardware', 'career'].map((c) => h('option', { value: c, text: c })));
+    const ctxSel = h('select', { 'aria-label': 'Bağlam' }, ['general', 'university', 'math', 'robotics', 'research', 'project', 'hardware', 'career'].map((c) => h('option', { value: c, text: c })));
     const box = h('div', {});
     S.add(body, h('div', { class: 'row' }, mode, ctxSel, topic, h('button', { class: 'btn primary', onclick: async () => {
       const s = await api(`/api/os/${M}/sessions`, { method: 'POST', body: { mode: mode.value, topic: topic.value, context: ctxSel.value } });
@@ -74,7 +74,7 @@
   };
 
   T.challenge = async (body, cat) => {
-    const kind = h('select', {}, Object.entries(cat.challenges).map(([k, t]) => h('option', { value: k, text: t })));
+    const kind = h('select', { 'aria-label': 'Alıştırma türü' }, Object.entries(cat.challenges).map(([k, t]) => h('option', { value: k, text: t })));
     S.add(body, h('p', { class: 'muted', text: 'Görevler gerçekçi parametrelerle üretilir; cevap anahtarı deterministik hesaplayıcılardan gelir (model değil) ve siz cevaplayana kadar gösterilmez.' }),
       h('div', { class: 'row' }, kind, h('button', { class: 'btn primary', onclick: async () => {
         const s = await api(`/api/os/${M}/sessions`, { method: 'POST', body: { mode: 'challenge', task_kind: kind.value } });
@@ -91,11 +91,11 @@
   };
 
   T.interview = async (body, cat) => {
-    const role = h('select', {}, Object.entries(cat.roles).map(([k, t]) => h('option', { value: k, text: t })));
+    const role = h('select', { 'aria-label': 'Mülakat rolü' }, Object.entries(cat.roles).map(([k, t]) => h('option', { value: k, text: t })));
     const box = h('div', {});
     S.add(body, h('div', { class: 'row' }, role, h('button', { class: 'btn primary', onclick: async () => {
       const iv = await api(`/api/os/${M}/interviews`, { method: 'POST', body: { role: role.value } });
-      const answers = iv.items.map(() => h('textarea', { rows: '4' }));
+      const answers = iv.items.map((_, i) => h('textarea', { rows: '4', 'aria-label': `Cevap ${i + 1}` }));
       const out = h('div', {});
       S.fill(box, h('div', { class: 'card' }, h('h3', { text: iv.title }), iv.items.map((it, i) => h('div', {}, h('p', {}, h('b', { text: `${i + 1}. ` }), it.q), answers[i])),
         h('button', { class: 'btn primary', onclick: async () => {

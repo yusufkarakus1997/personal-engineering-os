@@ -182,6 +182,7 @@ TASK_TITLES = {"kinematics": "Diferansiyel / Ackermann kinematiği", "arm": "2 e
 class SubmitIn(Base):
     code: str = Field(min_length=1, max_length=20_000)
     ai_assisted: bool = False
+    confirm_untrusted: bool = False  # v2.0.1: AI-generated/pasted code runs only with an explicit confirmation
     save: bool = True
 
 
@@ -318,6 +319,13 @@ def router(ctx) -> APIRouter:
         if not e.get("harness"):
             raise EntityError("no_harness", "this exercise has no automatic evaluation; pick a harness first")
         t0 = time.perf_counter()
+        iso = await ctx.sandbox.isolation_status()
+        if not iso.get("verified") and not ctx.settings.allow_unisolated_user_code:
+            raise EntityError("isolation_unavailable", "Kod çalıştırma kapalı: çekirdek yalıtımı (seccomp + Landlock) doğrulanamadı. "
+                              "Ayrıntı: Güvenlik → Sandbox yalıtımı.", status=503)
+        if body.ai_assisted and not body.confirm_untrusted:
+            raise EntityError("confirmation_required", "AI tarafından üretilen ya da değiştirilen kod yalnızca açık onayla çalıştırılır "
+                              "(confirm_untrusted=true). Kod yalıtılmış, ağsız ve süre/bellek sınırlı bir süreçte çalışır.")
         res = await ctx.sandbox.run_user_code({"harness": e["harness"], "code": body.code, "params": {}}, timeout=20)
         wall = (time.perf_counter() - t0) * 1000
         res["wall_ms"] = wall

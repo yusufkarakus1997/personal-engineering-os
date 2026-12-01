@@ -70,11 +70,22 @@ def main():
 
     user_ns = {"__name__": "user_solution", "__builtins__": __builtins__}
     compiled = compile(code, "<your code>", "exec")  # syntax errors reported before the hook is armed
+    # v2.0.1: kernel-enforced isolation (seccomp: no network/exec/fork; Landlock: read-only system files,
+    # writes only in the temp dir). If it cannot be applied the code is NOT run (fail closed).
+    iso_info = {"applied": False}
+    try:
+        from backend.core import isolation
+        info = isolation.apply(tmp, [os.path.join(ROOT, "backend")])
+        iso_info = {"applied": True, "seccomp": True, "landlock_abi": info["landlock_abi"]}
+    except Exception as e:  # noqa: BLE001
+        if os.environ.get("ULT_ALLOW_UNISOLATED_USER_CODE") != "1":
+            return _reply({"ok": False, "error": {"code": "isolation_unavailable",
+                                                  "message": f"çekirdek yalıtımı uygulanamadı, kod çalıştırılmadı: {e}"}})
     sys.addaudithook(hook)
     try:
         exec(compiled, user_ns)  # noqa: S102 - user's own code, isolated process with limits
         result = run(user_ns, req.get("params") or {})
-        _reply({"ok": True, "result": result})
+        _reply({"ok": True, "result": result, "isolation": iso_info})
     except PermissionError as e:
         _reply({"ok": False, "error": {"code": "blocked", "message": str(e)[:300]}})
     except MemoryError:

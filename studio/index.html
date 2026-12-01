@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="/studio/app.css">
 </head>
 <body>
+  <a class="skip" href="#view" id="skiplink">İçeriğe geç</a>
   <div class="shell">
     <nav class="side" id="side" aria-label="Bölümler">
       <div class="brand"><span class="logo">◆</span> Engineering OS <small id="ver"></small></div>
@@ -54,11 +55,13 @@
       <header class="top">
         <button class="icon" id="menu" aria-label="Menü">☰</button>
         <h1 id="title">Personal Engineering OS</h1>
+        <input type="search" id="gsearch" placeholder="Her yerde ara (Enter)" aria-label="Her yerde ara">
         <a class="chip" id="bell" href="#/notifications">Bildirim</a>
         <span class="chip" id="health">…</span>
         <button class="icon" id="theme" title="Açık/koyu tema" aria-label="Tema">◐</button>
       </header>
-      <main id="view" tabindex="-1"></main>
+      <main id="view" tabindex="-1" aria-live="polite"></main>
+      <div id="llmprog" class="llmprog" role="status" aria-live="polite" hidden></div>
       <footer class="foot">Personal Engineering OS (Local Learning Studio) · tamamen yerel · 127.0.0.1 · veriler bu bilgisayarda (<code>data/</code>)</footer>
     </div>
   </div>

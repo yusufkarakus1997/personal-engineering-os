@@ -2,16 +2,16 @@
   {
     "path": "/api/os/mathlab/explain",
     "status": 200,
-    "ms": 8331,
+    "ms": 9103,
     "body": {
       "mode": "explain",
       "steps": [
-        "İlk olarak, verilen fonksiyonun türevini almak için çarpım kuralını kullanmalıyız. Fonksiyon, iki fonksiyonun çarpımından oluşmaktadır: $ u(x) = x^2 $ ve $ v(x) = \text{sin}(x) $.",
-        "Çarpım kuralı, iki fonksiyonun çarpımının türevini bulmak için şu formülü kullanırız: $ (u \times v)' = u' \times v + u \times v' $.",
-        "Şimdi $ u(x) = x^2 $ ve $ v(x) = \text{sin}(x) $ için türevlerini bulalım: $ u'(x) = 2x $ ve $ v'(x) = \text{cos}(x) $.",
-        "Bu türevleri çarpım kuralına uygulayalım: $ (x^2)' \times \text{sin}(x) + x^2 \times (\text{sin}(x))' $.",
-        "Sonuç olarak: $ 2x \times \text{sin}(x) + x^2 \times \text{cos}(x) $.",
-        "Bu ifadeyi düzenlersek: $ x^2 \text{cos}(x) + 2x \text{sin}(x) $, bu da verilen sonuçla örtüşmektedir."
+        "İlk olarak, verilen fonksiyonun türevini almak için çarpım kuralını kullanmalıyız. Fonksiyon, iki fonksiyonun çarpımından oluşuyor: $ u(x) = x^2 $ ve $ v(x) = \text{sin}(x) $.",
+        "Çarpım kuralı, $ (u \times v)' = u' \times v + u \times v' $ formülüyle ifade edilir. Bu nedenle, önce $ u(x) $ ve $ v(x) $ fonksiyonlarının türevlerini ayrı ayrı hesaplamamız gerekir.",
+        "İlk fonksiyon $ u(x) = x^2 $, bu fonksiyonun türevi $ u'(x) = 2x $ olur.",
+        "İkinci fonksiyon $ v(x) = \text{sin}(x) $, bu fonksiyonun türevi $ v'(x) = \text{cos}(x) $ olur.",
+        "Şimdi çarpım kuralını uygulayarak türevi hesaplayalım: $ u'(x) \times v(x) + u(x) \times v'(x) = 2x \times \text{sin}(x) + x^2 \times \text{cos}(x) $.",
+        "Sonuç olarak, $ \frac{d}{dx} x^2 \text{sin}(x) = x^2 \text{cos}(x) + 2x \text{sin}(x) $ elde edilir."
       ],
       "concerns": [],
       "provenance": "model",
@@ -22,9 +22,9 @@
   {
     "path": "/api/os/assistant/sessions/1/ask",
     "status": 200,
-    "ms": 5483,
+    "ms": 5131,
     "body": {
-      "answer": "Finalden en az 53.34 almanız gerekiyor. Bu hesaplama, vize ağırlığının %40 olduğu ve dersi 50 ile geçmek için gerekli final notunu bulmak amacıyla yapıldı. (Kullanılan Passage: Vize ağırlığı/puanı ve hedef ders puanından gerekli final notu (deterministik))",
+      "answer": "Finalden en az 53.34 puan almanız gerekir. Bu hesaplama, vize notunuzun 45 puan ve vize ağırlığının %40 olduğu durumda dersi 50 ile geçmek için gerekli final notunu belirler. (Kullanılan Passage: 1)",
       "provenance": "model",
       "citations": [],
       "accessed": [],
@@ -55,14 +55,14 @@
         "required_final",
         "search"
       ],
-      "ms": 5481,
+      "ms": 5129,
       "disclaimer": "Model çıktısı (qwen3:8b, yerel). Hatalı olabilir; doğrulanmış bilgi değildir. Hesap sonuçları (araçlar) deterministiktir; metin modelindir."
     }
   },
   {
     "path": "/api/os/career/postings/compare",
     "status": 200,
-    "ms": 1213,
+    "ms": 1396,
     "body": {
       "requirements": {
         "competencies": [
@@ -204,9 +204,9 @@
   {
     "path": "/api/os/mentor/sessions/1/message",
     "status": 200,
-    "ms": 2106,
+    "ms": 2355,
     "body": {
-      "reply": "Yanal devrilme açısını hesaplamak için önce robotun ağırlık merkezinin iz genişliğine göre konumunu belirlemelisin. Bu amaçla ağırlık merkezinin iz genişliğine olan yatay mesafeyi hesaplamak için hangi geometrik ilişkiyi kullanmalısın?",
+      "reply": "Yanal devrilme açısını hesaplamak için önce robotun ağırlık merkezinin iz genişliğine göre konumunu belirlemelisin. Bu, genellikle ağırlık merkezinin yüksekliği ve iz genişliği ile ilişkilidir. Bu ilişkiyi anlaman için hangi fizik yasasını kullanmalısın?",
       "provenance": "model",
       "session": {
         "id": 1,
@@ -219,13 +219,13 @@
           {
             "role": "user",
             "text": "Nereden başlamalıyım?",
-            "ts": 1796118405.0483024,
+            "ts": 1796127384.8010302,
             "provenance": "user"
           },
           {
             "role": "assistant",
-            "text": "Yanal devrilme açısını hesaplamak için önce robotun ağırlık merkezinin iz genişliğine göre konumunu belirlemelisin. Bu amaçla ağırlık merkezinin iz genişliğine olan yatay mesafeyi hesaplamak için hangi geometrik ilişkiyi kullanmalısın?",
-            "ts": 1796118407.134037,
+            "text": "Yanal devrilme açısını hesaplamak için önce robotun ağırlık merkezinin iz genişliğine göre konumunu belirlemelisin. Bu, genellikle ağırlık merkezinin yüksekliği ve iz genişliği ile ilişkilidir. Bu ilişkiyi anlaman için hangi fizik yasasını kullanmalısın?",
+            "ts": 1796127387.1352408,
             "provenance": "model"
           }
         ],
@@ -242,8 +242,8 @@
           "seed": 4
         },
         "provenance": "user",
-        "created_at": 1796118405.0230427,
-        "updated_at": 1796118407.1342623
+        "created_at": 1796127384.7747238,
+        "updated_at": 1796127387.1354642
       },
       "disclaimer": "Model çıktısı (qwen3:8b, yerel). Hatalı olabilir; doğrulanmış bilgi değildir."
     }

@@ -13,7 +13,7 @@ from fastapi.responses import JSONResponse
 
 from .db import CORE_MODULE, MigrationError, OsDb
 from .entities import PROVENANCE_TR, Entities, EntityError
-from .llm import Llm, LlmUnavailable
+from .llm import Llm, LlmCancelled, LlmUnavailable
 from .platform import CORE_MIGRATIONS, Audit, Config, EventBus, Notifications, SearchIndex
 from .registry import ModuleSpec, OsContext
 from .sandbox import Sandbox, SandboxError
@@ -71,7 +71,9 @@ async def start(ctx: OsContext, app_state) -> None:
             ctx.entities.register(e)
     ctx.sandbox = Sandbox(slots=s.compute_slots, mem_mib=s.compute_mem_mib, default_timeout=s.compute_timeout_s)
     ctx.app_state = app_state
-    ctx.llm = Llm(getattr(app_state, "client", None), getattr(app_state, "translator", None))
+    ctx.llm = Llm(getattr(app_state, "client", None), getattr(app_state, "translator", None),
+                  aging_preemptions=s.llm_aging_preemptions, aging_s=s.llm_aging_s, protected_tokens=s.llm_protected_tokens,
+                  max_total_s=s.llm_max_total_s)
     for m in ctx.modules.values():
         if m.startup:
             r = m.startup(ctx)
@@ -120,6 +122,10 @@ def install(app: FastAPI, ctx: OsContext) -> None:
     @app.exception_handler(DimensionError)
     async def _dim_error(request: Request, exc: DimensionError):
         return err(422, "dimension_mismatch", str(exc))
+
+    @app.exception_handler(LlmCancelled)
+    async def _llm_cancelled(request: Request, exc: LlmCancelled):
+        return err(409, "cancelled", "Model görevi kullanıcı tarafından iptal edildi.")
 
     @app.exception_handler(LlmUnavailable)
     async def _llm_busy(request: Request, exc: LlmUnavailable):
@@ -216,6 +222,81 @@ def install(app: FastAPI, ctx: OsContext) -> None:
         ctx.db.backup(f"pre-import-{module}")
         return ctx.entities.import_(module, doc, actor=actor(request))
 
+    @r.post("/{module}/import-csv")
+    async def import_csv(module: str, request: Request):
+        """v2.0.1: CSV rows -> records of one kind. Lists use ';', objects/arrays of objects use JSON text.
+        Every row is validated first; then one transaction (all or nothing), provenance=imported, backup before."""
+        _module(module)
+        body = await request.json()
+        if not isinstance(body, dict):
+            raise EntityError("invalid_csv", "JSON object expected")
+        kind, text, parent = body.get("kind"), body.get("csv"), body.get("parent") or {}
+        spec = ctx.entities.spec(module, str(kind or ""))
+        if not isinstance(text, str) or not text.strip():
+            raise EntityError("invalid_csv", "csv text required")
+        import csv as _csv
+        import io as _io
+        import json as _json
+        rows = [r for r in _csv.DictReader(_io.StringIO(text.lstrip("\ufeff"))) if any((v or "").strip() for v in r.values())]
+        if not rows or len(rows) > 5000:
+            raise EntityError("invalid_csv", "1..5000 data rows required (first line = column names)")
+        schema = spec.json_schema()
+        props = schema.get("properties", {})
+
+        def ftype(name):
+            p = props.get(name) or {}
+            if "anyOf" in p:
+                p = next((x for x in p["anyOf"] if x.get("type") != "null"), p)
+            if "$ref" in p:
+                return "object"
+            return p.get("type", "string"), p.get("items", {})
+
+        unknown = [c for c in rows[0].keys() if c and c not in props]
+        if unknown:
+            raise EntityError("invalid_csv", f"unknown columns for {kind}: {unknown}", {"allowed": sorted(props)})
+        payloads, errors = [], []
+        for n, row in enumerate(rows, start=2):
+            pl = {k: v for k, v in parent.items() if k in spec.ref_fields}
+            for k, v in row.items():
+                if not k or v is None or str(v).strip() == "":
+                    continue
+                v = str(v).strip()
+                t = ftype(k)
+                typ, items = (t, {}) if isinstance(t, str) else t
+                try:
+                    if typ == "integer":
+                        pl[k] = int(v)
+                    elif typ == "number":
+                        pl[k] = float(v.replace(",", "."))
+                    elif typ == "boolean":
+                        pl[k] = v.lower() in ("1", "true", "evet", "yes", "e", "x")
+                    elif typ == "array" and (items.get("type") == "string" or (items.get("anyOf") or [{}])[0].get("type") == "string"
+                                             or "enum" in items or items.get("type") == "integer"):
+                        parts = [x.strip() for x in v.split(";") if x.strip()]
+                        pl[k] = [int(x) for x in parts] if items.get("type") == "integer" else parts
+                    elif typ in ("array", "object"):
+                        pl[k] = _json.loads(v)
+                    else:
+                        pl[k] = v
+                except ValueError:
+                    errors.append(f"satır {n}: {k} = {v!r} uygun değil ({typ})")
+            payloads.append((n, pl))
+        for n, pl in payloads:
+            try:
+                spec.model.model_validate(pl)
+            except Exception as e:  # noqa: BLE001
+                errors.append(f"satır {n}: {str(e).splitlines()[1] if len(str(e).splitlines()) > 1 else str(e)[:160]}")
+        if errors:
+            raise EntityError("invalid_csv", f"CSV doğrulanamadı; hiçbir satır eklenmedi ({len(errors)} hata)", errors[:30])
+        ctx.db.backup(f"pre-csv-{module}-{kind}")
+        try:
+            with ctx.db.tx() as con:
+                for _, pl in payloads:
+                    ctx.entities.create(module, kind, pl, actor=actor(request), provenance="imported", con=con)
+        except EntityError:
+            raise
+        return {"imported": len(payloads), "kind": kind, "provenance": "imported"}
+
     # ------------------------------------------------ platform services
     @r.get("/search")
     async def search(q: str, limit: int = 20, include_library: bool = True):
@@ -231,6 +312,23 @@ def install(app: FastAPI, ctx: OsContext) -> None:
             except Exception:
                 log.exception("library search failed")
         return {"query": q, "items": hits, "library": lib}
+
+    @r.get("/llm/jobs")
+    async def llm_jobs():
+        """Progress of model calls (v2.0.1): state, tokens, preemptions by live captions, waiting time."""
+        return {"jobs": ctx.llm.list_jobs() if ctx.llm else [], "stats": ctx.llm.stats if ctx.llm else {},
+                "policy": "Canlı altyazı önce gelir; kesilen OS üretimi kaldığı yerden sürer. Uzun bekleyen işe kısa, kesilemez dilimler verilir."}
+
+    @r.post("/llm/jobs/{jid}/cancel")
+    async def llm_cancel(jid: int, request: Request):
+        ok = ctx.llm.cancel(jid) if ctx.llm else False
+        if ok:
+            ctx.audit.record(actor(request), "core", "llm_cancel", entity_id=jid)
+        return {"cancelled": ok}
+
+    @r.get("/sandbox/isolation")
+    async def sandbox_isolation(refresh: bool = False):
+        return await ctx.sandbox.isolation_status(refresh)
 
     @r.get("/audit")
     async def audit(limit: int = 100, module: str | None = None):
