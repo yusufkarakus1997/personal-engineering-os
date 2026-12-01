@@ -1,6 +1,6 @@
 # Personal Engineering OS
 
-**Udemy Local Translator → Local Learning Studio → Personal Engineering OS** · sürüm `2.0.1-rc1` (sürüm adayı)
+**Udemy Local Translator → Local Learning Studio → Personal Engineering OS** · sürüm `2.0.1-rc1` (sürüm adayı) · lisans [MIT](LICENSE)
 
 Tamamen **yerel** çalışan kişisel bir mühendislik çalışma ortamı. İki parçadan oluşur:
 
@@ -255,4 +255,8 @@ Yeni bir oturuma başlarken okuma sırası: `docs/PROJECT_STATE.md` → `docs/V3
 | [templates/import/README.md](templates/import/README.md) | İçe aktarma şablonları |
 
 ## Lisans
-Henüz bir lisans dosyası eklenmedi.
+[MIT](LICENSE) © 2026 Yusuf Karakuş
+
+- **Bağımsızlık:** bu proje Udemy, Alibaba (Qwen) ya da Ollama ile bağlantılı değildir ve onlar tarafından desteklenmez. "Udemy" sahibinin ticari markasıdır.
+- **Model:** depo model ağırlığı içermez. `qwen3:8b` ve Ollama kendi lisanslarına tabidir.
+- **Kullanım koşulları:** araç yalnızca oynatıcının size gösterdiği altyazıyı okur ve erişim korumalarını aşmaz. Kullandığınız platformun koşullarına uymak sizin sorumluluğunuzdadır.

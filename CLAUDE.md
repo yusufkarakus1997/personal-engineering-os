@@ -7,7 +7,7 @@ Personal, fully local EN→TR subtitle translator for Udemy: Chrome MV3 extensio
 - Use the existing `qwen3:8b`. Never `ollama pull`, never delete models.
 - No `sudo`, no system package changes, no system config changes (Ollama service config included).
 - Never enable the systemd unit in `deploy/` without explicit approval.
-- No git push / publishing unless the user asks for it. Remote `origin` = PRIVATE GitHub repo `yusufkarakus1997/personal-engineering-os` (created on the user's request, 2026-12-01). Never change its visibility without being told. Roadmap is tracked there as milestones + `roadmap` issues (V2.1–V3.0).
+- No git push / publishing unless the user asks for it. Remote `origin` = PUBLIC GitHub repo `yusufkarakus1997/personal-engineering-os`, MIT licensed (made public on the user's request, 2026-12-01). Everything committed is public: never commit personal data (`data/`, backups, logs, real transcripts or course content, other projects' details). Roadmap is tracked there as milestones + `roadmap` issues (V2.1–V3.0).
 - Do not bypass video/caption access protections. Only read captions the player shows (DOM, text tracks, transcript panel). Calling Udemy's private `/api-2.0` caption endpoints was deliberately rejected.
 - Do not drive the user's real Udemy session with browser automation (it would send course content off-machine).
 - Mock tests must never be reported as real Udemy tests.
