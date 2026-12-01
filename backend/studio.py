@@ -111,6 +111,7 @@ RATE_RULES = [
     ("/api/os/assistant/", "POST", "model_heavy"),
     ("/api/os/mentor/", "POST", "model_heavy"),
     ("/api/os/venture/questions", "POST", "model_heavy"),
+    ("/api/os/backup/full", "POST", "import"),
     ("/api/os/career/postings/", "POST", "model_heavy"),
     ("/api/os/graph/propose", "POST", "model_heavy"),
     ("/api/os/robotics/exercises/draft", "POST", "model_heavy"),

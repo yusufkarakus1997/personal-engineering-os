@@ -9,6 +9,7 @@
 """
 from __future__ import annotations
 
+import asyncio
 import logging
 import time
 
@@ -37,17 +38,44 @@ class Llm:
         self.stats = {"calls": 0, "failures": 0, "total_ms": 0}
 
     async def json(self, system: str, user: str, schema: dict, *, num_predict: int = 600,
-                   priority: str = "interactive", timeout_s: float = 120.0) -> dict:
+                   priority: str = "interactive", timeout_s: float = 120.0, max_preemptions: int = 30,
+                   max_wait_s: float = 90.0) -> dict:
+        """Every OS call is PREEMPTIBLE: a live-caption request that arrives while it holds the
+        GPU slot cancels it; the call then waits for live idle and retries (V1 notes pattern)."""
         if self.client is None or self.translator is None:
             raise LlmUnavailable("local model is not configured")
-        ticket = Ticket(PRIORITY.get(priority, PRIORITY_PREFETCH))
         t0 = time.perf_counter()
         self.stats["calls"] += 1
+        preempted = 0
+        idle_needed = 1.5 if priority == "interactive" else 10.0
+        give_up_at = time.monotonic() + max_wait_s
         try:
-            r = await self.translator.gate.run(ticket, lambda: self.client.chat(
-                [{"role": "system", "content": system}, {"role": "user", "content": user}],
-                fmt=schema, num_predict=num_predict, num_predict_cap=max(num_predict, 200),
-                deadline_s=timeout_s + 30, timeout_s=timeout_s))
+            while True:
+                ticket = Ticket(PRIORITY.get(priority, PRIORITY_PREFETCH), preemptible=True)
+                try:
+                    r = await self.translator.gate.run(ticket, lambda: self.client.chat(
+                        [{"role": "system", "content": system}, {"role": "user", "content": user}],
+                        fmt=schema, num_predict=num_predict, num_predict_cap=max(num_predict, 200),
+                        deadline_s=timeout_s + 30, timeout_s=timeout_s))
+                    break
+                except asyncio.CancelledError:
+                    if not ticket.preempted:
+                        raise  # the caller went away (e.g. HTTP client disconnected)
+                    task = asyncio.current_task()
+                    if task is not None:
+                        task.uncancel()
+                    preempted += 1
+                    self.stats["preempted"] = self.stats.get("preempted", 0) + 1
+                    while time.time() - (self.translator.last_live_at or 0) < idle_needed:  # let live captions finish
+                        if time.monotonic() > give_up_at:
+                            break
+                        await asyncio.sleep(0.25)
+                    if preempted > max_preemptions or time.monotonic() > give_up_at:
+                        raise LlmUnavailable("Model şu an canlı altyazıya ayrılmış (öncelik altyazıda). Video duraklatıldığında "
+                                             "tekrar deneyin.") from None
+        except LlmUnavailable:
+            self.stats["failures"] += 1
+            raise
         except Exception:
             self.stats["failures"] += 1
             raise

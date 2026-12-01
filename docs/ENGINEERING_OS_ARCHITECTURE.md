@@ -1,6 +1,6 @@
 # Personal Engineering OS — V2 mimarisi
 
-> Durum: Phase 0 tasarımı (2026-12-01). Uygulandıkça güncellenir. Sürüm planı ve durumlar: `docs/ENGINEERING_OS_ROADMAP.md`.
+> Durum: V2.0.0-RC1 ile uygulandı (2026-12-01). Modüller: university, mathlab, robotics, graph, research, hardware, projects, mentor, venture, career, today, assistant. Sürüm planı ve durumlar: `docs/ENGINEERING_OS_ROADMAP.md`.
 
 ## 1. İlke: modüler monolit
 - **Tek süreç:** tek FastAPI backend (`127.0.0.1:17841`) ve tek Studio (`/studio`).

@@ -22,11 +22,28 @@ Personal, fully local EN→TR subtitle translator for Udemy: Chrome MV3 extensio
 - `tests/backend` pytest (fake Ollama via `httpx.MockTransport`; `-m live` = real model), `tests/js` (`node --test`), `tests/e2e` (puppeteer-core + system Chrome + mock player + fake Ollama).
 - `benchmarks/` real GPU measurements → `benchmarks/results/`.
 
+## Engineering OS (v1.1–v2.0)
+- **Konum ve kayıt:** çekirdek `backend/core/`. Modüller `backend/modules/<ad>/` (spec, service/engines, router, module) ve `catalog.py`'deki açık liste. Studio sayfaları `studio/modules/*.js` (`window.Studio` API'si; null güvenliği için `S.fill/S.add`).
+- **Veri:** ayrı DB `data/engineering_os.sqlite3`; V1 `library.sqlite3` buna bağlı değildir.
+  - Yayınlanmış migration değiştirilmez; yeni sürüm ekleyin ve `tests/backend/eos/migration_checksums.json`'a yazın.
+  - Yönetim: `./os_db.sh`.
+- **Hesap ve kod çalıştırma:**
+  - Sayısal sonuçlar deterministik koddan gelir. Ağır hesaplar `ctx.sandbox.run("math.*|control.*|sim.*")` ile yapılır.
+  - Kullanıcı ifadeleri yalnızca `mathlab/parser.py` ile işlenir; `eval`, `sympify` ve `parse_expr` yasaktır.
+  - Kullanıcı kodu yalnızca açık eylemle `run_user_code` ile çalışır.
+- **Model çağrıları:**
+  - Hepsi `ctx.llm.json` üzerinden: önalımlı, altyazı önce.
+  - Çıktı `provenance=model` etiketlidir; kullanıcı metni `as_data` ile sarılır.
+  - Yeni model yolu `RATE_RULES`'a `model_heavy` olarak eklenir.
+- **ROS 2:** yalnızca `sim_ws/` (ayrı domain, keşif yalnızca localhost). Gerçek robot ve donanım komutu yoktur.
+
 ## Commands
 ```bash
 ./install.sh [--e2e]     # .venv + token (+ puppeteer-core)
 ./start.sh / ./stop.sh   # backend on 127.0.0.1:17841 (8765 is taken by another app)
 ./test.sh [--quick|--no-live|--no-e2e|--real-e2e]
+./os_db.sh status|backup|rollback MODULE VERSION [--yes]
+ULT_ROS_TESTS=1 .venv/bin/python -m pytest -p anyio -m ros   # gerçek colcon build + ROS 2 çalıştırması
 ./benchmark.sh [--cold] [--ctx-sweep] [--probe]
 ```
 - Always `unset PYTHONPATH` (the shell sources ROS 2 Jazzy, whose pytest plugins break pytest). Scripts already do this; for ad-hoc runs use `env -u PYTHONPATH .venv/bin/python ...` and `-p anyio` with `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1`.

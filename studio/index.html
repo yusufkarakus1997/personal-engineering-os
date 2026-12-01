@@ -3,55 +3,63 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Local Learning Studio</title>
+  <title>Personal Engineering OS</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="/studio/app.css">
 </head>
 <body>
   <div class="shell">
     <nav class="side" id="side" aria-label="Bölümler">
-      <div class="brand"><span class="logo">◆</span> Learning Studio <small id="ver"></small></div>
-      <a href="#/overview" data-r="overview">Ana panel</a>
-      <div class="grp">Öğren</div>
-      <a href="#/library" data-r="library">Kurs kütüphanesi</a>
-      <a href="#/ask" data-r="ask">Soru-cevap</a>
-      <a href="#/documents" data-r="documents">Belgeler</a>
-      <a href="#/review" data-r="review">Günlük tekrar</a>
-      <a href="#/cards" data-r="cards">Kartlar</a>
-      <a href="#/quiz" data-r="quiz">Quiz merkezi</a>
-      <a href="#/analytics" data-r="analytics">Öğrenme analizi</a>
-      <a href="#/glossary" data-r="glossary">Terim sözlüğü</a>
+      <div class="brand"><span class="logo">◆</span> Engineering OS <small id="ver"></small></div>
+      <a href="#/today" data-r="today">Bugün</a>
+      <a href="#/tasks" data-r="tasks">Günlük görevler</a>
+      <a href="#/assistant" data-r="assistant">AI asistan</a>
+      <div class="grp">Öğrenme</div>
+      <a href="#/overview" data-r="overview">Eğitim merkezi</a>
+      <a class="sub" href="#/library" data-r="library">Kurs kütüphanesi</a>
+      <a class="sub" href="#/review" data-r="review">Günlük tekrar</a>
+      <a class="sub" href="#/cards" data-r="cards">Kartlar</a>
+      <a class="sub" href="#/quiz" data-r="quiz">Quiz merkezi</a>
+      <a class="sub" href="#/analytics" data-r="analytics">Öğrenme analizi</a>
+      <a class="sub" href="#/glossary" data-r="glossary">Terim sözlüğü</a>
+      <a href="#/knowledge" data-r="knowledge">Bilgi kütüphanesi</a>
+      <a class="sub" href="#/ask" data-r="ask">Soru-cevap</a>
+      <a class="sub" href="#/documents" data-r="documents">Belgeler</a>
+      <a href="#/graph" data-r="graph">Bilgi grafiği</a>
       <div class="grp">Akademik</div>
       <a href="#/university" data-r="university">Üniversite</a>
       <a href="#/exams" data-r="exams">Sınav merkezi</a>
       <a href="#/math" data-r="math">Matematik laboratuvarı</a>
       <a href="#/robotics" data-r="robotics">Robotik laboratuvarı</a>
-      <div class="grp">Bilgi</div>
-      <a href="#/graph" data-r="graph">Bilgi grafiği</a>
       <a href="#/research" data-r="research">Akademik araştırma</a>
       <a href="#/mentor" data-r="mentor">Mühendislik mentoru</a>
       <div class="grp">Proje ve kariyer</div>
-      <a href="#/projects" data-r="projects">Proje merkezi</a>
       <a href="#/hardware" data-r="hardware">Donanım envanteri</a>
+      <a href="#/projects" data-r="projects">Proje merkezi</a>
       <a href="#/venture" data-r="venture">Girişimcilik</a>
       <a href="#/career" data-r="career">Kariyer</a>
       <a href="#/portfolio" data-r="portfolio">Portföy</a>
       <div class="grp">Sistem</div>
-      <a href="#/system" data-r="system">Kaynak izleme</a>
-      <a href="#/jobs" data-r="jobs">İşler ve kuyruk</a>
+      <a href="#/resources" data-r="resources">Sistem kaynakları</a>
+      <a class="sub" href="#/system" data-r="system">Model ve GPU</a>
+      <a href="#/queue" data-r="queue">İş kuyruğu</a>
+      <a class="sub" href="#/jobs" data-r="jobs">Ders notu işleri</a>
+      <a href="#/audit" data-r="audit">Güvenlik</a>
+      <a class="sub" href="#/security" data-r="security">Erişim ve hız sınırları</a>
       <a href="#/settings" data-r="settings">Ayarlar</a>
-      <a href="#/security" data-r="security">Güvenlik</a>
-      <a href="#/debug" data-r="debug">Teşhis</a>
+      <a href="#/backup" data-r="backup">Yedekleme</a>
+      <a class="sub" href="#/debug" data-r="debug">Teşhis</a>
     </nav>
     <div class="main">
       <header class="top">
         <button class="icon" id="menu" aria-label="Menü">☰</button>
-        <h1 id="title">Local Learning Studio</h1>
+        <h1 id="title">Personal Engineering OS</h1>
+        <a class="chip" id="bell" href="#/notifications">Bildirim</a>
         <span class="chip" id="health">…</span>
         <button class="icon" id="theme" title="Açık/koyu tema" aria-label="Tema">◐</button>
       </header>
       <main id="view" tabindex="-1"></main>
-      <footer class="foot">Tamamen yerel · 127.0.0.1 · veriler bu bilgisayarda (<code>data/</code>)</footer>
+      <footer class="foot">Personal Engineering OS (Local Learning Studio) · tamamen yerel · 127.0.0.1 · veriler bu bilgisayarda (<code>data/</code>)</footer>
     </div>
   </div>
   <script src="/studio/app.js"></script>
@@ -64,5 +72,6 @@
   <script src="/studio/modules/venture.js"></script>
   <script src="/studio/modules/career.js"></script>
   <script src="/studio/modules/robotics.js"></script>
+  <script src="/studio/modules/os.js"></script>
 </body>
 </html>

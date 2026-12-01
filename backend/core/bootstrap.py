@@ -13,7 +13,7 @@ from fastapi.responses import JSONResponse
 
 from .db import CORE_MODULE, MigrationError, OsDb
 from .entities import PROVENANCE_TR, Entities, EntityError
-from .llm import Llm
+from .llm import Llm, LlmUnavailable
 from .platform import CORE_MIGRATIONS, Audit, Config, EventBus, Notifications, SearchIndex
 from .registry import ModuleSpec, OsContext
 from .sandbox import Sandbox, SandboxError
@@ -121,6 +121,10 @@ def install(app: FastAPI, ctx: OsContext) -> None:
     async def _dim_error(request: Request, exc: DimensionError):
         return err(422, "dimension_mismatch", str(exc))
 
+    @app.exception_handler(LlmUnavailable)
+    async def _llm_busy(request: Request, exc: LlmUnavailable):
+        return err(503, "model_busy", str(exc))
+
     @app.exception_handler(MigrationError)
     async def _mig_error(request: Request, exc: MigrationError):
         return err(500, "migration_error", str(exc))
@@ -158,10 +162,15 @@ def install(app: FastAPI, ctx: OsContext) -> None:
         for f in spec.ref_fields:
             v = request.query_params.get(f)
             if v is not None:
-                filters[f] = None if v in ("", "null") else int(v)
+                if v in ("", "null"):
+                    filters[f] = None
+                elif v.isdigit() and len(v) < 16:
+                    filters[f] = int(v)
+                else:
+                    raise EntityError("invalid_filter", f"{f} must be an integer id")
         if "provenance" in request.query_params:
             filters["provenance"] = request.query_params["provenance"]
-        return {"items": ctx.entities.list(module, kind, filters=filters, limit=limit, offset=offset)}
+        return {"items": ctx.entities.list(module, kind, filters=filters, limit=max(1, min(limit, 5000)), offset=max(0, offset))}
 
     @r.post("/{module}/e/{kind}")
     async def create_entity(module: str, kind: str, request: Request):
@@ -296,6 +305,22 @@ def install(app: FastAPI, ctx: OsContext) -> None:
                              "restore_dry_run": "./backup.sh --restore backups/<dosya>",
                              "restore": "./backup.sh --restore backups/<dosya> --yes",
                              "os_rollback": "./os_db.sh rollback <modül> <sürüm>"}}
+
+    @r.post("/backup/full")
+    async def full_backup(request: Request):
+        """User-initiated full snapshot via ./backup.sh (code + consistent DB copies). Restore stays CLI-only."""
+        import subprocess
+        env = {k: v for k, v in os.environ.items() if k != "PYTHONPATH"}
+        try:
+            proc = await asyncio.to_thread(subprocess.run, ["bash", str(PROJECT_ROOT / "backup.sh"), "studio"], cwd=str(PROJECT_ROOT),
+                                           env=env, capture_output=True, text=True, timeout=300)
+        except subprocess.TimeoutExpired:
+            return err(504, "backup_timeout", "yedek 300 sn içinde bitmedi")
+        tail = [ln for ln in (proc.stdout or "").splitlines() if ln.strip()][-3:]
+        ctx.audit.record(actor(request), "core", "full_backup", summary=tail[-1][:150] if tail else "")
+        if proc.returncode != 0:
+            return err(500, "backup_failed", (proc.stderr or "backup.sh başarısız")[-300:])
+        return {"ok": True, "output": tail}
 
     app.include_router(r)
     for m in ctx.modules.values():

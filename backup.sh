@@ -24,7 +24,9 @@ PY=python3
 # (./install.sh --asr), test audio (tools/fetch_test_audio.py).
 EXCLUDES=(--exclude=./.venv --exclude=./tests/e2e/node_modules --exclude=./backups --exclude=./logs --exclude=./run
           --exclude='*/__pycache__' --exclude=./.pytest_cache --exclude='./data/*.sqlite3' --exclude='./data/*.sqlite3-*'
-          --exclude=./models --exclude=./tests/audio/fixtures --exclude=./tests/e2e/results)
+          --exclude=./models --exclude=./tests/audio/fixtures --exclude=./tests/e2e/results
+          --exclude=./data/os_backups --exclude=./sim_ws/build --exclude=./sim_ws/install --exclude=./sim_ws/log --exclude=./sim_ws/runs
+          --exclude='./tests/backend/eos/_tmp_*')
 
 # v1.0 security: an archive is checked BEFORE anything is extracted (only regular files and
 # directories, relative paths, no "..", no links/devices) and extracted with tarfile's "data"

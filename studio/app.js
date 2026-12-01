@@ -39,7 +39,8 @@
     if (opts.body !== undefined) { init.headers['Content-Type'] = 'application/json'; init.body = JSON.stringify(opts.body); }
     const r = await fetch(path, init);
     const ct = r.headers.get('content-type') || '';
-    const data = ct.includes('json') ? await r.json().catch(() => null) : await r.text();
+    const data = ct.includes('json') ? await r.json().catch((e) => { if (init.signal.aborted) throw e; return null; }) : await r.text();
+    if (init.signal.aborted) throw new DOMException('navigation changed', 'AbortError');
     if (!r.ok) {
       const e = new ApiError((data && data.error && data.error.message) || `HTTP ${r.status}`);
       e.status = r.status; e.code = data && data.error && data.error.code; e.details = data && data.error && data.error.details;
@@ -67,10 +68,12 @@
     return h('div', { class: 'tablewrap' }, h('table', {}, h('thead', {}, h('tr', {}, cols.map((c) => h('th', { text: c })))),
       h('tbody', {}, rows.map((r) => h('tr', {}, r.map((c) => h('td', {}, c)))))));
   }
+  let navSeq = 0;
   async function guard(fn) {
+    const seq = navSeq;
     view.replaceChildren(loading());
     try { await fn(); } catch (e) {
-      if (e.status === 401 || e.name === 'AbortError') return;
+      if (e.status === 401 || e.name === 'AbortError' || seq !== navSeq) return; // a newer page owns the view
       view.replaceChildren(state(`Hata: ${e.message}`, true));
     }
   }
@@ -613,13 +616,14 @@
     cards: 'Kartlar', quiz: 'Quiz merkezi', analytics: 'Öğrenme analizi', glossary: 'Terim sözlüğü', system: 'Kaynak izleme', jobs: 'İşler ve kuyruk',
     settings: 'Ayarlar', security: 'Güvenlik', debug: 'Teşhis' };
   function route() {
+    navSeq += 1;
     navCtl.abort();
     navCtl = new AbortController();
     clearInterval(sysTimer);
     while (leaveHooks.length) { try { leaveHooks.pop()(); } catch (_) { /* ignore */ } }
     document.body.classList.remove('nav');
-    const [name, a, b] = (location.hash.replace(/^#\//, '') || 'overview').split('/');
-    const page = pages[name] ? name : 'overview';
+    const [name, a, b] = (location.hash.replace(/^#\//, '') || 'today').split('/');
+    const page = pages[name] ? name : (pages.today ? 'today' : 'overview');
     document.getElementById('title').textContent = TITLES[page] || TITLES_EXTRA[page] || page;
     document.querySelectorAll('.side a').forEach((x) => x.classList.toggle('on', x.dataset.r === (page === 'lesson' ? 'library' : page)));
     window.scrollTo(0, 0);

@@ -9,7 +9,7 @@ COMPETENCIES = {
     "ros2": ("ROS 2", ["ros", "ros2", "ros 2", "rclpy", "rclcpp", "nav2", "gazebo", "launch", "tf2", "colcon", "moveit"]),
     "cpp": ("C++", ["c++", "cpp", "rclcpp", "stl", "cmake"]),
     "python": ("Python", ["python", "numpy", "rclpy", "pandas", "pytest"]),
-    "embedded": ("Embedded systems", ["embedded", "gömülü", "microcontroller", "mikrodenetleyici", "stm32", "arduino", "esp32", "freertos", "uart", "i2c", "spi", "can", "pwm", "firmware"]),
+    "embedded": ("Embedded systems", ["embedded", "gömülü", "microcontroller", "mikrodenetleyici", "stm32", "arduino", "esp32", "freertos", "uart", "i2c", "spi", "can bus", "canbus", "can-bus", "pwm", "firmware"]),
     "linux": ("Linux", ["linux", "ubuntu", "bash", "systemd", "kernel", "shell"]),
     "math": ("Matematik", ["math", "matematik", "lineer cebir", "linear algebra", "calculus", "kalkülüs", "diferansiyel", "differential", "olasılık", "probability", "istatistik", "statistics", "integral", "türev", "laplace", "fourier"]),
     "control": ("Kontrol teorisi", ["control", "kontrol", "pid", "transfer", "bode", "nyquist", "state-space", "durum uzayı", "lqr", "mpc", "stability", "kararlılık"]),
@@ -35,7 +35,8 @@ NOTE = ("Kanıt puanı bir tahmindir: kayıtlı çalışmalarınızdan şeffaf b
 
 def matches(text: str, comp: str) -> bool:
     t = f" {str(text or '').lower()} "
-    return any(re.search(rf"(?<![\w+]){re.escape(k)}(?![\w+])", t) for k in COMPETENCIES[comp][1])
+    # word-bounded, but a version number may follow (C++17, python3, ros2)
+    return any(re.search(rf"(?<![\w+]){re.escape(k)}(?![A-Za-z_+])", t) for k in COMPETENCIES[comp][1])
 
 
 def collect(ctx) -> dict:

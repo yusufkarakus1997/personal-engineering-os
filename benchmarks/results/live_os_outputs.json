@@ -1,0 +1,251 @@
+[
+  {
+    "path": "/api/os/mathlab/explain",
+    "status": 200,
+    "ms": 8331,
+    "body": {
+      "mode": "explain",
+      "steps": [
+        "İlk olarak, verilen fonksiyonun türevini almak için çarpım kuralını kullanmalıyız. Fonksiyon, iki fonksiyonun çarpımından oluşmaktadır: $ u(x) = x^2 $ ve $ v(x) = \text{sin}(x) $.",
+        "Çarpım kuralı, iki fonksiyonun çarpımının türevini bulmak için şu formülü kullanırız: $ (u \times v)' = u' \times v + u \times v' $.",
+        "Şimdi $ u(x) = x^2 $ ve $ v(x) = \text{sin}(x) $ için türevlerini bulalım: $ u'(x) = 2x $ ve $ v'(x) = \text{cos}(x) $.",
+        "Bu türevleri çarpım kuralına uygulayalım: $ (x^2)' \times \text{sin}(x) + x^2 \times (\text{sin}(x))' $.",
+        "Sonuç olarak: $ 2x \times \text{sin}(x) + x^2 \times \text{cos}(x) $.",
+        "Bu ifadeyi düzenlersek: $ x^2 \text{cos}(x) + 2x \text{sin}(x) $, bu da verilen sonuçla örtüşmektedir."
+      ],
+      "concerns": [],
+      "provenance": "model",
+      "disclaimer": "Model çıktısı (qwen3:8b, yerel). Hatalı olabilir; doğrulanmış bilgi değildir. Sonuç deterministik hesaptan gelir; açıklama onu değiştirmez.",
+      "empty": false
+    }
+  },
+  {
+    "path": "/api/os/assistant/sessions/1/ask",
+    "status": 200,
+    "ms": 5483,
+    "body": {
+      "answer": "Finalden en az 53.34 almanız gerekiyor. Bu hesaplama, vize ağırlığının %40 olduğu ve dersi 50 ile geçmek için gerekli final notunu bulmak amacıyla yapıldı. (Kullanılan Passage: Vize ağırlığı/puanı ve hedef ders puanından gerekli final notu (deterministik))",
+      "provenance": "model",
+      "citations": [],
+      "accessed": [],
+      "tool_calls": [
+        {
+          "tool": "required_final",
+          "args": {
+            "midterm_weight": 40.0,
+            "midterm_score": 45.0,
+            "target": 50.0,
+            "final_min": null
+          },
+          "ok": true,
+          "result": {
+            "needed_final": 53.34,
+            "achievable": true,
+            "binding": "average",
+            "formula": "gerekli final = (hedef − mevcut katkı) × 100 / final ağırlığı = (50.0 − 18.0) × 100 / 60.0"
+          },
+          "provenance": "computed"
+        }
+      ],
+      "context": "university",
+      "allowed_tools": [
+        "exam_plan",
+        "gpa",
+        "math",
+        "required_final",
+        "search"
+      ],
+      "ms": 5481,
+      "disclaimer": "Model çıktısı (qwen3:8b, yerel). Hatalı olabilir; doğrulanmış bilgi değildir. Hesap sonuçları (araçlar) deterministiktir; metin modelindir."
+    }
+  },
+  {
+    "path": "/api/os/career/postings/compare",
+    "status": 200,
+    "ms": 1213,
+    "body": {
+      "requirements": {
+        "competencies": [
+          "ros2",
+          "cpp",
+          "python",
+          "slam",
+          "fusion",
+          "system_design"
+        ],
+        "skills": [
+          "docker",
+          "git",
+          "cuda",
+          "nav2",
+          "gazebo"
+        ]
+      },
+      "model_requirements": [
+        "C++17",
+        "Python",
+        "Nav2",
+        "Gazebo simulation experience",
+        "Kalman filter or EKF based localization",
+        "Git and Docker"
+      ],
+      "model_dropped_not_in_posting": 0,
+      "rows": [
+        {
+          "competency": "ros2",
+          "label": "ROS 2",
+          "evidence_score": 0.0,
+          "status": "eksik",
+          "assisted": 0,
+          "self_level": null
+        },
+        {
+          "competency": "cpp",
+          "label": "C++",
+          "evidence_score": 0.0,
+          "status": "eksik",
+          "assisted": 0,
+          "self_level": null
+        },
+        {
+          "competency": "python",
+          "label": "Python",
+          "evidence_score": 0.0,
+          "status": "eksik",
+          "assisted": 0,
+          "self_level": null
+        },
+        {
+          "competency": "slam",
+          "label": "SLAM",
+          "evidence_score": 0.0,
+          "status": "eksik",
+          "assisted": 0,
+          "self_level": null
+        },
+        {
+          "competency": "fusion",
+          "label": "Sensor fusion",
+          "evidence_score": 0.0,
+          "status": "eksik",
+          "assisted": 0,
+          "self_level": null
+        },
+        {
+          "competency": "system_design",
+          "label": "System design",
+          "evidence_score": 0.0,
+          "status": "eksik",
+          "assisted": 0,
+          "self_level": null
+        }
+      ],
+      "unmatched_skills": [
+        "docker",
+        "git",
+        "cuda",
+        "nav2",
+        "gazebo"
+      ],
+      "plan": [
+        {
+          "competency": "ROS 2",
+          "why": "kanıt puanı 0.0 (eksik)",
+          "steps": [
+            "Robotik → ROS 2 sekmesi: izole çalışma alanını derleyip çalıştırın",
+            "Mentor → Mülakat: ROS 2 developer"
+          ]
+        },
+        {
+          "competency": "C++",
+          "why": "kanıt puanı 0.0 (eksik)",
+          "steps": [
+            "Mentor → Kod analizi (C++ projeniz)",
+            "Kendi C++ ROS 2 düğümünüz için Proje merkezi kaydı"
+          ]
+        },
+        {
+          "competency": "Python",
+          "why": "kanıt puanı 0.0 (eksik)",
+          "steps": [
+            "Robotik alıştırmaları (Python)",
+            "Mentor → Kod analizi (kendi projeniz)"
+          ]
+        },
+        {
+          "competency": "SLAM",
+          "why": "kanıt puanı 0.0 (eksik)",
+          "steps": [
+            "Robotik → Kestirim/haritalama senaryoları",
+            "Bilgi grafiği → SLAM için öğrenme yolu"
+          ]
+        },
+        {
+          "competency": "Sensor fusion",
+          "why": "kanıt puanı 0.0 (eksik)",
+          "steps": [
+            "Robotik → Alıştırma: EKF",
+            "Matematik laboratuvarı → Kalman/EKF",
+            "Bilgi grafiği → Kalman filtresi öğrenme yolu"
+          ]
+        },
+        {
+          "competency": "System design",
+          "why": "kanıt puanı 0.0 (eksik)",
+          "steps": [
+            "Proje merkezi → Gereksinim ve mimari kayıtları",
+            "Mentor → Rubrik: sistem mimarisi"
+          ]
+        }
+      ],
+      "note": "Kanıt puanı bir tahmindir: kayıtlı çalışmalarınızdan şeffaf bir formülle hesaplanır (izleme süresi sayılmaz). Mühendislik yeterliliği, diploma ya da sertifika değildir. Karşılaştırma ilan metnindeki anahtar kelimelere dayanır; başvuru veya paylaşım yapılmaz."
+    }
+  },
+  {
+    "path": "/api/os/mentor/sessions/1/message",
+    "status": 200,
+    "ms": 2106,
+    "body": {
+      "reply": "Yanal devrilme açısını hesaplamak için önce robotun ağırlık merkezinin iz genişliğine göre konumunu belirlemelisin. Bu amaçla ağırlık merkezinin iz genişliğine olan yatay mesafeyi hesaplamak için hangi geometrik ilişkiyi kullanmalısın?",
+      "provenance": "model",
+      "session": {
+        "id": 1,
+        "title": "Yanal devrilme açısı",
+        "mode": "challenge",
+        "topic": "Yanal devrilme açısı",
+        "context": "general",
+        "rubric": "safety",
+        "messages": [
+          {
+            "role": "user",
+            "text": "Nereden başlamalıyım?",
+            "ts": 1796118405.0483024,
+            "provenance": "user"
+          },
+          {
+            "role": "assistant",
+            "text": "Yanal devrilme açısını hesaplamak için önce robotun ağırlık merkezinin iz genişliğine göre konumunu belirlemelisin. Bu amaçla ağırlık merkezinin iz genişliğine olan yatay mesafeyi hesaplamak için hangi geometrik ilişkiyi kullanmalısın?",
+            "ts": 1796118407.134037,
+            "provenance": "model"
+          }
+        ],
+        "hints_used": 1,
+        "assistant_messages": 1,
+        "solution_shown": false,
+        "status": "active",
+        "task": {
+          "kind": "tipping",
+          "title": "Yanal devrilme açısı",
+          "text": "Ağırlık merkezi yüksekliği 0.4 m, iz genişliği 0.6 m olan robotun statik yanal devrilme açısını derece cinsinden bulun.",
+          "ask": "Statik yanal devrilme açısı, derece",
+          "unit": "deg",
+          "seed": 4
+        },
+        "provenance": "user",
+        "created_at": 1796118405.0230427,
+        "updated_at": 1796118407.1342623
+      },
+      "disclaimer": "Model çıktısı (qwen3:8b, yerel). Hatalı olabilir; doğrulanmış bilgi değildir."
+    }
+  }
+]

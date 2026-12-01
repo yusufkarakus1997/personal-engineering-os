@@ -1,4 +1,7 @@
 {
+ "assistant": {
+  "1": "70ea3f19c19304d6"
+ },
  "career": {
   "1": "ab4a067cc1192a37"
  },
@@ -25,6 +28,9 @@
  },
  "robotics": {
   "1": "ffa7e4837a154345"
+ },
+ "today": {
+  "1": "c023424cc97d63c7"
  },
  "university": {
   "1": "c12cd0a3094af7b4"

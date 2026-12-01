@@ -1388,7 +1388,7 @@ S.studio_os_university = async () => {
     const planText = await page.$eval('#view', (e) => e.textContent);
     expect(/MAT102/.test(planText) && /SENARYO/.test(planText), 'plan output missing', planText.slice(0, 300));
     await page.evaluate((x) => { location.hash = `#/university/${x}/overview`; }, p);
-    await page.waitForFunction(() => /GNO/.test(document.getElementById('view').textContent), { timeout: 10000, polling: 200 });
+    await page.waitForFunction(() => document.querySelector('#view .big') && /GNO \(hesaplandı\)/.test(document.getElementById('view').textContent), { timeout: 10000, polling: 200 });
     const gpa = await page.$eval('#view .big', (e) => e.textContent);
     expect(gpa === '3', 'GPA card shows the computed CGPA', gpa);
     await page.evaluate(() => { location.hash = '#/exams'; });
@@ -1455,6 +1455,34 @@ S.studio_os_work = async () => {
     const still = await page.evaluate(() => /E2E sentetik robot/.test(document.getElementById('view').textContent) && !/Kanıt puanı/.test(document.getElementById('view').textContent));
     expect(still, 'a previous page rendered over the current one');
     return { fast_nav_ok: still };
+  });
+};
+
+S.studio_os_v2 = async () => {
+  // V2.0: the 22-section navigation, Today, tasks, assistant, knowledge hub, system pages, XSS safety
+  const prog = await backendPost('/api/os/university/e/program', { title: 'E2E program' });
+  const c = await backendPost('/api/os/university/e/course', { title: '<img src=x onerror="window.__xss=1">', program_id: prog.id, code: 'XSS101' });
+  const soon = new Date(Date.now() + 2 * 864e5).toISOString().slice(0, 10);
+  await backendPost('/api/os/university/e/exam', { title: '<script>window.__xss=2</script>Vize', course_id: c.id, kind: 'midterm', date: soon, weight: 40 });
+  const routes = ['today', 'tasks/day', 'tasks/week', 'tasks/month', 'assistant', 'knowledge', 'resources', 'queue', 'audit', 'notifications', 'backup', 'exams', 'university'];
+  return studioVisit(routes, async (page) => {
+    const nav = await page.evaluate(() => ({ main: document.querySelectorAll('.side a:not(.sub)').length, sub: document.querySelectorAll('.side a.sub').length }));
+    expect(nav.main === 22, 'navigation must have 22 main sections', nav);
+    await page.evaluate(() => { location.hash = '#/today'; });
+    await page.waitForFunction(() => /Günün önerileri/.test(document.getElementById('view').textContent), { timeout: 10000, polling: 200 });
+    await page.evaluate(() => [...document.querySelectorAll('#view button')].find((b) => b.textContent === 'Göreve ekle').click());
+    await page.waitForFunction(() => /görevde/.test(document.getElementById('view').textContent), { timeout: 10000, polling: 200 });
+    await page.evaluate(() => { location.hash = '#/knowledge'; });
+    await page.waitForSelector('#view input[type=search]');
+    await page.type('#view input[type=search]', 'Vize');
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(() => /Engineering OS kayıtları \(\d+\)/.test(document.getElementById('view').textContent), { timeout: 10000, polling: 200 });
+    await page.evaluate(() => { location.hash = '#/university'; });
+    await page.waitForFunction(() => /GNO/.test(document.getElementById('view').textContent), { timeout: 10000, polling: 200 });
+    const xss = await page.evaluate(() => ({ flag: window.__xss || 0, imgs: document.querySelectorAll('#view img').length, scripts: document.querySelectorAll('#view script').length }));
+    expect(xss.flag === 0 && xss.imgs === 0 && xss.scripts === 0, 'stored XSS payload executed or rendered as HTML', xss);
+    const bell = await page.$eval('#bell', (e) => e.textContent);
+    return { nav, xss, bell };
   });
 };
 

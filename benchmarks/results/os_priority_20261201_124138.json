@@ -1,0 +1,85 @@
+{
+ "started": "2026-12-01 12:40:05",
+ "model": "qwen3:8b",
+ "note": "gerçek qwen3:8b; geçici veri dizini; sentetik cümleler",
+ "baseline_live_ms": {
+  "p50": 921.5,
+  "p95": 1010,
+  "max": 1010,
+  "n": 10,
+  "all": [
+   988,
+   936,
+   908,
+   894,
+   945,
+   918,
+   1010,
+   781,
+   912,
+   925
+  ]
+ },
+ "loaded_live_ms": {
+  "p50": 1017.0,
+  "p95": 1193,
+  "max": 1193,
+  "n": 10,
+  "all": [
+   1018,
+   1064,
+   971,
+   980,
+   993,
+   962,
+   1050,
+   1016,
+   1070,
+   1193
+  ]
+ },
+ "os_work_during_load": {
+  "model_calls": 6,
+  "errors": 0,
+  "compute": 32,
+  "sims": 8,
+  "model_calls_while_captions_ran": 0,
+  "first_os_call_done_after_captions_stopped_s": 21.9,
+  "model_calls_in_next_20s": 5
+ },
+ "gate_preemptions": 10,
+ "llm_stats": {
+  "calls": 8,
+  "failures": 0,
+  "total_ms": 72237,
+  "preempted": 10
+ },
+ "sandbox": {
+  "slots": 1,
+  "mem_limit_mib": 2048,
+  "default_timeout_s": 20.0,
+  "workers_alive": 1,
+  "worker_pids": [
+   1901832
+  ],
+  "runs": 40,
+  "errors": 0,
+  "timeouts": 0,
+  "crashes": 0,
+  "busy": 0,
+  "total_ms": 65232,
+  "usercode_runs": 0
+ },
+ "resources_baseline": {
+  "load1_max": 3.08,
+  "backend_rss_mib_max": 103,
+  "gpu_mem_mib_max": 6323
+ },
+ "resources_loaded": {
+  "load1_max": 7.39,
+  "backend_rss_mib_max": 104,
+  "worker_rss_mib_max": 117,
+  "gpu_mem_mib_max": 6407,
+  "gpu_temp_c_max": 69
+ }
+}

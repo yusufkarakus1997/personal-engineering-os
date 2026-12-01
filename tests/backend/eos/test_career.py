@@ -15,6 +15,8 @@ pytestmark = pytest.mark.anyio
 def test_keyword_matching_is_word_bounded():
     assert C.matches("ROS 2 Nav2 ile otonom sürüş", "ros2") and C.matches("EKF ile sensör füzyonu", "fusion")
     assert not C.matches("broscience", "ros2") and not C.matches("c++", "python")
+    assert C.matches("C++17 and python3", "cpp") and C.matches("python3", "python")  # versions allowed (found by the live test)
+    assert not C.matches("we can help", "embedded") and C.matches("CAN bus", "embedded")
     req = C.posting_requirements("We need C++, ROS 2, Docker and CUDA experience; Kalman filter knowledge is a plus.")
     assert {"cpp", "ros2", "fusion"} <= set(req["competencies"]) and {"docker", "cuda"} <= set(req["skills"])
 

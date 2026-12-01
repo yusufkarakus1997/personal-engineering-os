@@ -19,7 +19,7 @@
 | V1.7 | Hardware and Project Management | IMPLEMENTED | `V1_7_0_RELEASE_REPORT.md` | Gerçek envanter (CSV) ve bir proje kaydı; hesapların ölçümle karşılaştırılması |
 | V1.8 | Engineering Entrepreneurship Lab | IMPLEMENTED | `V1_8_0_RELEASE_REPORT.md` | Gerçek problem ve BOM verisi; bağımsız tabloyla karşılaştırma |
 | V1.9 | Career and Engineering Portfolio | IMPLEMENTED | `V1_9_0_RELEASE_REPORT.md` | Profil, portföy, gerçek ilan karşılaştırması |
-| V2.0 | Unified Personal Engineering OS | PLANNED | | |
+| V2.0 | Unified Personal Engineering OS | **RC1** | `V2_0_0_RELEASE_REPORT.md` | 1 hafta gerçek kullanım; V1.0 platform doğrulamaları; sandbox ağ yalıtımı kararı (BLOCKED, sudo) |
 
 ## Devam etmek için (yeni oturum)
 1. `docs/PROJECT_STATE.md` → bu dosya → ilgili sürüm raporu.

@@ -2,6 +2,26 @@
 
 Biçim: [Keep a Changelog](https://keepachangelog.com/tr-TR/1.1.0/). Sürüm raporları: `docs/releases/`.
 
+## [2.0.0-rc1] — 2026-12-01 — Unified Personal Engineering OS (sürüm adayı)
+Final değil: gerçek ortam doğrulamaları MANUAL_REQUIRED. Raporlar: `docs/releases/V2_0_0_RELEASE_REPORT.md`, `ENGINEERING_OS_V2_FINAL_REPORT.md`.
+### Eklendi
+- **Bugün:** gerekçeli günlük öneriler (düzenlenebilir öncelik ağırlıkları, süre bütçesi), bildirimler.
+- **Günlük görevler:** 5 durum, günlük/haftalık/aylık raporlar; kullanıcı işi ve AI işi ayrı.
+- **AI asistan:**
+  - 8 bağlam; bağlam yalıtımı
+  - erişilen verilerin ve araç çağrılarının listesi
+  - izinli, şema doğrulamalı deterministik araçlar (kabuk, dosya, ağ ve robot aracı yok)
+- **Studio, 22 bölüm:** birleşik arama, sistem kaynakları, iş kuyruğu, güvenlik ve denetim, bildirimler, yedekleme (tam yedek ve OS DB yedeği).
+- **Belgeler ve ölçüm:** `docs/SECURITY_AUDIT_V2.md` (19 alan); `benchmarks/os_priority_benchmark.py` (gerçek qwen3 ile altyazı önceliği ölçümü).
+### Değişti
+- **OS model çağrıları önalımlı:** canlı altyazı onları keser; çağrılar yeniden dener, en fazla 90 sn bekler ve sonra 503 döner.
+- **Yedekleme:** `backup.sh`, `data/os_backups` ve `sim_ws` derleme çıktılarını yedeğe almaz.
+### Düzeltildi
+- Genel liste filtresinde 500 hatası (SEC-V2-1).
+- Hız sınırı dışında kalan model yolları (SEC-V2-3).
+- Yarıda kesilen yanıtın Studio'da eski sayfanın hatasını çizmesi.
+- Kariyer anahtar kelime eşleşmesi: "C++17" eşleşmiyordu; "can" kelimesi CAN bus sanılıyordu.
+
 ## [1.9.0] — 2026-12-01 — Career and Engineering Portfolio
 Rapor: `docs/releases/V1_9_0_RELEASE_REPORT.md`.
 ### Eklendi
