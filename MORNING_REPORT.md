@@ -58,7 +58,7 @@ Son tam çalıştırma `./test.sh --real-e2e`, 2026-12-01 ~04:20–04:50:
 | Tarayıcı E2E, gerçek qwen3 | **54/54 geçti** + 1 bilinçli atlama (son tam tur) |
 | 60 dk kararlılık (gerçek model) | **PASS** |
 
-Toplam: **326 otomatik test/senaryo, 0 başarısız** (+ 1 bilinçli atlama).
+Toplam: **381 otomatik test/senaryo (177 + 79 + 16 + 55 + 54), 0 başarısız** (+ 1 bilinçli atlama).
 
 Zaman çizelgesi:
 - İlk tam paketteki gerçek model E2E sonucu 53/54'tü (§6).
@@ -218,7 +218,7 @@ cd ~/udemy_local_translator
 | Boyut | Değerlendirme |
 |---|---|
 | İşlevsel kapsam | Phase 0–10'un tamamı uygulandı |
-| Otomatik doğrulama | 326 test/senaryo, 0 başarısız; 60 dk kararlılık PASS; gerçek qwen3 + gerçek Whisper ile |
+| Otomatik doğrulama | 381 test/senaryo, 0 başarısız; 60 dk kararlılık PASS; gerçek qwen3 + gerçek Whisper ile |
 | Performans | Altyazı çevirisi hedefte. Whisper RTF hedefte. Whisper gecikmesi **ilk kelimeden hedefin üstünde** (bilinen sınırlama). |
 | Güvenlik | 18 alan denetlendi; HIGH açık düzeltildi; açık kritik/yüksek bulgu yok |
 | Veri güvenliği | Gerçek kütüphaneniz değişmedi; migration kopya üzerinde doğrulandı; yedek/geri yükleme güvenli |
