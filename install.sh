@@ -79,5 +79,5 @@ cat <<TXT
   1) Backend'i başlatın:          ./start.sh
   2) Chrome'da eklentiyi yükleyin: chrome://extensions → Geliştirici modu → "Paketlenmemiş öğe yükle" → $ROOT/extension
   3) Eklenti popup'ında "Bağlantı anahtarı" alanına token'ı yapıştırın (./start.sh çıktısında yazar).
-  Ayrıntılar: README.md
+  Ayrıntılar: README.md ve docs/KULLANIM_KILAVUZU.md
 TXT

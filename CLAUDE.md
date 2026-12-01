@@ -7,12 +7,13 @@ Personal, fully local EN→TR subtitle translator for Udemy: Chrome MV3 extensio
 - Use the existing `qwen3:8b`. Never `ollama pull`, never delete models.
 - No `sudo`, no system package changes, no system config changes (Ollama service config included).
 - Never enable the systemd unit in `deploy/` without explicit approval.
-- No git push / publishing.
+- No git push / publishing unless the user asks for it. Remote `origin` = PRIVATE GitHub repo `yusufkarakus1997/personal-engineering-os` (created on the user's request, 2026-12-01). Never change its visibility without being told. Roadmap is tracked there as milestones + `roadmap` issues (V2.1–V3.0).
 - Do not bypass video/caption access protections. Only read captions the player shows (DOM, text tracks, transcript panel). Calling Udemy's private `/api-2.0` caption endpoints was deliberately rejected.
 - Do not drive the user's real Udemy session with browser automation (it would send course content off-machine).
 - Mock tests must never be reported as real Udemy tests.
 
 ## Layout
+- `README.md` = project overview + development plan; the full user guide is `docs/KULLANIM_KILAVUZU.md`.
 - `backend/` FastAPI app (`main.py` = `create_app()` factory). `config.py` (env `ULT_*`), `security.py`, `translator.py`, `scheduler.py`, `prompts.py`, `textutil.py`, `cache.py`, `glossary.py`, `ollama_client.py`, `gpu.py`.
 - `extension/` MV3, no build step. Content scripts are classic scripts sharing `globalThis.ULT`; load order is in `manifest.json`. `lib/controller.js` holds sync/stale logic (pure, Node-testable).
   - `lib/platforms.js` (v0.5): Udemy/YouTube/Coursera/web/local descriptors. Only Udemy is declared in the manifest; other sites are optional host permissions granted per site from the popup and registered with `chrome.scripting.registerContentScripts` (`background.js::syncSiteScripts`). `player.html` = local file player that loads the same scripts. Never add install-time host permissions.

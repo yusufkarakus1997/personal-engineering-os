@@ -3,6 +3,8 @@
 > **Durum: PLANNED.** Bu sürümlerin hiçbirinin kod geliştirmesine başlanmadı (V2.0.1 yönergesi: "henüz bu sürümlerin kod geliştirmesine başlama").
 > Kaynak: V2.0.1 ölçümleri (`docs/releases/V2_0_1_RELEASE_REPORT.md`), açık MANUAL_REQUIRED / BLOCKED maddeleri ve günlük kullanımda beklenen sürtünmeler.
 
+**Takip:** her sürüm GitHub'da bir milestone ve bir `roadmap` etiketli issue olarak açıldı: https://github.com/yusufkarakus1997/personal-engineering-os/milestones. Önerilen geliştirme sırası ve kurallar: `README.md` → "Yol haritası" ve "Geliştirme kuralları".
+
 ## İlkeler (bütün sürümler)
 - **Yerellik:** tamamen yerel; bulut, telemetri ya da ücretli API yok. Kişisel veri makineden çıkmaz.
 - **Sayılar:** her sayısal sonuç deterministik koddan ya da ölçümden gelir; model çıktısı `provenance=model` etiketlidir.
