@@ -43,8 +43,10 @@
 
 ## Test sayıları (son doğrulanan)
 - Ölçülen (2026-12-01 ~04:50):
-  - backend (sahte model) 176, JS 79, canlı qwen3:8b 16
-  - E2E sahte 55/55, E2E gerçek 53/54 + 1 atlama (Studio test kontrolü düzeltildi; yeniden çalıştırma: `MORNING_REPORT.md` §5–6)
+  - backend (sahte model) 177, JS 79, canlı qwen3:8b 16
+  - E2E sahte 55/55, E2E gerçek 54/54 + 1 atlama
+  - 60 dk kararlılık PASS
+- Ara sonuçlar ve düzeltmeler: `MORNING_REPORT.md` §5–6, §9.
 
 ## Kritik kurallar (özet; ayrıntı CLAUDE.md)
 - Push yok. Commit yalnızca onayla.

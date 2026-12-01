@@ -49,13 +49,20 @@
 ## 5. Gerçek test sayıları
 Son tam çalıştırma `./test.sh --real-e2e`, 2026-12-01 ~04:20–04:50:
 
-| Grup | Sonuç |
+| Grup | Sonuç (son çalıştırma) |
 |---|---|
-| Backend (sahte model, pytest) | **176 geçti**, 0 başarısız |
+| Backend (sahte model, pytest) | **177 geçti**, 0 başarısız (06:25 civarı) |
 | Eklenti JS birim (node --test) | **79 geçti**, 0 başarısız |
-| Canlı qwen3:8b (pytest -m live) | **16 geçti**, 0 başarısız |
-| Tarayıcı E2E, sahte model | **55/55 geçti** |
-| Tarayıcı E2E, gerçek qwen3 | **53/54 geçti** + 1 bilinçli atlama (§6) |
+| Canlı qwen3:8b (pytest -m live) | **16 geçti**, 0 başarısız (tam paket, ~04:30) |
+| Tarayıcı E2E, sahte model | **55/55 geçti** (son tam tur) |
+| Tarayıcı E2E, gerçek qwen3 | **54/54 geçti** + 1 bilinçli atlama (son tam tur) |
+| 60 dk kararlılık (gerçek model) | **PASS** |
+
+Toplam: **326 otomatik test/senaryo, 0 başarısız** (+ 1 bilinçli atlama).
+
+Zaman çizelgesi:
+- İlk tam paketteki gerçek model E2E sonucu 53/54'tü (§6).
+- Düzeltmeden sonra tam gerçek model turu iki kez çalıştı: önce 53/54 (bir 404 konsol hatası, §9 E2E-2), favicon düzeltmesinden sonra **54/54**.
 
 Gece başında (v0.7.0) aynı paket: backend 163, JS 79, canlı 16, E2E 54/54 ve 53/53.
 
@@ -64,7 +71,8 @@ Gece başında (v0.7.0) aynı paket: backend 163, JS 79, canlı 16, E2E 54/54 ve
   - Test: `studio_dashboard_pages`, gerçek model turunda.
   - Neden test kontrolüydü, ürün değil: cevap kaynaklı üretilmişti, ama test `Kaynak [1]` ifadesini metnin ilk 160 karakterinde arıyordu; gerçek modelin uzun cevabında rozet daha sonra geliyordu.
   - Düzeltme: test, kaynak rozetini ve her kaynak numarasının listedeki kaynaklardan biri olduğunu ayrıca denetliyor. Kriter gevşetilmedi, daha kesin hâle geldi.
-  - Yeniden doğrulama: senaryo gerçek ve sahte modelde ayrı ayrı geçti. Tam gerçek model E2E turunun yeniden çalıştırma sonucu aşağıda.
+  - Yeniden doğrulama: senaryo gerçek ve sahte modelde ayrı ayrı geçti.
+  - İkinci tam turda aynı senaryo bir "404" konsol hatası nedeniyle yine düştü. Studio'ya `data:` ikon eklendi ve test hatalı yanıtların adresini kaydedecek şekilde güncellendi. Son tam tur: **54/54**.
 - **Atlanan (1):** `ollama_down_and_recovery`. Gerçek modelde çalıştırılmaz (Ollama'yı durdurmak gerekir; yasak). Sahte modelde geçiyor.
 - **Yeni testler (gece):**
   - backend: studio/güvenlik 7, yedek/geri yükleme 2, öğrenme 2, bilgi 1, ASR OOM 1
@@ -105,6 +113,8 @@ Gece başında (v0.7.0) aynı paket: backend 163, JS 79, canlı 16, E2E 54/54 ve
 | BENCH-1 | LOW | Not benchmark'ının zorla üretim adımı tekrar önleme kuralına takılıyordu (ölçüm geçersizdi) |
 | BENCH-2 | LOW | Kısaltılmış (10 dk) Whisper ölçümünde referans tam kaldı (WER geçersizdi; dosyalar `_INVALID_WER`) |
 | E2E-1 | LOW | Studio E2E: arka plan sekmesinde rAF çalışmadığı için zaman aşımı (test hatası) |
+| E2E-2 | LOW | Studio E2E (gerçek model, tam tur): uzun cevapta kaynak rozeti ilk 160 karakterin dışında kaldı (test kontrolü); ikinci turda bir "404" konsol hatası. Studio'ya `data:` ikon eklendi (tarayıcının favicon isteği 404 vermesin), test artık hatalı yanıtların adresini kaydediyor. |
+| MIG-1 | — | Doğrulama: gerçek kütüphanenizin **kopyası** (şema 1, boş) şema 6'ya sorunsuz geçti (`quick_check` ok). Veri korunması için v1 → v6 birim testi eklendi (geçti). |
 
 ## 10. Düzeltilen hatalar
 §9'daki hataların **hepsi** düzeltildi ve her birinin regresyon testi ya da yeniden ölçümü var.
@@ -140,12 +150,21 @@ Gece başında (v0.7.0) aynı paket: backend 163, JS 79, canlı 16, E2E 54/54 ve
   - `backup.sh`, `tests/` (E2E, study, knowledge, asr), README, CHANGELOG, PROJECT_STATE, VERSION, manifest
 - Tam liste: `git log --stat f9a1058..HEAD`.
 
-## 15. Git commit geçmişi
-_Gece sonunda güncellenir._
+## 15. Git commit geçmişi (yerel; push yok, geçmiş yeniden yazılmadı)
+```
+<son>   Final: measured results, favicon, migration test, reports   (bu commit; git log ile görün)
+a57f8ba Phase F/G: security audit (SEC-1), v1.0.0-rc1, reports, V1.1+ architecture draft
+651d00d Phase D/E/F: learning endpoints, Studio dashboard, rate limits
+c2704b4 Phase A/C validation: A/V sync, OOM fallback, retrieval eval, duplicate documents
+2906c53 v0.7.0: Whisper, note accuracy + jobs, multi-platform, knowledge engine, learning intelligence
+f9a1058 Initial commit: v0.4.0 (önceki oturum, onaylı)
+```
+- Her commit öncesi git diff'inde token taraması yapıldı: 0 eşleşme.
+- SQLite, ses, model ve transkript içeren dosyalar `.gitignore` ile dışarıda.
 
 ## 16. Yedek ve geri dönüş
 - Gece başı yedeği: `backups/20261201_020819_v0.7.0-overnight-start.tar.gz`.
-- Gece sonu yedeği: §15'teki son commit'le birlikte alınır.
+- Gece sonu yedeği: `backups/20261201_032452_v1.0.0-rc1-overnight-end.tar.gz` (7,9 MB; modeller ve test sesleri hariç, yeniden indirilebilir). Güvenli geri yükleme kuru çalıştırması: fark yok, çıkış 0.
 - **Geri dönüş:**
   - Kod: `git log` ile ilgili commit'i bulun, `git checkout <commit> -- .` (geçmiş yeniden yazılmadı).
   - Veri: `./backup.sh --list` → `./backup.sh --restore <dosya>` (önce kuru çalıştırma; uygulamak için `--yes`, backend kapalıyken).
@@ -194,4 +213,15 @@ cd ~/udemy_local_translator
 4. V1.1+ modülleri: yalnızca mimari taslak, `docs/V1_1_PLUS_ARCHITECTURE.md` (kod yok).
 
 ## 22. Nihai release readiness değerlendirmesi
-_Son tam test sonucuyla yazılacak._
+**Karar: v1.0.0-rc1 (Release Candidate). Kararlı v1.0.0 olarak ilan EDİLMEDİ.**
+
+| Boyut | Değerlendirme |
+|---|---|
+| İşlevsel kapsam | Phase 0–10'un tamamı uygulandı |
+| Otomatik doğrulama | 326 test/senaryo, 0 başarısız; 60 dk kararlılık PASS; gerçek qwen3 + gerçek Whisper ile |
+| Performans | Altyazı çevirisi hedefte. Whisper RTF hedefte. Whisper gecikmesi **ilk kelimeden hedefin üstünde** (bilinen sınırlama). |
+| Güvenlik | 18 alan denetlendi; HIGH açık düzeltildi; açık kritik/yüksek bulgu yok |
+| Veri güvenliği | Gerçek kütüphaneniz değişmedi; migration kopya üzerinde doğrulandı; yedek/geri yükleme güvenli |
+| Eksik (final için şart) | Gerçek udemy.com (video altı DOM, tabCapture), youtube.com, coursera.org denemeleri; insan etiketli not doğruluğu |
+
+Final için yapılacaklar: §18'deki manuel testleri yapın ve sonuçları bana iletin. Bulgulara göre düzeltmelerden sonra sürüm 1.0.0 olabilir.

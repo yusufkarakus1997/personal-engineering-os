@@ -33,8 +33,17 @@
 | Kurtarma | Yeniden başlatmada not işleri devam eder; yedek/geri yükleme | VERIFIED-LOCAL | `test_backend_restart_resumes…`, `test_backup_restore.py` |
 | Migration | Sürümlü, idempotent (1–6) | VERIFIED-LOCAL | `test_migrations_are_versioned_and_idempotent` |
 
-## Testler (son tam çalıştırma)
-_Tam paket sonucu ölçülünce eklenecek (tahmin yazılmaz)._
+## Testler (son tam çalıştırma, 2026-12-01)
+| Grup | Sonuç |
+|---|---|
+| Backend (sahte model) | 177 geçti |
+| JS birim | 79 geçti |
+| Canlı qwen3:8b | 16 geçti |
+| E2E sahte model | 55/55 |
+| E2E gerçek model | 54/54 + 1 bilinçli atlama (`ollama_down_and_recovery`: Ollama durdurulamaz) |
+| Kararlılık 60 dk (gerçek model) | PASS |
+
+Ara sonuçlar ve düzeltmeler: `MORNING_REPORT.md` §5–6, §9.
 
 ## Bilinen sınırlamalar
 - **Whisper gecikmesi:** bölüt tabanlı. İlk kelimeden Türkçe p95 6,8 sn (düşük gecikme modu) ile 11,2 sn (varsayılan) arasında.

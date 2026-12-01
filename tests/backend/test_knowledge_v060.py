@@ -149,3 +149,23 @@ async def test_duplicate_documents_are_rejected(api):
     assert same.status_code == 409 and same.json()["error"]["code"] == "duplicate_document" and "a.md" in same.json()["error"]["message"]
     await api.delete(f"/api/knowledge/documents/{first.json()['id']}")
     assert (await api.post("/api/knowledge/documents", json=body)).status_code == 200  # deleting frees it again
+
+
+def test_migration_from_v1_keeps_data_and_indexes_old_rows(tmp_path, monkeypatch):
+    """A v0.4.0 library (schema 1) opened by v1.0: rows stay, old transcripts become searchable."""
+    from backend import library as libmod
+    db = tmp_path / "old.sqlite3"
+    monkeypatch.setattr(libmod, "MIGRATIONS", libmod.MIGRATIONS[:1])
+    old = libmod.Library(db)
+    lid = old.upsert_lesson(platform="udemy", course_slug="c", course_title=None, lesson_external_id="1",
+                            lesson_title="Old", url_path=None, duration_s=None)
+    old.add_segments(lid, [{"start": 1.0, "end": 2.0, "en": "The Kalman filter predicts the state.", "tr": None}])
+    old.add_user_note(lid, 1.0, "eski not")
+    assert old.schema_version() == 1
+    old.close()
+    monkeypatch.undo()
+    new = libmod.Library(db)
+    assert new.schema_version() == libmod.SCHEMA_VERSION == 6 and new.integrity() == "ok"
+    lesson = new.lesson(lid)
+    assert lesson["segments"][0]["en"].startswith("The Kalman") and lesson["user_notes"][0]["text"] == "eski not"
+    assert new.fts_search('"kalman"*', 5)[0]["lesson_id"] == lid  # FTS 'rebuild' indexed the pre-existing row

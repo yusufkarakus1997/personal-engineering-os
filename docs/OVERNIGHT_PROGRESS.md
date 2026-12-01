@@ -77,3 +77,15 @@ G. Phase 10: final doğrulama, V1.0.0-RC1 değerlendirmesi.
   1. test sonuçlarını raporlara yazmak;
   2. son commit + yedek;
   3. bitti değerlendirmesi.
+
+### CP4 — ~06:30 · BİTTİ (v1.0.0-rc1)
+- **Final ölçüm:**
+  - backend 177, JS 79, canlı 16 (hepsi geçti)
+  - E2E sahte 55/55, E2E gerçek 54/54 + 1 atlama
+  - kararlılık PASS
+- **Son düzeltmeler:**
+  - E2E-2: Studio kaynak rozeti kontrolü + `data:` ikon (404 konsol hatası)
+  - v1 → v6 migration veri koruma testi
+  - gerçek kütüphane kopyası şema 6'ya geçti (`quick_check` ok)
+- **Yedek:** `backups/20261201_032452_v1.0.0-rc1-overnight-end.tar.gz` (7,9 MB); güvenli geri yükleme kuru çalıştırması temiz.
+- **Kalan:** yalnızca MANUAL_REQUIRED doğrulamalar (`MORNING_REPORT.md` §18). V1.1+ için yalnızca mimari taslak.

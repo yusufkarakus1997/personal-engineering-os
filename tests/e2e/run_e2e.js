@@ -1270,6 +1270,7 @@ S.studio_dashboard_pages = async () => {
   const problems = [];
   page.on('console', (m) => { if (m.type() === 'error' || /Refused to/.test(m.text())) problems.push(m.text().slice(0, 200)); });
   page.on('pageerror', (e) => problems.push(`pageerror: ${e.message}`));
+  page.on('response', (res) => { if (res.status() >= 400) problems.push(`HTTP ${res.status()} ${res.url().replace(/\?.*/, '')}`); });
   try {
     await page.waitForFunction(() => location.pathname === '/studio' && document.querySelector('#view .card, #view table, #view .state'), { timeout: 10000 })
       .catch(async () => { throw new Error(`studio did not load: ${page.url()} ${(await page.content()).slice(0, 300)}`); });
