@@ -207,7 +207,7 @@ Studio: eklenti → **Studio'yu aç** (`http://127.0.0.1:17841/studio`).
 | `59df4b9` | v1.1.0: Engineering OS çekirdeği + Üniversite |
 | `e9d44f5` | v1.2.0–v1.5.0: Matematik lab, Robotik lab, Bilgi grafiği, Araştırma |
 | `92b0fe7` | v1.6.0–v1.9.0: Mentor, Donanım ve proje, Girişimcilik, Kariyer |
-| (bu rapordaki son commit) | v2.0.0-rc1: Bugün, görevler, asistan, 22 bölüm, güvenlik denetimi, ölçümler |
+| `5c40c7c` | v2.0.0-rc1: Bugün, görevler, asistan, 22 bölüm, güvenlik denetimi, ölçümler |
 
 Push yapılmadı; geçmiş yeniden yazılmadı (`git log --oneline 22c0215..HEAD`).
 
